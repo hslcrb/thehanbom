@@ -10,7 +10,7 @@
 
 장소 이동에서 **수원화성 → 성곽 자동 조망**을 선택한다. 팔달문에서 출발해 시계 방향으로 돈다. 구간 선택과 진행 막대로 건너뛰고 스페이스로 정지할 수 있다. 화면을 끌어 둘러보고 자유 조망으로 나온 뒤 걷기를 선택한다. 주요 성문과 누각의 세부는 사진을 바탕으로 만들었고 5.32km의 성벽에는 지도에 남은 선을 사용했다. 남쪽 시장 부근에는 끊긴 구간이 있다. [모델의 근거와 한계](docs/ramparts.md)를 참고한다.
 
-[수원화성 통합 Blender 파일](https://github.com/hslcrb/thehanbom/releases/download/v0.18.0-preview.1/Hwaseong.blend)에는 주요 성문 네 곳, 화홍문, 성벽과 방어시설, 4분 26초의 카메라 애니메이션이 들어 있다. 주변 시가지와 움직이는 물은 웹에서 볼 수 있다. 편집용 [성벽과 북·서문](https://twin.thehanbom.rhee.life/downloads/fortress-blender.zip), [동문과 화홍문](https://twin.thehanbom.rhee.life/downloads/fortress-east-blender.zip)도 따로 내려받을 수 있다.
+[수원화성 통합 Blender 파일](https://raw.githubusercontent.com/hslcrb/thehanbom/main/tools/Hwaseong.blend)에는 주요 성문 네 곳, 화홍문, 성벽과 방어시설, 4분 26초의 카메라 애니메이션이 들어 있다. 주변 시가지와 움직이는 물은 웹에서 볼 수 있다. 편집용 [성벽과 북·서문](https://twin.thehanbom.rhee.life/downloads/fortress-blender.zip), [동문과 화홍문](https://twin.thehanbom.rhee.life/downloads/fortress-east-blender.zip)도 따로 내려받을 수 있다.
 
 ## 한봄고에서 운동하기
 
@@ -178,6 +178,7 @@ npm run dev
 | [HwaseoStop.blend](tools/HwaseoStop.blend) | [화서역 역사와 두 승강장](docs/hwaseo-stop.md) |
 | [Gym.blend](tools/Gym.blend) | [체육관·무대와 서브 연습](docs/gym.md) |
 | [Palace.blend](tools/Palace.blend) | [화성행궁](docs/palace.md) |
+| [Hwaseong.blend](tools/Hwaseong.blend) | [성문 4곳과 화홍문·성곽을 담은 통합 파일](docs/ramparts.md) |
 | [Ramparts.blend](tools/Ramparts.blend) | [성곽길과 부속 건물, 통합 장면 만드는 방법](docs/ramparts.md) |
 | [Jangan.blend](tools/Jangan.blend) | [장안문과 북옹성](docs/jangan.md) |
 | [WestGate.blend](tools/WestGate.blend) | [화서문과 서북공심돈](docs/west-gate.md) |
