@@ -2,6 +2,18 @@
 
 [**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [88번 버스 타기](https://twin.thehanbom.rhee.life/#bus) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 축구 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [사진 자료실](https://twin.thehanbom.rhee.life/references/) · [제작기와 출처](DEVLOG.md)
 
+## 본관에서 교실까지 걷기
+
+[**로비에서 자동으로 출발**](https://twin.thehanbom.rhee.life/#school-walk) · [직접 걷기](https://twin.thehanbom.rhee.life/#school-lobby) · [선반과 문틀 16곳 사진 대조](https://twin.thehanbom.rhee.life/references/compare/#school-shelf) · [Blender 보행 애니메이션](https://twin.thehanbom.rhee.life/downloads/passage-blender.zip)
+
+[![한봄고 로비의 책장과 교명 벽](docs/views/school-lobby.jpg)](https://twin.thehanbom.rhee.life/#school-walk)
+
+자동 걷기 중에는 스페이스로 멈추고 막대를 옮겨 원하는 구간으로 간다. 화면을 끌거나 키보드, 조이스틱으로 움직이면 그 자리에서 직접 걸을 수 있다. 오른편 계단으로 올라 창 앞에서 돌아선다. 액자 네 개가 걸린 층에서 긴 복도를 따라가면 두 곳에서 교실 문이 열린다. [로비·계단·복도의 사진 근거와 이동 방법](docs/school-walk.md)에 실제 사진과 맞춘 부분을 정리했다. 층별 배치와 연결 동선은 체험용으로 추정했다.
+
+| [계단참의 창](https://twin.thehanbom.rhee.life/#school-landing) | [교실 앞 복도](https://twin.thehanbom.rhee.life/#school-corridor) |
+|---|---|
+| ![나무와 창 아래 난간](docs/views/school-landing.jpg) | ![나무 바닥에 비치는 천장등](docs/views/school-corridor.jpg) |
+
 ## 한봄고 교실에서 창밖 보기
 
 [**교실로 들어가기**](https://twin.thehanbom.rhee.life/#classroom) · [가운데 자리](https://twin.thehanbom.rhee.life/#class-seat) · [교탁](https://twin.thehanbom.rhee.life/#class-rear) · [교실 야경](https://twin.thehanbom.rhee.life/?time=20:30#classroom) · [Blender 편집본과 제작 도구](https://twin.thehanbom.rhee.life/downloads/classroom-blender.zip)
@@ -98,13 +110,13 @@
 
 ## 실제 사진과 어디가 다를까
 
-[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 48개 주제별로 외부 자료 379건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
+[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 49개 주제별로 외부 자료 383건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
 
 [![단상에서 남쪽을 바라본 게임 화면](docs/views/measure-shade.jpg)](https://twin.thehanbom.rhee.life/references/compare/#shade)
 
 [그늘막의 아치와 목재 무대](docs/shade.md)는 2021년 사진으로 구도를 맞췄다. 파란 농구장과 골대는 2023년 사진에 보인다. [체험관 앞](docs/webtoon.md)은 2020년과 2021년 외관, 2026년 학교 공개 사진을 비교해 만들었다. 학교 실내는 볼 수 없다.
 
-[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal), [본관 단상](https://twin.thehanbom.rhee.life/references/compare/#shade), [삼거리 상공](https://twin.thehanbom.rhee.life/references/compare/#southwest), [농구장 펜스](https://twin.thehanbom.rhee.life/references/compare/#fence), [연습 코트](https://twin.thehanbom.rhee.life/references/compare/#tiles), [체육관 무대](https://twin.thehanbom.rhee.life/references/compare/#stage), [배구장 끝선](https://twin.thehanbom.rhee.life/references/compare/#floor), [교실 칠판](https://twin.thehanbom.rhee.life/references/compare/#class-board)을 바꿔 볼 수 있다. 열한 구도의 기준점은 147곳이다. 농구장 주변 6곳과 도로 2곳, 교표와 스피커 3곳, 코트 모서리 2곳, 교실 가구와 기기 5곳은 각각 해당 시점을 맞출 때 제외해 따로 표시한다. 기준점을 고르고 3배 확대를 누르면 해당 지점을 가까이 볼 수 있다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
+[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal), [본관 단상](https://twin.thehanbom.rhee.life/references/compare/#shade), [삼거리 상공](https://twin.thehanbom.rhee.life/references/compare/#southwest), [농구장 펜스](https://twin.thehanbom.rhee.life/references/compare/#fence), [연습 코트](https://twin.thehanbom.rhee.life/references/compare/#tiles), [체육관 무대](https://twin.thehanbom.rhee.life/references/compare/#stage), [배구장 끝선](https://twin.thehanbom.rhee.life/references/compare/#floor), [교실 칠판](https://twin.thehanbom.rhee.life/references/compare/#class-board)을 바꿔 볼 수 있다. [로비 선반](https://twin.thehanbom.rhee.life/references/compare/#school-shelf)까지 열두 구도의 기준점은 163곳이다. 로비에서는 천장등과 문 주변 여섯 곳의 위치도 따로 비교했다. 농구장 주변 6곳과 도로 2곳, 교표와 스피커 3곳, 코트 모서리 2곳, 교실 가구와 기기 5곳은 각각 해당 시점을 맞출 때 제외해 따로 표시한다. 기준점을 고르고 3배 확대를 누르면 해당 지점을 가까이 볼 수 있다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
 
 | [단상과 관람석](https://twin.thehanbom.rhee.life/#steps) | [관람석 뒤 벽돌길](https://twin.thehanbom.rhee.life/#brick-walk) |
 |---|---|
@@ -152,7 +164,8 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 94개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 101개 시점이 있다. |
+| [본관](docs/school-walk.md) | 단상에서 현관에 다가가 **본관 입장**을 누른다. 자동 걷기 중 스페이스로 멈추거나 재개한다. 이동하거나 화면을 끌면 직접 조작한다. |
 | [교실](docs/classroom.md) | 스페이스로 앉거나 일어난다. F는 조명, C는 커튼, B는 칠판을 조작한다. Esc로 본관 앞에 나간다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 교실, 농구장, 그늘막, 교문 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원 시각을 06시부터 21시까지 바꾼다. 야경 명소를 골라 바로 이동할 수 있다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
