@@ -5,12 +5,13 @@ import {photos} from '../photos.js'
 
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym entrance school-stop','DEVLOG'],
- ['본관 시계와 현관','field','field clock','portico'],
+ ['본관 시계와 현관','field','field assembly clock','portico bays'],
  ['관람석과 단상 옆 계단','brick-walk','brick-walk steps','portico trees'],
- ['한봄고 농구장','court-floor','court-floor court','court'],
+ ['한봄고 농구장과 축구 골대','court-floor','court-floor court','court goalposts'],
  ['동관 주차장과 보행로','east-wing','east-wing east-walk','east'],
  ['교문 동쪽 상가','corner','corner','corner'],
  ['탑동 푸른지대 골프클럽','golf','golf','golf'],
+ ['권선구청고가차도','overpass','overpass','streetside'],
  ['권선로 상가','rear','rear','rear'],
  ['탑동시민농장과 학교 주변 농지','tapdong-farm','tapdong-farm school-fields','farmland'],
  ['88번 저상버스','bus','bus','bus'],
