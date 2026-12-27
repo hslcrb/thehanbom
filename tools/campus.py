@@ -3,7 +3,7 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import east_wing
+import east_wing, basketball, portico
 from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
 random.seed(16)
@@ -56,7 +56,11 @@ def field_image():
  return grid
 turf=field_image()
 palette.update(east_wing.colors)
+palette.update(basketball.colors)
+palette.update(portico.colors)
 finishes=east_wing.finishes(texture)
+finishes.update(basketball.finishes(texture))
+finishes.update(Rose=surface,Siding=surface)
 finishes.update(dict(Grass=turf,Red=surface,Panel=surface,White=surface,Dusty=surface))
 for name,c in palette.items():
  m=b.data.materials.new(name);m.use_nodes=True
@@ -124,7 +128,7 @@ for k in range(5):
  for j in range(16):
   x=(j-7.5)*5
   red=abs(x)<(3-k)*5
-  mat='Red' if red else 'White' if k<4 and abs(x)<30 else 'Panel'
+  mat='Rose' if red else 'Siding' if k<4 and abs(x)<30 else 'Panel'
   top='Red' if abs(x)<(4-k)*5 and k<4 and k>0 else mat
   box(mat,x,.18,z,4.99,.26,.95)
   box(mat,x,.18,z+2.73,4.99,.26,.91)
@@ -138,8 +142,8 @@ for k in range(5):
    box('Glass',q,.09,z+2.36,1.01,.035,.29)
    box('Frame',q-.512,.13,z+1,.052,.092,1.69)
   box('Frame',x,.13,z+2.34,4.17,.1,.056)
-  box('White',x,.215,z+.98,.82,.19,1.74)
-  if k and k<4 and top=='Red':box('Red',x,.316,z-.91,4.99,.025,1.83)
+  box('Siding',x,.215,z+.98,.36,.19,1.74)
+  if k and k<4 and top=='Red':box('Rose',x,.316,z-.91,4.99,.025,1.83)
 box('Panel',0,.1,18.1,80,.5,1.7)
 for x in range(-39,40,2):box('Metal',x,.36,18.2,.022,.022,1.6)
 box('Dark',0,.42,.01,7,.25,3.1)
@@ -149,8 +153,6 @@ for i in range(-2,3):
 def disk(mat,x,y,z,r,depth):
  b.ops.mesh.primitive_cylinder_add(vertices=48,radius=r,depth=depth,location=(x,-y,z),rotation=(math.pi/2,0,0))
  b.context.object.data.materials.append(b.data.materials[mat])
-disk('Metal',0,.59,11,.64,.21);disk('White',0,.72,11,.59,.07)
-box('Dark',0,.78,11,.055,.04,.57);box('Dark',.2,.78,11,.44,.04,.055)
 # Use a maroon shield outline and petals in relief, not a flat disk.
 profile=[(-.695,.72),(-.36,.69),(0,.77),(.36,.69),(.695,.72),(.64,-.15),(.5,-.45),(.23,-.67),(0,-.8),(-.23,-.67),(-.5,-.45),(-.64,-.15)]
 for layer,(scale,mat) in enumerate([(1,'Red'),(.882,'White'),(.785,'Red')]):
@@ -241,7 +243,8 @@ for s in (-1,1):
   arc(['Teal','White','Mint','White'][i%4],x,9,2.99,4.5,2.65,.71,True)
   box('Wood',x,7.7,0,.125,.125,3.47)
   box('Metal',x,7.7,2.2,.15,.15,1.27)
-  for j in range(4):box('Wood',x,10.3-j*.65,0,2.65,.66,.24+j*.22)
+  for j in range(4):
+   if i:box('Wood',x,10.3-j*.65,0,2.65,.66,.24+j*.22)
  for y in (1.2,5.7,10.9):
   rod('Stainless',(s*4.55,y,.18),(s*4.55,y,4.42),.12,16)
   rod('Pole',(s*4.55,y,.85),(s*4.55,y,3.45),.137,16)
@@ -256,8 +259,8 @@ for i in range(-6,7):
  def point(a):return x+math.cos(a)*.19,11.03,z+math.sin(a)*.19
  for j in range(14):rod('Stainless',point(j*math.tau/14),point((j+1)*math.tau/14),.022,5)
 arc('Stainless',0,11.03,3.46,11,.065,1.61)
-for i in range(5):box('Stone',0,6,.04+i*.15,12,12-i*.69,.16)
-arc('Teal',0,5.7,3.87,11,10.4,1.63)
+box('Stone',0,5.65,.04,11.94,11.3,.76)
+arc('Skylight',0,5.7,3.87,11,10.4,1.63)
 for y in (1,3,5,7,9,11):arc('Frame',0,y,3.95,11,.14,1.63)
 # OSM 763497388. Build the hall on its own slightly rotated axes.
 hallStart=len(V)
@@ -367,28 +370,13 @@ for i in range(21):
   V.extend((x,v,z-.035) for x,v,z in V[n:n+4])
   F.extend([(n+3,n+2,n+1,n),(n+4,n+5,n+6,n+7)])
   M.extend([list(palette).index('Canvas')]*2);UV.extend([(0,0)]*8)
+portico.clock(box,rod,disk,V,F,M,UV,palette)
+portico.entrance(box,rod)
 east_wing.annex(box,rod,V,F,M,UV,palette)
 # Grass field and blue basketball court.
 box('Grass',-5.9,34,.028,82.8,43,.05)
 UV[-20:-16]=[(0,0),(1,0),(1,1),(0,1)]
-box('Blue',24,34,.08,15.5,30,.03)
-for x in (16.7,31.3):box('White',x,34,.115,.085,28,.01)
-for y in (20,34,48):box('White',24,y,.115,14.7,.085,.01)
-circle('White',24,34,.13,1.8)
-for s in (-1,1):
- y=34+s*12.5
- box('Navy',24,34+s*11,.117,4.8,5.8,.01)
- circle('White',24,34+s*8,.14,1.8)
- circle('White',24,y,.14,6.6,0 if s==1 else math.pi,math.pi if s==1 else 2*math.pi)
- box('White',24,y+s*2,0,1.16,1.35,.45)
- box('White',24,y+s*2,.4,.19,.21,3.3)
- box('White',24,y+s,3.45,.15,2.2,.15)
- box('White',24,y,2.95,1.86,.1,1.05)
- box('Navy',24,y-s*.065,3.08,.76,.045,.55)
- circle('Red',24,y-s*.32,3.09,.235,width=.045)
-for i in range(17):box('Green',33,18+i*2,0,.09,.09,5.7)
-for j in range(35):box('Green',33,34,.2+j*.16,.017,32,.017)
-for j in range(200):box('Green',33,18+j*.16,.2,.016,.016,5.5)
+basketball.court(box,rod,circle,V,F,M,UV,palette)
 for x in (-35,10):
  for y in (31.5,38.5):box('White',x,y,.08,.12,.12,2.4)
  box('White',x,35,2.48,.14,7.1,.12)

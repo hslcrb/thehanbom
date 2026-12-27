@@ -77,6 +77,10 @@ scene.camera.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y')
 scene.camera.data.lens=lens
 scene.camera.data.clip_end=5000
 if Path(src).stem=='Hanbom':
+    if 'South entrance' not in scene.objects:
+        place('South entrance',bpy.data.cameras.new('South entrance'),(3.6,-26.7,1.73),(0,0,9.39)).data.lens=20.76
+    if 'Basketball court' not in scene.objects:
+        place('Basketball court',bpy.data.cameras.new('Basketball court'),(34,-51,1.73),(24,-34,2.53)).data.lens=18.2
     if 'East parking' not in scene.objects:
         place('East parking',bpy.data.cameras.new('East parking'),(46.21,-50.5,1.73),(42.43,-39.54,1.61)).data.lens=19
     # Broad ceiling fill for the covered parking camera. Keep the same sun

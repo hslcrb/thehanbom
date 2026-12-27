@@ -58,3 +58,15 @@ export function sunlightPanel(update){
  })
  set(870)
 }
+
+// The dial faces south. Both hands rotate clockwise about the centre of the
+// imported face, using the same local minutes as the light and shadows.
+export function schoolClock(model){
+ const hour=model.getObjectByName('HourHand'),minute=model.getObjectByName('MinuteHand')
+ return time=>{
+  if(hour&&minute){
+   hour.rotation.z=-Math.PI*2*(time%720)/720
+   minute.rotation.z=-Math.PI*2*(time%60)/60
+  }
+ }
+}

@@ -69,6 +69,16 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    return ray.intersectObject(scene)[0]
   }
   // Check the delivered mesh as well as the separate game collision tests.
+  for(const hand of ['HourHand','MinuteHand']){
+   const pivot=scene.getObjectByName(hand)
+   assert.equal(pivot.position.y,11)
+   assert.equal(pivot.position.x,0)
+   assert.ok(pivot.position.z>.74)
+  }
+  for(const z of [19.52,48.48]){
+   const stand=hit(24,1.98,z,0,-1,0)
+   assert.ok(stand.point.y>.25)
+  }
   const aisle=hit(45,1.73,61,0,0,-1)
   assert.ok(aisle.distance>46&&aisle.distance<48)
   assert.ok(hit(54.87,1.73,60,0,0,-1).distance>45)
