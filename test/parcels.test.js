@@ -49,4 +49,19 @@ test('the local surface atlas refreshes on travel or a change in daylight and dr
  assert.equal(atlas.mask.version,initial+1)
  atlas.update({x:120,z:0},sunlight(1100))
  assert.equal(atlas.mask.version,initial+2)
+ // The land-cover paint stays in the atlas after sunset. Only the Sun's
+ // swept building mask disappears, then remains cached through the night.
+ calls.length=0
+ atlas.update(p,sunlight(1180))
+ assert.equal(calls.length,3)
+ assert.ok(parseFloat(calls[2].split(',').at(-1))<.04)
+ calls.length=0
+ atlas.update(p,sunlight(1190))
+ assert.deepEqual(calls,[surfaces.park,surfaces.grass])
+ const afterSunset=atlas.mask.version
+ atlas.update(p,sunlight(1260))
+ assert.equal(atlas.mask.version,afterSunset)
+ atlas.update(p,sunlight(750))
+ assert.equal(atlas.mask.version,afterSunset+1)
+ assert.equal(calls.length,5)
 })

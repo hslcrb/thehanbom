@@ -1,3 +1,4 @@
+import {twilight} from './sunlight.js'
 import {CanvasTexture,Vector2} from 'three'
 
 // RGB stores the contribution of paving, grass and exposed soil. A black
@@ -87,9 +88,10 @@ export function parcelAtlas(){
  }
  function update(p,sun){
   if(!sites)return
-  if(prev&&Math.hypot(p.x-center.x,p.z-center.y)<72&&
-    Math.abs(sun.x-prev.x)+Math.abs(sun.z-prev.z)<.006)return
-  prev={...sun}
+  const {direct}=twilight(sun.altitude)
+  if(prev&&Math.hypot(p.x-center.x,p.z-center.y)<72&&direct===prev.direct&&
+    (direct===0||Math.abs(sun.x-prev.x)+Math.abs(sun.z-prev.z)<.006))return
+  prev={...sun,direct}
   const x=Math.round(p.x),z=Math.round(p.z)
   center.set(x,z)
   ctx.resetTransform()
@@ -108,8 +110,9 @@ export function parcelAtlas(){
   }
   // CanvasTexture is uploaded without premultiplication. Removing a fraction
   // of the opacity thus preserves the material blend in the colour channels.
+  if(!direct){mask.needsUpdate=true;return}
   ctx.globalCompositeOperation='destination-out'
-  ctx.fillStyle='rgba(0,0,0,'+Math.min(.49,.13+sun.y*.68)+')'
+  ctx.fillStyle='rgba(0,0,0,'+direct*Math.min(.49,.13+sun.y*.68)+')'
   ctx.beginPath()
   for(const row of blocks(x,z,660,false))shadow(ctx,row,sun)
   ctx.fill()
