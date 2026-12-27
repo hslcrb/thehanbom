@@ -1,3 +1,4 @@
+import {streetscape} from './crossings.js'
 import {station,stationFootprint,stationClear,stationBlocked,stationLift} from './station.js'
 import {motoring} from './motoring.js'
 import {horizon} from './horizon.js'
@@ -117,6 +118,7 @@ async function start(){
  }
  place(model,school)
  const roads=streets()
+ const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
  const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
@@ -356,6 +358,7 @@ async function start(){
   sun.target.position.set(tx,height(tx,tz),tz)
   sun.position.copy(sun.target.position).add(direction)
   if(alt<300)roads.update(p)
+  signals(p,clock.elapsedTime)
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
