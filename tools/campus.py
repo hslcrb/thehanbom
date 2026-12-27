@@ -49,7 +49,7 @@ def box(mat,x,y,z,w,d,h):
  for k in (0,h):
   for a,c in [(-1,1),(1,1),(1,-1),(-1,-1)]:V.append((x+a*w/2,-y+c*d/2,z+k))
  for f,u,v in [((3,2,1,0),w,d),((4,5,6,7),w,d),((0,1,5,4),w,h),((1,2,6,5),d,h),((2,3,7,6),w,h),((3,0,4,7),d,h)]:
-  F.append([i+j for j in f]);M.append(list(palette).index(mat));UV.extend([(0,0),(u/4,0),(u/4,v/4),(0,v/4)])
+  F.append([i+j for j in reversed(f)]);M.append(list(palette).index(mat));UV.extend([(0,v/4),(u/4,v/4),(u/4,0),(0,0)])
 def wing(x,y,n,d,f):
  w=n*4;h=f*3.64
  box('Panel',x,y-d/2,-.45,w,d,h+.45)
