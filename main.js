@@ -1,3 +1,4 @@
+import {traffic} from './traffic.js'
 import {railway,railwayClear} from './tracks.js'
 import {parcelAtlas} from './parcels.js'
 import {gwonseon,gwonseonBlocked,gwonseonFootprint,gwonseonClear} from './gwonseon.js'
@@ -155,6 +156,7 @@ async function start(){
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
  const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const cars=traffic(scene,height,low,blocked)
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
   const [usage,storeys,raw,infill]=await Promise.all([
@@ -186,6 +188,9 @@ async function start(){
    .catch(()=>console.warn('Using satellite surface classes without parcel outlines.'))
   auto.index(raw)
   bus.index(raw)
+  Promise.all(['/driveways.json','/lanes.json'].map(file=>fetchAsset(file).then(r=>r.json())))
+    .then(([meta,lanes])=>cars.index(raw,meta,lanes))
+    .catch(e=>console.warn('Ambient traffic unavailable',e))
   const skyline=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)&&!hwaseoFootprint(p)),types,levels)
   const distant=city(scene,height,data.filter(hwaseoFootprint),types,levels)
   stream=(pos,range)=>{
@@ -396,7 +401,7 @@ async function start(){
   stick.firstElementChild.style.transform='translate('+joy.x*34+'px,'+joy.y*34+'px)'
  }
  stick.onlostpointercapture=()=>{joy.set(0,0);stick.firstElementChild.style.transform=''}
- const walkBlocked=(x,z)=>blocked(x,z)||bus.blocks(x,z)
+ const walkBlocked=(x,z)=>blocked(x,z)||bus.blocks(x,z)||cars.blocks(x,z)
  function move(side,fwd){
   if(!side&&!fwd)return
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)
@@ -463,6 +468,7 @@ async function start(){
   if(alt<300)roads.update(p)
   if(alt<720)parcels.update(p,moment[1])
   if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending)
+  cars.update(p,stepTime,elapsed,evening,walking,bus.vehicle,auto.active||auto.pending||bus.active||bus.pending)
   signals(p,elapsed)
   updateRail(p)
   updateVenues()
