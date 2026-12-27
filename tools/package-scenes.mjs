@@ -11,7 +11,7 @@ const bundles = {
     ...models(['Hanbom','Bus88','Palace','Paldalmun','Station']),
     'tools/render_scene.py', 'tools/fit_southwest.py', 'southwest-camera.json', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_stage.py', 'tools/stage_profile.py', 'stage-camera.json', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','bus','streets','trees','water'])
+    ...docs(['frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','bus','streets','trees','water'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Stadium','Vehicle']),

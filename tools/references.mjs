@@ -6,6 +6,7 @@ import {photos} from '../photos.js'
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
  ['한봄고 교문과 진입로','entrance','entrance portal gate-sign','gatehouse'],
+ ['자전거 보관대와 횡단보도','cycle','cycle rack signal crossing southwest cafe','frontage parked'],
  ['본관 시계와 현관','field','field assembly clock','portico bays'],
  ['관람석과 단상 옆 계단','brick-walk','brick-walk steps','portico trees'],
  ['한봄고 농구장과 축구 골대','court-floor','court-floor court','court goalposts'],

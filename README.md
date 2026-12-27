@@ -24,6 +24,12 @@
 |---|---|
 | ![교문 표찰과 철문](docs/views/gate-sign.jpg) | ![교문과 편의점 앞 거리](docs/views/portal.jpg) |
 
+교문에서 서쪽을 바라보면 [자전거 보관대](https://twin.thehanbom.rhee.life/#cycle)와 [한봄고 정류장](https://twin.thehanbom.rhee.life/#school-stop)이 차례로 보인다. 더 걸으면 [운동장 앞 삼거리](https://twin.thehanbom.rhee.life/#crossing)가 나온다. 반대편으로는 [편의점 동쪽 횡단보도](https://twin.thehanbom.rhee.life/#signal)와 [카페 입구](https://twin.thehanbom.rhee.life/#cafe)를 볼 수 있다. [사진과 도로의 차이](docs/frontage.md)와 [주차 차량을 만든 과정](docs/parked.md)을 기록했다.
+
+| [자전거 보관대와 교문](https://twin.thehanbom.rhee.life/#cycle) | [편의점 옆 사거리](https://twin.thehanbom.rhee.life/#signal) |
+|---|---|
+| ![게시대와 구형 보행등이 있는 자전거 보관대](docs/views/cycle.jpg) | ![신호등과 적갈색 자전거 횡단 구역](docs/views/signal.jpg) |
+
 [동관 주차장](https://twin.thehanbom.rhee.life/#east-wing)에서는 왼쪽 난간 너머로 농구장이 보인다. 뒤로 돌아 교문 쪽으로 나오면 [상가](https://twin.thehanbom.rhee.life/#corner)와 [동쪽 보행로](https://twin.thehanbom.rhee.life/#east-walk)가 보인다. [주차장과 항공사진 대조 과정](docs/east.md)에서 연도별 차이와 추정 치수를 확인할 수 있다.
 
 [![동관 주차장과 운동장](docs/views/east-wing.jpg)](https://twin.thehanbom.rhee.life/#east-wing)
@@ -36,13 +42,13 @@
 
 ## 실제 사진과 어디가 다를까
 
-[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 29개 주제별로 외부 자료 206건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
+[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 30개 주제별로 외부 자료 217건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
 
 [![단상에서 남쪽을 바라본 게임 화면](docs/views/measure-shade.jpg)](https://twin.thehanbom.rhee.life/references/compare/#shade)
 
 [그늘막의 아치와 목재 무대](docs/shade.md)는 2021년 사진으로 구도를 맞췄다. 파란 농구장과 골대는 2023년 사진에 보인다. [체험관 앞](docs/webtoon.md)은 2020년과 2021년 외관, 2026년 학교 공개 사진을 비교해 만들었다. 학교 실내는 볼 수 없다.
 
-[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal), [본관 단상](https://twin.thehanbom.rhee.life/references/compare/#shade)을 바꿔 볼 수 있다. 다섯 구도의 기준점은 모두 65곳이다. 기준점을 고르고 3배 확대를 누르면 해당 지점을 가까이 볼 수 있다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
+[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal), [본관 단상](https://twin.thehanbom.rhee.life/references/compare/#shade), [삼거리 상공](https://twin.thehanbom.rhee.life/references/compare/#southwest)을 바꿔 볼 수 있다. 여섯 구도의 기준점은 81곳이다. 삼거리 상공에서는 시점을 맞출 때 제외한 도로 두 곳도 따로 표시한다. 기준점을 고르고 3배 확대를 누르면 해당 지점을 가까이 볼 수 있다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
 
 | [단상과 관람석](https://twin.thehanbom.rhee.life/#steps) | [관람석 뒤 벽돌길](https://twin.thehanbom.rhee.life/#brick-walk) |
 |---|---|
@@ -90,7 +96,7 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 54개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 60개 시점이 있다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 그늘막, 교문 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [버스](docs/bus.md) | C로 차 안과 밖 전환, 드래그로 시점 회전, 스페이스로 일시 정지, 1·3·6배속 선택, 하차 요청으로 다음 정류장에서 걷기 |
@@ -121,7 +127,7 @@ npm run dev
 
 | Blender 4.3.2 원본 | 제작 기록 |
 |---|---|
-| [Hanbom.blend](tools/Hanbom.blend) | [한봄고 사진 대조와 렌더링](DEVLOG.md#12--한봄고-사진-재대조와-blender-편집본) |
+| [Hanbom.blend](tools/Hanbom.blend) | [한봄고 사진 대조와 렌더링](DEVLOG.md#12--한봄고-사진-재대조와-blender-편집본) · [학교 앞 거리](docs/frontage.md) |
 | [Palace.blend](tools/Palace.blend) | [화성행궁](docs/palace.md) |
 | [Paldalmun.blend](tools/Paldalmun.blend) | [팔달문](docs/paldal.md) |
 | [Station.blend](tools/Station.blend) | [수원역](docs/station.md) |
