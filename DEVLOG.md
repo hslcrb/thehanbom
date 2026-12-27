@@ -264,3 +264,17 @@ Blender에서는 Hanbom.blend를 열고 오른쪽 위 아웃라이너에서 **Ae
 20.48km 사방의 이동 영역 바깥에 160m 간격 배경 지형을 연결했다. [원경에 남기는 고층 건물](https://github.com/hslcrb/thehanbom/blob/main/docs/skyline.md)은 가까이 다가가면 같은 자리에서 창과 옥상이 보이는 모델로 바뀐다. 건물별 높이 정보가 빠진 곳은 추정했다.
 
 [사진 자료실](https://twin.thehanbom.rhee.life/references/)의 23개 주제에 43개 시점과 원문 주소 172개를 연결했다. 기사와 방문기, 학교와 차량 관련 자료 등을 한 주소에 한 번씩 세었다. 미리보기는 3D 화면이며 실제 사진은 각 원문에서 확인한다.
+
+## 33 · 벽돌길에서 단상까지
+
+관람석 뒤에서 찍은 사진이 계단의 방향을 다시 살피는 단서가 됐다. 차양 밑은 단상과 붉은 통로 사이의 턱이 낮고, 운동장으로 내려가는 계단 쪽은 여러 단이다. [현관 자료](https://github.com/hslcrb/thehanbom/blob/main/docs/portico.md)를 대조하고 계단을 운동장 쪽으로 돌렸다. 뒤쪽 [벽돌길](https://twin.thehanbom.rhee.life/#brick-walk)을 높여 단상 너머까지 연결했다. 모형에서 눈높이 변화를 계산할 때 벽돌길은 0.681m, 단상은 0.8m 높이로 설정했다. 실제 높이는 확인되지 않았다. 내보낸 GLB에 수직 광선을 쏘아 계단 한 단씩과 벽돌길 네 곳에서 보행 높이와 맞는지 확인한다.
+
+[단상 옆](https://twin.thehanbom.rhee.life/#steps)에서 접근하면 은색 지붕의 이음매와 지주 받침, 둥근 화분을 볼 수 있다. 본관 남쪽 [창](https://github.com/hslcrb/thehanbom/blob/main/docs/facade.md)에는 각도에 따라 유리 안쪽으로 들어가 보이는 커튼을 달았다. 창가에는 [조경수와 관목](https://github.com/hslcrb/thehanbom/blob/main/docs/trees.md)을 심었다. 수종과 창 안쪽의 모습은 추정했다.
+
+## 34 · 카메라로 비교한 현관과 학교 뒤 풍경
+
+[정면 사진과 모델](https://twin.thehanbom.rhee.life/references/compare/#field)에서 시계와 벽, 기둥 등의 기준점 12개를 비교했다. 800×450 사진에서 거리 오차 중앙값은 12.15에서 6.83픽셀로 줄었다. 최대 오차는 41.83에서 42.27픽셀로 늘었다. 기둥 밑동 두 곳은 사진보다 높게 보인다. [항공 시점](https://twin.thehanbom.rhee.life/references/compare/#aerial)은 기준점 13개로 따로 검사했다. 수치는 원본 사진 속 거리이고, 지도에서 몇 m 차이인지 판단할 수 없다.
+
+북동쪽 [푸른지대 골프클럽](https://twin.thehanbom.rhee.life/#golf)은 [지도 윤곽과 사진](https://github.com/hslcrb/thehanbom/blob/main/docs/golf.md)에 맞춰 초록색 그물과 철탑, 세 층의 타석을 만들었다. 학교에서 본 그물의 위치는 사진과 가로 약 60픽셀 차이가 있다. 학교 항공사진과 연결한 시설의 이름은 추정이다.
+
+[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 25개 주제와 원문 주소 181개, 47개 탐방 시점을 볼 수 있다. 미리보기와 위치 비교 화면의 배경은 모두 게임에서 촬영했다. 사진은 원문을 열어 확인할 수 있다.
