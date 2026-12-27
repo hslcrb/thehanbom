@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Scene,TextureLoader,Texture,ShapeUtils,Vector2} from 'three'
+import {Box2,Scene,TextureLoader,Texture,ShapeUtils,Vector2} from 'three'
 import {city} from '../city.js'
 import {streets} from '../streets.js'
 import {landmarkCollision,keepClear,spots} from '../places.js'
@@ -10,9 +10,9 @@ import {stationClear} from '../station.js'
 const data=JSON.parse(readFileSync('public/infill.json'))
 
 test('supplementary outlines are closed and preserve roof area after triangulation',()=>{
- assert.equal(data.length,9114)
+ assert.equal(data.length,10425)
  for(const [h,...p] of data){
-  assert.ok([4,7,10,13].includes(h))
+  assert.ok(p.every(Number.isInteger))
   assert.equal(p.length%2,0)
   assert.equal(p[0],p.at(-2))
   assert.equal(p[1],p.at(-1))
@@ -24,11 +24,68 @@ test('supplementary outlines are closed and preserve roof area after triangulati
    ring.push(new Vector2(x,z))
   }
   const area=Math.abs(ShapeUtils.area(ring))
-  assert.ok(area>=36&&area<=520)
+  assert.ok(area>=24&&area<=520)
+  assert.equal(h,area<68?4:area<155?7:area<330?10:13)
   const tris=ShapeUtils.triangulateShape(ring,[])
   const covered=tris.reduce((a,t)=>a+Math.abs(ShapeUtils.area(t.map(i=>ring[i]))),0)
   assert.equal(covered,area)
  }
+})
+
+test('neighbouring roofs remain separated after snapping to metre coordinates',()=>{
+ const roofs=data.map(([, ...p])=>{
+  const ring=[]
+  for(let i=0;i<p.length-2;i+=2)ring.push(new Vector2(p[i],p[i+1]))
+  const bounds=new Box2().setFromPoints(ring)
+  return {ring,bounds}
+ }).sort((a,b)=>a.bounds.min.x-b.bounds.min.x)
+
+ function separated(a,b){
+  // Check both directions to catch containment and the closest vertex/edge pair.
+  for(const [i,p] of a.entries()){
+   const q=a[(i+1)%a.length],pq=q.clone().sub(p)
+   let inside=false
+   for(const [j,r] of b.entries()){
+    const s=b[(j+1)%b.length],rs=s.clone().sub(r)
+    const rp=p.clone().sub(r),rq=q.clone().sub(r),sp=p.clone().sub(s)
+    const t=Math.min(1,Math.max(0,rp.dot(rs)/rs.lengthSq()))
+    assert.ok(p.distanceTo(r.clone().addScaledVector(rs,t))>.75)
+    assert.ok(rs.cross(rp)*rs.cross(rq)>=0||pq.cross(rp)*pq.cross(sp)>=0)
+    if((r.y>p.y)!==(s.y>p.y)&&p.x<r.x+rp.y*rs.x/rs.y)inside=!inside
+   }
+   assert.equal(inside,false)
+  }
+ }
+
+ // All bounds are integers. Any pair closer than a metre has overlapping boxes.
+ for(const [i,a] of roofs.entries()){
+  for(let j=i+1;j<roofs.length;j++){
+   const b=roofs[j]
+   if(b.bounds.min.x>a.bounds.max.x)break
+   if(!a.bounds.intersectsBox(b.bounds))continue
+   separated(a.ring,b.ring)
+   separated(b.ring,a.ring)
+  }
+ }
+})
+
+test('Ji-dong and Seoho retain nearby low-rise roofs while the new apartment site stays clear',()=>{
+ const centres=data.map(([, ...p])=>{
+  let a=0,cx=0,cz=0
+  for(let i=0;i<p.length-2;i+=2){
+   const [x,z,u,v]=p.slice(i,i+4)
+   const cross=x*v-z*u
+   a+=cross
+   cx+=cross*(x+u)
+   cz+=cross*(z+v)
+  }
+  return [cx/(3*a),cz/(3*a)]
+ })
+ const count=(x,z,r)=>centres.filter(([u,v])=>Math.hypot(u-x,v-z)<r).length
+ assert.equal(count(4660,-2192,300),195)
+ assert.equal(count(1100,-1100,300),272)
+ assert.equal(count(4731,-2076,40),0)
+ assert.equal(count(-55,68,120),0)
 })
 
 test('the supplemental layer blocks walking inside a building and keeps the ground spawns open',t=>{
