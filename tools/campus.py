@@ -140,15 +140,21 @@ for k in range(5):
   box('Recess',x,.035,z+.95,4.2,.06,1.78)
   box('Stainless',x,.23,z+.91,4.26,.32,.08)
   box('Frame',x,.12,z+2.69,4.18,.12,.055)
+  # The uppermost windows flank a wide opaque insert. The 2022 court
+  # photograph shows a continuous row of four panes one storey down.
+  step=.832 if k==4 else 1.04
   for l in range(4):
-   q=x+(l-1.5)*1.04
-   box(random.choice(['Glass','Glass','Curtain']),q,.09,z+1,1.01,.035,1.32)
-   box('Glass',q,.09,z+2.36,1.01,.035,.29)
-   box('Frame',q-.512,.13,z+1,.052,.092,1.69)
-  box('Frame',x,.13,z+2.34,4.17,.1,.056)
+   q=x+((l-2 if l<2 else l-1) if k==4 else l-1.5)*step
+   box(random.choice(['Glass','Glass','Curtain']),q,.09,z+1,step-.03,.035,1.32)
+   box('Glass',q,.09,z+2.36,step-.03,.035,.29)
+   box('Frame',q-step*.5+.008,.13,z+1,.063,.092,1.69)
+  box('Frame',x,.13,z+2.34,4.17,.1,.079)
   # The pink spine continues up through the two bays flanking the clock.
   jamb='Rose' if k==3 and abs(x)==2.5 else mat
-  box('Frame',x,.153,z+.98,.095,.112,1.74)
+  if k==4:
+   box('Frame',x,.164,z+.97,.838,.112,1.75)
+   for edge in [-.392,.392]:box('Satin',x+edge,.229,z+.98,.025,.019,1.72)
+  else:box('Frame',x,.153,z+.98,.095,.112,1.74)
   box('Frame',x+2.07,.16,z+.98,.052,.103,1.74)
   if jamb!=mat:box(jamb,x-math.copysign(2.3,x),.321,z+.94,.396,.052,1.79)
   box('Metal',x,.248,z+2.652,4.18,.158,.045)
@@ -161,6 +167,10 @@ for i in range(frontStart,len(V)):
  x,y,z=V[i]
  V[i]=(x*bay/5,y,z)
 box('Dark',0,.42,.01,7,.25,3.1)
+for side in [-1,1]:
+ box('Frame',side*3.26,.91,.1,.25,1.02,2.8)
+ box('Rose',side*3.53,.98,.1,.31,1.24,2.8)
+box('Rose',0,.95,2.90,7.84,1.33,.43)
 for i in range(-2,3):
  box('Glass',i*1.26,.65,.12,1.2,.15,2.8)
  box('Frame',i*1.26+.57,.75,.15,.07,.09,2.81)

@@ -5,9 +5,9 @@ import bpy
 from mathutils import Vector
 from school_profile import clock_height, post_top, post_x, post_z, crest
 
-colors = dict(DialRim='8e3948', Rose='ac5266', Siding='eceef1', Walnut='6e5047',
+colors = dict(DialRim='8e3948', Rose='ae7785', Siding='eceef1', Walnut='6e5047',
               Peony='c41d63', Leaf='437440', Skylight='82b8b4', Smoke='556970',
-              Copper='a0573c', Satin='b3bdbe', Screen='36575d', RoofLiner='d6d2cc',
+              Copper='a0573c', Satin='b3bdbe', Screen='36575d', RoofLiner='aaa9a8',
               Pavers='b76c5a', Slat='845041', Landing='bab5b1', Pot='4b3a39')
 
 
@@ -93,7 +93,15 @@ def entrance(box,rod):
             box('Frame',x+a*.544,.814,1,.04,.056,1.95)
         if abs(i)==1:
             rod('Stainless',(x*.75,.9,1.71),(x*.75,.9,2.19),.026)
-    box('Metal',0,.913,2.98,7.38,.34,.122)
+    box('Metal',0,.913,2.98,6.46,.34,.122)
+    box('Satin',0,.84,1.53,6.3,.047,.18)
+    box('Dark',0,.854,.83,6.3,.041,.128)
+    # Stainless shopfront frame, push strips and projecting soffit.
+    for j in range(6):
+        box('Satin',(j-2.5)*1.26,.86,.955,.072,.059,2.81)
+    for z in (.96,2.96,3.73):
+        box('Satin',0,.876,z,6.37,.08,.073)
+    box('RoofLiner',0,1.08,3.78,6.33,.983,.09)
     for s in (-1,1):
         rod('Rose',(s*3.95,1.45,.8),(s*3.95,1.45,3.92),.39,18)
         rod('DialRim',(s*3.95,1.45,.8),(s*3.95,1.45,1.12),.408,18)

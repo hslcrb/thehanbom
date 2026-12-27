@@ -228,9 +228,15 @@ export function schoolWindows(scene,material,low){
     float bay=floor(panePosition.x/5.);
     float level=floor(panePosition.y/3.64);
     float offset=(bay+.5)*5.;
-    float col=floor((panePosition.x-offset)/1.04+2.);
+    // The uppermost classroom has a solid fifth section in the middle.
+    // Map its four narrow lights to the same pane-local fabric coordinates.
+    float pitch=level==4.?.832:1.04;
+    float slot=floor((panePosition.x-offset)/pitch+(level==4.?2.5:2.));
+    float col=slot-(level==4.?step(3.,slot):0.);
+    float centre=offset+(slot-(level==4.?2.:1.5))*pitch;
+    panePosition.x=centre+(panePosition.x-centre)*1.01/(pitch-.03);
     bool upper=panePosition.y-level*3.64>2.34;
-    paneBounds=vec3(offset+(col-1.5)*1.04,level*3.64+(upper?2.36:1.),upper ? .29 : 1.32);
+    paneBounds=vec3(centre,level*3.64+(upper?2.36:1.),upper ? .29 : 1.32);
     vec3 key=fract(vec3(1.+4.*(bay+8.)+col+64.*level)*vec3(.1031,.1030,.0973));
     key+=dot(key,key.yzx+33.33);
     paneSeed=fract((key.xxy+key.yxx)*key.zyx);
@@ -267,8 +273,11 @@ export function schoolWindows(scene,material,low){
      float phase=back.x*(40.+16.*paneSeed.x)+6.28*paneSeed.z+.18*back.y;
      float fluting=cos(phase+.61*sin(phase*.41))*.148+sin(phase*1.97)*.041;
      float hem=1.-smoothstep(.008,.017+aa,abs(back.y-.088));
-     vec3 linen=mix(vec3(.201,.247,.222),vec3(.329,.321,.286),paneSeed.x);
+     vec3 linen=mix(vec3(.46,.544,.322),vec3(.672,.635,.433),paneSeed.x);
      linen*=1.+(fluting-.115*hem)*visible;
+     // A cross rail seen through the pane in classroom photographs.
+     float rail=1.-smoothstep(.019,.029+aa,abs(back.y-.35));
+     linen=mix(linen,vec3(.18,.196,.156),rail*detail*.72);
      vec3 inner=mix(vec3(.046,.057,.069),vec3(.127,.142,.136),paneSeed.z);
      inner*=.87+.19*clamp(back.y/h,0.,1.);
      float slats=smoothstep(.19,.57,paneSeed.x);
@@ -283,7 +292,9 @@ export function schoolWindows(scene,material,low){
      float contact=mix(1.,reveal*lintel*(.58+.42*rim),detail);
      diffuseColor.rgb=mix(inner,linen,cloth)*contact;
      metalnessFactor=mix(metalnessFactor,.11,cloth);
-     reflected=(.83+.38*paneSeed.y)*(1.-.33*cloth)*contact;
+     // Diffuse light passing through fabric at the other side of the glass.
+     totalEmissiveRadiance+=linen*cloth*(.12-.075*glow)*contact;
+     reflected=(.5+.55*paneSeed.y)*(1.-.42*cloth)*contact;
     }else{
      float folds=cos(along*46.)*.13+sin(along*28.)*.09;
      float blind=cos(panePosition.y*73.)*.051;

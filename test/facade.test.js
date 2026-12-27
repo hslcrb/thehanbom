@@ -48,11 +48,14 @@ test('the south classroom mask fits both glass bands of every existing bay',()=>
    const i=index*3,x=pos[i]*5/4.63,y=pos[i+1]-(pos[i+1]<5.44?.8:1.8),z=pos[i+2]
    if(norm[i+2]<=.99||Math.abs(z-.1075)>=.017||Math.abs(x)>=40)continue
    const bay=Math.floor(x/5),level=Math.floor(y/3.64)
-   const col=Math.floor((x-(bay+.5)*5)/1.04+2)
+   const pitch=level===4?.832:1.04
+   const slot=Math.floor((x-(bay+.5)*5)/pitch+(level===4?2.5:2))
+   if(level===4)assert.notEqual(slot,2,'solid centre insert')
+   const col=slot-Number(level===4&&slot>2)
    const upper=y-level*3.64>2.34
    assert.ok(bay>=-8&&bay<8&&level>=0&&level<5&&col>=0&&col<4)
-   const u=x-((bay+.5)*5+(col-1.5)*1.04),v=y-level*3.64-(upper?2.36:1)
-   assert.ok(Math.abs(Math.abs(u)-.505)<.002)
+   const u=x-((bay+.5)*5+(slot-(level===4?2:1.5))*pitch),v=y-level*3.64-(upper?2.36:1)
+   assert.ok(Math.abs(Math.abs(u)-(pitch-.03)/2)<.002)
    assert.ok(Math.min(Math.abs(v),Math.abs(v-(upper ? .29 : 1.32)))<.002)
    const key=[bay,level,col,upper].join()
    panes.set(key,(panes.get(key)||0)+1)

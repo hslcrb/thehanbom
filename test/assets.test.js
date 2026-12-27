@@ -75,6 +75,15 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    assert.equal(pivot.position.x,0)
    assert.ok(pivot.position.z>.74)
   }
+  // The 5th-floor centre strip is opaque, with two pairs of lights.
+  for(let bay=-8;bay<8;bay++){
+   const centre=4.63*(bay+.5)
+   for(let col=-2;col<=2;col++){
+    const pane=hit(centre+col*.832*4.63/5,18,1,0,0,-1)
+    if(col===0)assert.equal(pane.object.material.name,'Frame')
+    else assert.ok(['Glass','Curtain'].includes(pane.object.material.name))
+   }
+  }
   // Probe the 3 × 2 m opening from the pitch side. A centre ray passes
   // through the opening and meets a vertical cord on the sloped rear net.
   for(const [a,d] of [[-35,-1],[7,1]]){

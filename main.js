@@ -149,7 +149,7 @@ async function start(){
   const status=failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
   if(progress.textContent!==status){progress.textContent=status;progress.hidden=!status}
  }
- const schoolMaterials=new WeakSet()
+ const campusScene=model.scene,schoolMaterials=new WeakSet()
  function place(model,origin){
   const group=model.scene
   group.position.set(origin.x,height(origin.x,origin.z),origin.z)
@@ -163,7 +163,7 @@ async function start(){
     schoolMaterials.add(o.material)
     schoolWindows(scene,o.material,low)
     if(o.material.name==='Grass')roads.turf(o.material)
-    shade(o.material)
+    if(group===campusScene)shade(o.material)
    }
    if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
   })
