@@ -46,7 +46,8 @@ export const spots=[
  ['서수원우체국','post-office',campusView(59,91,1.73,Math.PI-.315,.212)],
  ['수원기후변화체험교육관','dodream',campusView(-101,192,1.73,-.32,.12)],
  ['한봄고 정류장','school-stop',campusView(37.6,80,1.73,0,.12),null,64],
- ['화서역 파크푸르지오','hwaseo',[1985,-3108,39,-.766,.163],null,50]
+ ['화서역 파크푸르지오','hwaseo',[1985,-3108,39,-.766,.163],null,50],
+ ['지동 전경','jidong',[4660,-2192,47,-1.12,-.353],null,54]
 ]
 
 export function replaced([h,x,z]){

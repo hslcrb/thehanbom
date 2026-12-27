@@ -1,3 +1,4 @@
+import {roofTint,roofDetail} from './roofs.js'
 import {cityHall} from './cityhall.js'
 import {station,stationLocal} from './station.js'
 import {gate,stadium,school,palace,local} from './places.js'
@@ -88,7 +89,7 @@ export function city(scene,height,data,types,levels=new Map()){
   tiles.get(id).list.push(p)
   if(p[0]>=25)tiles.get(id).towers.push(p)
  }
- function build(list){
+ function build(list,close){
   const pos=[],uv=[],col=[],idx=[],band=[]
   for(const path of list){
    const [h,...p]=path,kind=types.get(path)
@@ -96,7 +97,7 @@ export function city(scene,height,data,types,levels=new Map()){
    const y=height(p[0],p[1]),roof=y+h,vertices=[]
    const tone=.68+seed*.31
    const cool=seed>.68
-   const roofColor=kind===1||kind===6?[.32,.57,.5]:[.68,.65,.59]
+   const roofColor=roofTint(kind,h,seed)
    const floors=levels.get(path)??Math.max(1, Math.round(h/3.15))
    for(let i=0;i<p.length-2;i+=2){
     const x=p[i],z=p[i+1],a=p[i+2],b=p[i+3],n=pos.length/3
@@ -120,7 +121,9 @@ export function city(scene,height,data,types,levels=new Map()){
    for(const {x,y:z} of vertices){
     pos.push(x,roof,z);uv.push(x/14,z/7);col.push(...roofColor);band.push(7)
    }
-   for(const tri of T.ShapeUtils.triangulateShape(vertices,[]))idx.push(n+tri[2],n+tri[1],n+tri[0])
+   const tris=T.ShapeUtils.triangulateShape(vertices,[])
+   for(const tri of tris)idx.push(n+tri[2],n+tri[1],n+tri[0])
+   if(close&&h<=18&&(kind===1||kind===6))roofDetail({pos,uv,col,idx,band},vertices,tris,roof,seed)
   }
   const g=new T.BufferGeometry()
   for(const [k,v,s] of [['position',pos,3],['uv',uv,2],['color',col,3],['band',band,1]])g.setAttribute(k,new T.Float32BufferAttribute(v,s))
@@ -134,16 +137,17 @@ export function city(scene,height,data,types,levels=new Map()){
    const d=Math.hypot(t.x-p.x,t.z-p.z)
    // Keep the mapped footprints of taller buildings visible beyond the
    // near tiles. Promote a tile in place so a tower never draws twice.
-   const near=d<range+(t.detail==='full'?560:300)
+   const close=d<(t.detail==='roof'?890:740)
+   const near=d<range+(t.detail==='full'||t.detail==='roof'?560:300)
    const distant=d<range+2600&&t.towers.length>0
-   const target=!visible?null:near?'full':distant?'towers':null
+   const target=!visible?null:close?'roof':near?'full':distant?'towers':null
    if(t.detail===target)continue
    if(target)todo.push([near?d:d+5000,t,target])
    else if(t.mesh)unload(t)
   }
   for(const [,t,target] of todo.sort((a,b)=>a[0]-b[0]).slice(0,budget)){
    if(t.mesh)unload(t)
-   t.mesh=build(target==='full'?t.list:t.towers)
+   t.mesh=build(target==='towers'?t.towers:t.list,target==='roof')
    t.detail=target
   }
  }

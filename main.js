@@ -150,10 +150,11 @@ async function start(){
  const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
-  const [usage,storeys,raw]=await Promise.all([
+  const [usage,storeys,raw,infill]=await Promise.all([
    fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),
    fetchAsset('/storeys.bin').then(r=>r.arrayBuffer()),
-   fetchAsset('/suwon.json').then(r=>r.json())
+   fetchAsset('/suwon.json').then(r=>r.json()),
+   fetchAsset('/infill.json').then(r=>r.json())
   ])
 
   const labels=new Uint8Array(usage),attributes=new Uint8Array(storeys)
@@ -167,6 +168,12 @@ async function start(){
    if(count)levels.set(path,count)
   })
   const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!cityHallFootprint(item))
+  // Overture provides these separate footprints without a use or floor count.
+  // Assign low-rise cladding and keep the OSM-only driving graph unchanged.
+  for(const path of infill){
+   types.set(path,(path[1]+path[2])%2===0?1:6)
+   data.push(path)
+  }
   roads.index(data)
   auto.index(raw)
   const skyline=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)&&!hwaseoFootprint(p)),types,levels)
@@ -183,7 +190,7 @@ async function start(){
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,26,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,26,27,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
