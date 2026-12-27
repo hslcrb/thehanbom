@@ -1,3 +1,4 @@
+import {addPassage} from './passage-render.js'
 import * as T from 'three'
 import {desks,roomOrigin} from './classroom-layout.js'
 
@@ -154,12 +155,14 @@ function digitalClock(material){
  }
 }
 
-// The second pass has a 14 m frustum and an independently focused shadow map.
+// The second pass uses an independently focused shadow map.
 // The same eye and azimuth see the streamed city through the real openings.
-export function roomRenderer(group,campus,renderer,low,field){
- const gain={value:1},power={value:1}
+export function roomRenderer(group,campus,renderer,low,field,passage,passageField){
+ const gain={value:1},power={value:1},direction=new T.Vector3()
  field.flipY=false;field.minFilter=T.LinearFilter;field.generateMipmaps=false
- const inside=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.024,14)
+ const inside=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.024,passage?40:14)
+ const hallDay=passage&&addPassage(inside,passage,passageField,low)
+ const west=group.getObjectByName('ClassDoorWest'),east=group.getObjectByName('ClassDoorEast')
  const sun=new T.DirectionalLight(0xffedcc),sky=new T.HemisphereLight(0xe9f4ff,0xf0eade)
  const wash=new T.PointLight(0xfff5e6,0,5,1.5)
  wash.position.set(-3.54,2.19,0)
@@ -170,7 +173,7 @@ export function roomRenderer(group,campus,renderer,low,field){
  })
  const bounce=new T.DirectionalLight(0xdceeff)
  bounce.position.set(0,3,7)
- inside.add(group,sun,sky,wash,bounce,...tubes)
+ inside.add(group,sun,sun.target,sky,wash,bounce,...tubes)
  sun.castShadow=true
  sun.shadow.mapSize.setScalar(low?1024:2048)
  Object.assign(sun.shadow.camera,{left:-6.2,right:6.2,top:6.2,bottom:-6.2,near:.25,far:34})
@@ -201,15 +204,28 @@ export function roomRenderer(group,campus,renderer,low,field){
  // During an indoor visit, hide the sealed exterior shell behind the opening.
  // Everything visible beyond the sill remains in the ordinary outdoor scene.
  const south=new T.Vector3(Math.sin(angle),0,Math.cos(angle))
- const trim=[new T.Plane(south,-south.dot(campus.position)-.44)]
+ const centre=south.dot(campus.position)
+ const trim=[new T.Plane(south,-centre-(passage?1.05:.44))]
+ if(passage){
+  // Include the exterior's deep central stair core. Retain the outer wings.
+  const east=new T.Vector3(Math.cos(angle),0,-Math.sin(angle))
+  const mid=east.dot(campus.position)
+  trim.push(new T.Plane(south.clone().negate(),centre-20.15),
+            new T.Plane(east,-mid-25),new T.Plane(east.clone().negate(),mid-25))
+ }
  const campusSurfaces=new Set()
  campus.traverse(o=>{if(o.isMesh)campusSurfaces.add(o.material)})
  let lastMinute=-1,opening=.22
  function enable(value){
   renderer.localClippingEnabled=value
-  for(const m of campusSurfaces)m.clippingPlanes=value?trim:null
+  for(const m of campusSurfaces){
+   m.clippingPlanes=value?trim:null
+   m.clipIntersection=value&&!!passage
+  }
  }
- function update(dt,[minute,pos],outdoorSun,light,closed){
+ function update(dt,[minute,pos],outdoorSun,light,closed,doors=[0,0]){
+  west.position.x=1.205*doors[0]
+  east.position.x=-1.205*doors[1]
   if(minute!==lastMinute){
    digital(minute);lastMinute=minute
    hour.rotation.z=minute*Math.PI/360
@@ -218,8 +234,9 @@ export function roomRenderer(group,campus,renderer,low,field){
   opening=T.MathUtils.damp(opening,closed?.99:.22,5,dt)
   for(const p of panels)p.scale.x=opening
   const day=T.MathUtils.smoothstep(pos.altitude,-7,14)
+  if(hallDay)hallDay.value=day
   const daylight=day*(1.1-opening*.65)
-  sun.position.set(pos.x,pos.y,pos.z).applyQuaternion(rotation).multiplyScalar(16)
+  direction.set(pos.x,pos.y,pos.z).applyQuaternion(rotation).multiplyScalar(16)
   sun.intensity=outdoorSun.intensity
   sun.color.copy(outdoorSun.color)
   gain.value=daylight;power.value=Number(light)
@@ -235,6 +252,14 @@ export function roomRenderer(group,campus,renderer,low,field){
  }
  function render(cam){
   camera.position.copy(cam.position).sub(origin).applyQuaternion(rotation)
+  if(passage){
+   // Move the small high-resolution shadow frustum with the visitor.
+   const target=sun.target.position
+   if(Math.abs(camera.position.x)<4.63&&Math.abs(camera.position.z)<3.85)target.set(0,1.4,0)
+   else target.copy(camera.position).round()
+
+  }
+  sun.position.copy(direction).add(sun.target.position)
   camera.quaternion.copy(rotation).multiply(cam.quaternion)
   camera.fov=cam.fov;camera.aspect=cam.aspect;camera.updateProjectionMatrix()
   renderer.autoClear=false
