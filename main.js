@@ -35,7 +35,7 @@ async function start(){
  terrain(scene,height,roads.shader)
  let stream=()=>{},trees=()=>{}
  fetch('/suwon.json').then(r=>r.json()).then(data=>{roads.index(data);stream=city(scene,height,data);trees=landscape(scene,height,data)})
- const spots=[['한봄고등학교',-55,68],['수원역',2560,-708],['화성행궁',3826,-2575],['팔달문',4135,-1960],['수원시청',5117,-324],['만석공원',2469,-4585],['수원월드컵경기장',5896,-3043],['광교호수공원',8039,-1818],['수원 전경',4800,0]]
+ const spots=[['한봄고등학교',-55,68],['수원역',2560,-708],['화성행궁',3826,-2575],['팔달문',4135,-1960],['수원시청',5117,-324],['만석공원',2469,-4585],['수원월드컵경기장',5896,-3043],['광교호수공원',8039,-1818],['수원 전경',4800,0],['본관 정면',-55,68],['농구장',-55,68],['체육관',-55,68],['교문',-55,68]]
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
  spots.forEach(([name],i)=>select.add(new Option(name,i)))
@@ -49,10 +49,15 @@ async function start(){
   const [name,x,z]=spots[i];mode(false)
   p.set(x+(i?0:-21),0,z+(i===8?3600:i?220:78))
   yaw=i?0:-.26;alt=i===8?7200:i?184:23;pitch=i===8?-1.09:i?-.68:-.195
+  if(i>=9){
+   const [a,b,h,angle,tilt]=[[0,63,12,0,-.06],[34,51,1.73,.53,.03],[6,34,1.73,Math.PI/2,.075],[44,69,1.73,0,.035]][i-9]
+   p.set(-55+a*Math.cos(.16)+b*Math.sin(.16),base+h,68-a*Math.sin(.16)+b*Math.cos(.16))
+   mode(i!==9);alt=h;yaw=.16+angle;pitch=tilt
+  }
   $('#place').textContent=name;select.value=-1
  }
  jump(0)
- select.onchange=()=>{if(select.value>=0)jump(+select.value)}
+ select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,base,105);yaw=.16}
@@ -98,6 +103,8 @@ async function start(){
   const z=clamp(p.z-side*Math.sin(yaw)-fwd*Math.cos(yaw),-10230,10230)
   const a=(x+55)*.987-(z-68)*.159,b=(x+55)*.159+(z-68)*.987
   if(walking&&((Math.abs(a)<47&&b<.6&&b>-20)||(Math.abs(a)<6&&b<4&&b>0)||(a< -42&&a>-64&&b>14&&b<56)||(a>37.5&&a<53&&b>8&&b<54)))return
+  if(walking&&((Math.abs(b-58)<.44&&a>=-55&&a<=55&&(a<40||a>47))||
+    (Math.abs(a-33)<.33&&b>=18&&b<=50)||(Math.abs(a)<39&&Math.abs(a)>6&&b>7&&b<11)))return
   if(walking&&roads.blocked(x,z))return
   p.x=x;p.z=z
  }
@@ -111,7 +118,10 @@ async function start(){
   const dt=Math.min(.1,clock.getDelta()),speed=dt*(walking?4:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?3:1)
   move((key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x)*speed,(key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y)*speed)
   if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
-  p.y=height(p.x,p.z)+alt
+  const forward=(p.x+55)*Math.sin(.16)+(p.z-68)*Math.cos(.16)
+  const lateral=(p.x+55)*Math.cos(.16)-(p.z-68)*Math.sin(.16)
+  const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
+  p.y=height(p.x,p.z)+alt+stair
   cam.rotation.set(pitch,yaw,0,'YXZ')
   scene.fog.density=.00065/(1+alt/470)
   sun.target.position.set(p.x,p.y-alt,p.z);sun.position.copy(sun.target.position).add(new T.Vector3(98,evening?42:140,88))

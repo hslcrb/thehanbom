@@ -31,7 +31,7 @@ def wing(x,y,n,d,f):
   box('Metal',x,a,h+.62,w+.2,.39,.08)
   for k in range(f):
    z=k*3.64
-   box('Stone',x,a,z,w,.24,.34)
+   box('Panel',x,a,z,w,.24,.34)
    for j in range(n):
     q=x-w/2+2+j*4
     box('Dark',q,a+s*.04,z+.78,3.44,.12,2.26)
@@ -59,8 +59,8 @@ for k in range(5):
  for j in range(-9,10):
   x=j*4
   mat='Red' if abs(j)<=3-k and k<4 else ('White' if k<4 and abs(j)<7 else 'Panel')
-  box(mat,x,.24,k*3.64-.16,3.986,.13,1.03)
-  box(mat,x,.24,k*3.64+2.98,3.986,.13,.51)
+  box(mat,x,.24,k*3.64-.14,3.986,.13,.99)
+  box(mat,x,.24,k*3.64+2.98,3.986,.13,.49)
   box(mat,x-1.88,.24,k*3.64+.8,.32,.135,2.2)
   for l in (-1,0,1):box('Frame',x+.82*l,.18,k*3.64+.88,.065,.05,2.05)
 box('Panel',0,.1,18.1,80,.5,1.7)
@@ -163,15 +163,31 @@ for j in range(23):box('Green',33,34,.2+j*.244,.025,32,.025)
 for x in (-35,10):
  for y in (31.5,38.5):box('White',x,y,.08,.12,.12,2.4)
  box('White',x,35,2.48,.14,7.1,.12)
-for i in range(-27,28):
- x=i*2
- box('Metal',x,58,0,.09,.09,2.1)
- for j in range(5):box('Frame',x+j*.4,58,0,.034,.035,1.8)
-for h in (.25,1.78):box('Metal',0,58,h,110,.07,.08)
+# Street edge and gate. The exact opening width is approximate.
+for x in (39,48):
+ box('Metal',x,58,0,1.38,1.3,2.85)
+ box('Stone',x,58,2.85,1.53,1.42,.16)
+ box('Panel',x,58.67,.76,.95,.05,1.46)
+ box('Green',x,58.71,1.02,.39,.04,.95)
+ box('Frame',x,58,3,.082,.08,2.1)
+for x in range(-55,55):
+ if 38<=x<=49:continue
+ box('Metal',x,58,0,.055,.055,1.48)
+ box('Stone',x,58,0,1.01,.22,.24)
+ box('Frame',x,58,1.39,1.01,.054,.066)
+ for j in range(1,5):box('Frame',x+j*.2,58,.17,.026,.025,1.22)
+for x in range(-38,39,8):
+ if abs(x)<8:continue
+ for y in (7.7,10.2):box('Wood',x,y,0,.1,.1,3.1)
 for x in range(-36,37,12):
- for y in (56,):
-  for a in [-1,1]:box('Metal',x+a,y,0,.1,.5,.48)
-  for a in range(4):box('Wood',x,y+a*.14,.48,2.5,.12,.08)
+ for a in (-1,1):box('Metal',x+a,55,0,.1,.5,.48)
+ for a in range(4):box('Wood',x,55+a*.14,.48,2.5,.12,.08)
+for i in range(12):
+ box('Stone',35,6+i*.32,0,2.36,.32,4.04-i*.33)
+for x in (33.9,36.1):
+ for i in range(12):box('Metal',x,6+i*.32,3.94-i*.33,.055,.055,1.14)
+for x in (55.5,60.5):box('White',x,21,.04,.1,59,.009)
+for i in range(18):box('White',58,50-i*2.55,.04,5,.09,.009)
 mesh=b.data.meshes.new('Campus');mesh.from_pydata(V,[],F)
 for name in palette:mesh.materials.append(b.data.materials[name])
 mesh.polygons.foreach_set('material_index',M)
