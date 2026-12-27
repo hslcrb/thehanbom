@@ -3,6 +3,7 @@ import math
 import random
 import bpy
 from mathutils import Vector
+from school_profile import clock_height, post_top, post_x, post_z, crest
 
 colors = dict(DialRim='8e3948', Rose='ac5266', Siding='eceef1', Walnut='6e5047',
               Peony='c41d63', Leaf='437440', Skylight='82b8b4', Smoke='556970',
@@ -35,14 +36,14 @@ def finishes(texture):
 
 
 def clock(box, rod, disk, V, F, M, UV, palette):
-    disk('DialRim', 0,.582,11,.659,.233)
-    disk('Stainless', 0,.699,11,.601,.033)
-    disk('Ivory', 0,.722,11,.574,.025)
+    disk('DialRim', 0,.582,clock_height,.659,.233)
+    disk('Stainless', 0,.699,clock_height,.601,.033)
+    disk('Ivory', 0,.722,clock_height,.574,.025)
     # The face lies in Blender's XZ plane. Put the hands' pivots at the axle.
     for i in range(60):
         a=i*math.pi/30
         def point(r):
-            return (r*math.sin(a),.743,11+r*math.cos(a))
+            return (r*math.sin(a),.743,clock_height+r*math.cos(a))
         rod('Dark',point(.482 if i%5==0 else .516),point(.548),
             .011 if i%5==0 else .005,5)
     curve=bpy.data.curves.new('Dial numerals','FONT')
@@ -59,7 +60,7 @@ def clock(box, rod, disk, V, F, M, UV, palette):
         mesh=sample.to_mesh()
         n=len(V)
         for v in mesh.vertices:
-            V.append((.409*math.sin(a)+v.co.x,-.74,11+.409*math.cos(a)+v.co.y))
+            V.append((.409*math.sin(a)+v.co.x,-.74,clock_height+.409*math.cos(a)+v.co.y))
         for f in mesh.polygons:
             F.append(tuple(n+j for j in f.vertices))
             M.append(list(palette).index('Dark'))
@@ -75,10 +76,10 @@ def clock(box, rod, disk, V, F, M, UV, palette):
         mesh.materials.append(bpy.data.materials['Dark'])
         hand=bpy.data.objects.new(label,mesh)
         bpy.context.collection.objects.link(hand)
-        hand.location=(0,-depth,11)
+        hand.location=(0,-depth,clock_height)
         hand.rotation_euler.y=math.radians(angle)
         del V[n:],F[-6:],M[-6:],UV[-24:]
-    disk('Copper',0,.81,11,.048,.056)
+    disk('Copper',0,.81,clock_height,.048,.056)
 
 
 def entrance(box,rod):
@@ -147,30 +148,30 @@ def shelter(box,rod,arc,V):
             rod('Leaf',(a,10.63,1.11),(u,v,h),.038,5)
             rod('Peony',(u,v,h-.08),(u,v,h+.073),.102,6)
         # Ribbed underside, stainless-steel feet and red protective sleeves.
-        x=side*3.75
-        for y in (5.7,10.15):
-            rod('Stainless',(x,y,.8),(x,y,4.22),.12,14)
+        x=side*post_x
+        for y in (5.7,post_z):
+            rod('Stainless',(x,y,.8),(x,y,5.41),.12,14)
             for j,r in enumerate((.245,.205,.172)):
                 rod('Satin',(x,y,.8+j*.083),(x,y,.89+j*.083),r,14)
-            rod('Copper',(x,y,1.06),(x,y,3.29),.147,14)
+            rod('Copper',(x,y,1.06),(x,y,3.68),.147,14)
             for k in range(9):
                 a=k*math.tau/9
                 u=x+.144*math.cos(a)
                 v=y+.144*math.sin(a)
-                rod('Pole',(u,v,1.08),(u,v,3.27),.014,4)
-            rod('Stainless',(x,y,3.52),(x+side*.54,y,4.06),.055)
-        rod('Stainless',(x,10.15,4.1),(x,10.15,6.81),.064,10)
-        for anchor,z in [(0,5.12),(side*6.72,3.01)]:
-            rod('Stainless',(x,10.15,6.8),(anchor,10.35,z),.034)
-        rod('Stainless',(x,10.15,6.8),(x,5.7,4.22),.028)
+                rod('Pole',(u,v,1.08),(u,v,3.66),.014,4)
+            rod('Stainless',(x,y,4.32),(x+side*.54,y,5.03),.055)
+        rod('Stainless',(x,post_z,4.1),(x,post_z,post_top),.064,10)
+        for anchor,z in [(0,crest-.09),(side*6.72,3.01)]:
+            rod('Stainless',(x,post_z,post_top-.01),(anchor,post_z+.38,z),.034)
+        rod('Stainless',(x,post_z,post_top-.01),(x,5.7,5.41),.028)
         # Shoulder panels slope down to meet the lower seating roof.
-        for h,mat in [(3.54,'Skylight'),(3.43,'RoofLiner')]:
-            box(mat,side*5.29,5.6,h,2.92,9.69,.078)
+        for h,mat in [(4.0,'Skylight'),(3.89,'RoofLiner')]:
+            box(mat,side*5.29,5.36,h,2.92,9.26,.078)
             for k in range(len(V)-8,len(V)):
                 u,v,z=V[k]
-                V[k]=(u,v,z-.353*(abs(u)-5.29))
+                V[k]=(u,v,z-.68*(abs(u)-5.29))
         for z in (3.0,3.16):
-            rod('Stainless',(side*3.85,10.49,z+.995),(side*6.77,10.49,z),.051)
+            rod('Stainless',(side*3.85,10.04,z+1.96),(side*6.77,10.04,z),.051)
         # Separate accesses beside the stage. The ends of the path
         # are not visible in full, so use matching short steps there.
         end=37.5 if side<0 else 32.3
@@ -196,26 +197,30 @@ def shelter(box,rod,arc,V):
                 box('Slat',a,y,.025,2.57,.757,.19+j*.183)
                 box('Walnut',a,y+.367,.176+j*.183,2.57,.042,.039)
     # Suspended seams stop the soffit reading as a single plane.
-    for y in (1.04,2.82,4.64,6.46,8.28,10.1):
+    for y in (1.04,2.82,4.64,6.46,8.28,9.93):
         for side in (-1,1):
-            rod('Satin',(side*3.9,y,3.872),(side*6.7,y,2.88),.037)
+            rod('Satin',(side*3.9,y,4.81),(side*6.7,y,2.88),.037)
     # Two flag poles observed in different years. No assumed daily flag.
     for a in (-7.83,-6.64):
         rod('Stainless',(a,6.67,.07),(a,6.67,9.24),.055,10)
         rod('Metal',(a,6.67,9.24),(a,6.67,9.37),.082,10)
-    arc('Skylight',0,5.55,4,7.91,9.96,1.12)
-    arc('RoofLiner',0,5.55,3.89,7.91,9.96,1.12)
-    for y in (1,2.85,4.7,6.55,8.4,10.54):
-        arc('Stainless',0,y,3.784,7.95,.112,1.12)
+    # Keep the crest, face and two suspension rods on the same datum.
+    rise=1.12
+    eave=crest-rise-.085
+    end=post_z+.38
+    arc('Skylight',0,(end+.57)/2,eave,7.91,end-.57,rise)
+    arc('RoofLiner',0,(end+.57)/2,eave-.11,7.91,end-.57,rise)
+    for y in (1,2.85,4.7,6.55,8.4,end):
+        arc('Stainless',0,y,eave-.216,7.95,.112,rise)
     for i in range(-3,4):
         x=i*1.04
-        h=3.91+1.12*(1-(x/3.96)**2)
-        rod('Satin',(x,.73,h-.03),(x,10.42,h-.03),.036)
-    arc('Satin',0,10.56,3.33,7.95,.078,1.12)
+        h=eave-.09+rise*(1-(x/3.96)**2)
+        rod('Satin',(x,.73,h-.03),(x,end-.09,h-.03),.036)
+    arc('Satin',0,end+.02,eave-.67,7.95,.078,rise)
     for i in range(-5,6):
         x=i*.664
-        z=3.59+1.12*(1-(x/3.96)**2)
+        z=eave-.41+rise*(1-(x/3.96)**2)
         def point(a):
-            return x+math.cos(a)*.207,10.575,z+math.sin(a)*.207
+            return x+math.cos(a)*.207,end+.035,z+math.sin(a)*.207
         for j in range(14):
             rod('Stainless',point(j*math.tau/14),point((j+1)*math.tau/14),.022,5)

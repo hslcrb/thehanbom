@@ -10,10 +10,10 @@ const {clamp}=T.MathUtils
 // The game uses goal-centred coordinates with the first target to the north.
 // Origin offset, goal separation and rotation match the two Blender scripts.
 const fields={
- campus:{origin:school,x:-12.5,z:35,angle:school.angle+Math.PI/2,
-  half:22.5,width:3.5,side:19,ground:.08,bar:2.46},
+ campus:{origin:school,x:-14,z:35,angle:school.angle+Math.PI/2,
+  half:21,width:1.56,side:19,ground:.08,bar:2.04,crossbar:.04},
  stadium:{origin:stadium,x:0,z:0,angle:.1164,
-  half:52.5,width:3.66,side:34,ground:.16,bar:2.41}
+  half:52.5,width:3.66,side:34,ground:.16,bar:2.41,crossbar:post}
 }
 
 // Use the 12 vertices and 20 face centres of an icosahedron as panel centres.
@@ -71,32 +71,6 @@ function contactShadow(){
  return new T.Mesh(new T.PlaneGeometry(.54,.54).rotateX(-Math.PI/2),material)
 }
 
-// A temporary practice net attaches to the two bare frames on the school lawn.
-function nets(field){
- const points=[]
- function line(x,y,z,a,b,c){points.push(x,y,z,a,b,c)}
- for(const s of [-1,1]){
-  const front=s*field.half,back=front+s*1.8,w=field.width,h=field.bar
-  for(let i=0;i<=40;i++){
-   const x=(i/20-1)*w
-   line(x,h,front,x,h,back);line(x,h,back,x,0,back)
-  }
-  for(let i=0;i<=14;i++){
-   const y=i*h/14
-   line(-w,y,back,w,y,back)
-   for(const x of [-w,w])line(x,y,front,x,y,back)
-  }
-  for(let i=1;i<=10;i++){
-   const z=front+i*.18*s
-   line(-w,h,z,w,h,z)
-   for(const x of [-w,w])line(x,h,z,x,0,z)
-  }
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
- return new T.LineSegments(geo,new T.LineBasicMaterial({color:0xfffafa,transparent:true,opacity:.38,depthWrite:false}))
-}
-
 export function football(scene,height){
  const group=new T.Group()
  group.name='Football practice'
@@ -106,8 +80,7 @@ export function football(scene,height){
  ball.name='Football'
  ball.castShadow=ball.receiveShadow=true
  const shadow=contactShadow()
- const net=nets(fields.campus)
- group.add(ball,shadow,net)
+ group.add(ball,shadow)
  const p=ball.position,v=new T.Vector3(),axis=new T.Vector3(),normal=new T.Vector3()
  let field,score=0,near=false,clock=0,delay=0,scored=false
  function start(site){
@@ -123,7 +96,6 @@ export function football(scene,height){
   group.position.set(cx,height(cx,cz)+ground,cz)
   group.rotation.y=angle
   group.visible=true
-  net.visible=site==='campus'
   score=0
   return reset()
  }
@@ -157,12 +129,12 @@ export function football(scene,height){
   near=false
   return true
  }
- function frame(x,y,z){
+ function frame(x,y,z,r=post){
   normal.set(p.x-x,p.y-y,p.z-z)
   const dist=normal.length()
-  if(dist>=radius+post||dist<1e-8)return
+  if(dist>=radius+r||dist<1e-8)return
   normal.multiplyScalar(1/dist)
-  p.addScaledVector(normal,radius+post-dist)
+  p.addScaledVector(normal,radius+r-dist)
   const approach=normal.dot(v)
   if(approach<0)v.addScaledVector(normal,-1.63*approach)
  }
@@ -193,18 +165,20 @@ export function football(scene,height){
   if(Math.abs(Math.abs(p.z)-half)<.2){
    frame(width,clamp(p.y,0,bar),sign*half)
    frame(-width,clamp(p.y,0,bar),sign*half)
-   frame(clamp(p.x,-width,width),bar,sign*half)
+   frame(clamp(p.x,-width,width),bar,sign*half,field.crossbar)
   }
   // Only count when the entire ball crosses the goal line from the field.
   if(!delay&&before<=half+radius&&Math.abs(p.z)>half+radius){
-   scored=Math.abs(p.x)+radius<=width-post&&p.y+radius<=bar-post
+   scored=Math.abs(p.x)+radius<=width-post&&p.y+radius<=bar-field.crossbar
    if(scored)score++
    delay=scored?2:1.5
   }
   if(!delay&&Math.abs(p.x)>side+radius)delay=1.5
   if(scored){
-   if(Math.abs(p.z)>half+1.7){
-    p.z=sign*(half+1.7)
+   // The school net slopes forward toward its shallow top support.
+   const depth=field===fields.campus?1.14-.45*clamp(p.y/bar,0,1):1.7
+   if(Math.abs(p.z)>half+depth){
+    p.z=sign*(half+depth)
     v.multiplyScalar(.12);v.z*=-.34
    }
    if(Math.abs(p.x)>width-radius){

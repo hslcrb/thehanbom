@@ -3,7 +3,8 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import east_wing, basketball, portico
+import east_wing, basketball, portico, goalposts
+from school_profile import elevation, bay, lift
 from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
 random.seed(16)
@@ -47,7 +48,7 @@ def field_image():
  blades=rng.normal(0,.063,(h,w))
  tone=.89+broad*.052+medium*.058+fine*.043+blades+.19*np.roll(blades,1,0)
  wear=np.zeros_like(tone)
- for px,py,wx,wy in [(-35,35,3.6,4.5),(10,35,3.4,4.4),(-13,35,5.3,2.5),(-9,32,8.3,.9),(14,22,2,.66),(-27,47,5,1.5)]:
+ for px,py,wx,wy in [(-35,35,2.6,3.3),(7,35,2.6,3.3),(-13,35,5.3,2.5),(-9,32,8.3,.9),(14,22,2,.66),(-27,47,5,1.5)]:
   wear+=np.exp(-((u-px)/wx)**2-((v-py)/wy)**2)
  wear=np.clip(wear*(1+medium*.58+fine*.42)-.38,0,.82)
  rgba=np.ones((h,w,4),dtype='f')
@@ -118,13 +119,14 @@ wing(0,0,23,11,5)
 wing(-36,-10,5,9,5);wing(36,-10,5,9,5)
 # Panel cladding, mirrored stair cores and mechanical penthouses.
 for s in (-1,1):
- box('White',s*43,-5,-.2,6.2,12,19.6)
- box('Red',s*43,-5,17.7,6.24,12.06,1.7)
+ box('White',s*(23+4*bay),-5,-.2,46-8*bay+.12,12,19.6)
+ box('Red',s*(23+4*bay),-5,17.7,46-8*bay+.16,12.06,1.7)
 for x in (-35,0,33):
  box('White',x,-6,18.25,8,5,2.6)
  box('Teal',x,-6,20.85,8.3,5.35,.16)
 # Sixteen paired window groups between the stairs. The centreline runs
 # between bays 8 and 9. Two top rows are clear of the stepped red bands.
+frontStart=len(V)
 for k in range(5):
  z=k*3.64
  for j in range(16):
@@ -155,6 +157,9 @@ for k in range(5):
 box('Panel',0,.1,18.1,80,.5,1.7)
 for x in range(-40,41,2):box('Frame',x,.235,19.75,.039,.04,.53)
 for h in (19.96,20.26):box('Frame',0,.234,h,80,.05,.044)
+for i in range(frontStart,len(V)):
+ x,y,z=V[i]
+ V[i]=(x*bay/5,y,z)
 box('Dark',0,.42,.01,7,.25,3.1)
 for i in range(-2,3):
  box('Glass',i*1.26,.65,.12,1.2,.15,2.8)
@@ -172,11 +177,11 @@ for layer,(scale,mat) in enumerate([(1,'Red'),(.882,'White'),(.785,'Red')]):
   F.append((n,n+1,n+2));M.append(list(palette).index(mat));UV.extend([(0,0)]*3)
 for i in range(6):
  a=i*math.pi/3
- disk('White',25.8+.245*math.sin(a),.652,19.03+.245*math.cos(a),.104,.051)
-disk('Gold',25.8,.65,19.03,.094,.06)
+ disk('White',25.8+.245*math.sin(a),.652,19.03+lift+.245*math.cos(a),.104,.051)
+disk('Gold',25.8,.65,19.03+lift,.094,.06)
 font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=2.4;font.extrude=.04
 font.font=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
-obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(32.6,-.62,18.36);obj.rotation_euler.x=math.pi/2
+obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(32.6,-.62,18.36+lift);obj.rotation_euler.x=math.pi/2
 obj.data.materials.append(b.data.materials['Red']);b.context.view_layer.objects.active=obj;obj.select_set(True);b.ops.object.convert(target='MESH')
 # On the north elevation the name appears in light lettering on the red
 # parapet. The two glazed vertical strips sit in a dark, recessed wall.
@@ -199,7 +204,7 @@ for side in (-1,1):
 rear=obj.copy()
 rear.data=obj.data.copy();rear.name='North lettering'
 rear.data.materials[0]=b.data.materials['White']
-rear.location=(35.1,19.52,18.55);rear.rotation_euler.z=math.pi
+rear.location=(35.1,19.52,18.55+lift);rear.rotation_euler.z=math.pi
 b.context.collection.objects.link(rear)
 # Side windows below the parapet wrap toward the red stair tower.
 for side in (-1,1):
@@ -214,6 +219,11 @@ for side in (-1,1):
  for k in range(15):box('Metal',side*46.35,-12.43,1.15+k*1.08,.06,1.4,.065)
  for k in range(11):box('Frame',side*46,-19+k*2,19.38,.06,.06,.78)
  for k in range(3):box('Frame',side*46,-9,19.53+.28*k,.05,20,.04)
+
+# Apply the measured frontage proportions to the main block only.
+# All annexes, court and street objects retain their own field datum.
+for i,(x,y,z) in enumerate(V):
+ V[i]=(x,y,elevation(z))
 
 def arc(mat,x,y,h,w,d,rise,along=False):
  for i in range(16):
@@ -361,9 +371,7 @@ east_wing.annex(box,rod,V,F,M,UV,palette)
 box('Grass',-5.9,34,.028,82.8,43,.05)
 UV[-20:-16]=[(0,0),(1,0),(1,1),(0,1)]
 basketball.court(box,rod,circle,V,F,M,UV,palette)
-for x in (-35,10):
- for y in (31.5,38.5):box('White',x,y,.08,.12,.12,2.4)
- box('White',x,35,2.48,.14,7.1,.12)
+goalposts.build(rod)
 # Street edge and gate. The exact opening width is approximate.
 for x in (39,48):
  box('Metal',x,63.2,0,1.38,1.3,2.85)

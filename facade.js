@@ -1,3 +1,4 @@
+import profile from './school-profile.json' with {type:'json'}
 import * as T from 'three'
 
 // Match the glass apertures in tools/facades.py. Keep the atlas for everything
@@ -219,12 +220,16 @@ export function schoolWindows(scene,material,low){
    paneEye=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix)-position;
    paneBounds=vec3(0.);
    paneSeed=vec3(0.);
-   if(normal.z>.99&&abs(position.z-.1075)<.017&&abs(position.x)<40.){
-    float bay=floor(position.x/5.);
-    float level=floor(position.y/3.64);
+   if(normal.z>.99&&abs(position.z-.1075)<.017&&abs(position.x)<8.*float(${profile.bay})){
+    // Undo the construction transform used by school_profile.py for the
+    // pane-local frame and blind calculations, leaving world positions intact.
+    panePosition.x*=5./float(${profile.bay});
+    panePosition.y-=float(${profile.threshold})+step(float(${profile.floor+profile.threshold+profile.firstExtra}),position.y)*float(${profile.firstExtra});
+    float bay=floor(panePosition.x/5.);
+    float level=floor(panePosition.y/3.64);
     float offset=(bay+.5)*5.;
-    float col=floor((position.x-offset)/1.04+2.);
-    bool upper=position.y-level*3.64>2.34;
+    float col=floor((panePosition.x-offset)/1.04+2.);
+    bool upper=panePosition.y-level*3.64>2.34;
     paneBounds=vec3(offset+(col-1.5)*1.04,level*3.64+(upper?2.36:1.),upper ? .29 : 1.32);
     vec3 key=fract(vec3(1.+4.*(bay+8.)+col+64.*level)*vec3(.1031,.1030,.0973));
     key+=dot(key,key.yzx+33.33);

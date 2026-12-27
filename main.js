@@ -1,3 +1,5 @@
+import {schoolShade} from './occlusion.js'
+import {streetside,streetsideClear,streetsideBlocked,streetsideWalkBlocked} from './streetside.js'
 import {golf,golfClear,golfBlocked} from './golf.js'
 import {schoolWindows} from './facade.js'
 import {rear,rearClear,rearBlocked} from './rear.js'
@@ -64,11 +66,13 @@ async function start(){
  }
  resize();window.onresize=resize
  const loader=new GLTFLoader(),texture=new T.TextureLoader()
- const [buf,model,sky]=await Promise.all([
+ const [buf,model,sky,lightMap]=await Promise.all([
   fetchAsset('/heights.bin').then(r=>r.arrayBuffer()),
   loader.loadAsync('/campus.glb'),
-  texture.loadAsync(prefix+'sky.jpg')
+  texture.loadAsync(prefix+'sky.jpg'),
+  texture.loadAsync('/campus-light.webp').catch(()=>null)
  ])
+ const shade=schoolShade(lightMap)
  const height=elevation(flattenLakes(new Int16Array(buf)))
  const lakes=water(scene,height)
  sky.colorSpace=T.SRGBColorSpace;sky.mapping=T.EquirectangularReflectionMapping
@@ -145,6 +149,7 @@ async function start(){
   const status=failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
   if(progress.textContent!==status){progress.textContent=status;progress.hidden=!status}
  }
+ const schoolMaterials=new WeakSet()
  function place(model,origin){
   const group=model.scene
   group.position.set(origin.x,height(origin.x,origin.z),origin.z)
@@ -154,8 +159,12 @@ async function start(){
    if(!o.isMesh)return
    o.castShadow=o.receiveShadow=true
    if(o.material.map)o.material.map.anisotropy=low?2:8
-   if(origin===school)schoolWindows(scene,o.material,low)
-   if(o.material.name==='Grass'&&origin===school)roads.turf(o.material)
+   if(origin===school&&!schoolMaterials.has(o.material)){
+    schoolMaterials.add(o.material)
+    schoolWindows(scene,o.material,low)
+    if(o.material.name==='Grass')roads.turf(o.material)
+    shade(o.material)
+   }
    if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
   })
   scene.add(group);buildings.push(group)
@@ -163,7 +172,7 @@ async function start(){
  const parcels=parcelAtlas()
  const roads=streets(parcels)
  place(model,school)
- buildings.push(corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
+ buildings.push(streetside(scene,height,low),corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
  parking(model.scene)
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
@@ -172,7 +181,8 @@ async function start(){
   .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
   .catch(e=>console.warn('Regional terrain unavailable',e))
  const fields=farmland(scene,height,low)
- const blocked=(x,z)=>landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const footBlocked=(x,z)=>streetsideWalkBlocked(x,z)||blocked(x,z)
  const cars=traffic(scene,height,low,blocked)
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
@@ -215,14 +225,14 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
-  if(!game.active&&!bus.active&&walking&&blocked(p.x,p.z))land()
+  if(!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,43,41,44,45,19,10,42,11,22,32,33,12,25,36,23,24,40,35]],['수원시',[8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,5,34,46,37,38,39]]]
+ const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,42,11,22,32,33,12,25,36,23,24,40,35]],['수원시',[48,8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -274,7 +284,7 @@ async function start(){
   if(bus.active){
    const vehicle=bus.vehicle
    if(w){
-    const dest=landing(vehicle.x+3*Math.cos(vehicle.yaw),vehicle.z-3*Math.sin(vehicle.yaw),blocked)
+    const dest=landing(vehicle.x+3*Math.cos(vehicle.yaw),vehicle.z-3*Math.sin(vehicle.yaw),footBlocked)
     if(dest)[p.x,p.z]=dest
    }
    yaw=vehicle.yaw
@@ -296,7 +306,7 @@ async function start(){
   pitch=w?0:-.38;alt=w?1.73:40
  }
  function land(){
-  const dest=landing(p.x,p.z,blocked)
+  const dest=landing(p.x,p.z,footBlocked)
   if(!dest){mode(false);return}
   ;[p.x,p.z]=dest
   mode(true)
@@ -306,7 +316,7 @@ async function start(){
   mode(h<2)
   if(spots[i][4])viewAngle(spots[i][4],spots[i][5])
   p.set(x,height(x,z)+h,z)
-  if(walking&&blocked(p.x,p.z))land()
+  if(walking&&footBlocked(p.x,p.z))land()
   yaw=angle;alt=h;pitch=tilt
   $('#place').textContent=name;select.value=-1
   history.replaceState(null,'','#'+slug)
@@ -418,7 +428,7 @@ async function start(){
   stick.firstElementChild.style.transform='translate('+joy.x*34+'px,'+joy.y*34+'px)'
  }
  stick.onlostpointercapture=()=>{joy.set(0,0);stick.firstElementChild.style.transform=''}
- const walkBlocked=(x,z)=>blocked(x,z)||bus.blocks(x,z)||cars.blocks(x,z)
+ const walkBlocked=(x,z)=>footBlocked(x,z)||bus.blocks(x,z)||cars.blocks(x,z)
  function move(side,fwd){
   if(!side&&!fwd)return
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)

@@ -1,3 +1,4 @@
+import assembly from '../assembly-camera.json' with {type:'json'}
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
@@ -25,8 +26,8 @@ test('the camera agrees with the Blender frame at the 13 measured image landmark
   return Math.hypot((q.x+1)*320-u,(1-q.y)*213.5-v)
  }).sort((a,b)=>a-b)
  assert.equal(distances.length,13)
- assert.ok(Math.abs(distances[6]-4.873)<.02)
- assert.ok(Math.abs(distances.at(-1)-16.27)<.02)
+ assert.ok(Math.abs(distances[6]-3.56)<.02)
+ assert.ok(Math.abs(distances.at(-1)-11.59)<.02)
 })
 test('a walk fits between the relocated hall and the annex, and underneath the shade',()=>{
  for(const [a,b] of [[-68,18],[-60,43],[-49.5,33],[-46,45],[-41,54],[-9.8,47.73],[3,54.63]]){
@@ -60,20 +61,21 @@ test('the covered aisle and east footpath stay open the length of the bays',()=>
  }
 })
 
-test('the field photo view agrees with the 12 image reference points',()=>{
- const [,,[x,z,h,yaw,pitch],,vertical,aspect]=spots.find(([,slug])=>slug==='field')
+for(const [view,photo,median,max] of [['field',field,3.73,7.31],['assembly',assembly,2.38,4.33]])
+test('the '+view+' photo view agrees with the 12 image reference points',()=>{
+ const [,,[x,z,h,yaw,pitch],,vertical,aspect]=spots.find(([,slug])=>slug===view)
  const cam=new PerspectiveCamera(vertical,aspect,.16,24000)
  cam.position.set(x,h,z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  cam.updateMatrixWorld()
  assert.equal(aspect,800/450)
- const errors=field.points.map(([a,b,c,u,v])=>{
+ const errors=photo.points.map(([a,b,c,u,v])=>{
   const q=position(a,b,c).project(cam)
   return Math.hypot((q.x+1)*400-u,(1-q.y)*225-v)
  }).sort((a,b)=>a-b)
  assert.equal(errors.length,12)
- assert.ok(Math.abs((errors[5]+errors[6])/2-6.83)<.02)
- assert.ok(Math.abs(errors.at(-1)-42.27)<.02)
+ assert.ok(Math.abs((errors[5]+errors[6])/2-median)<.02)
+ assert.ok(Math.abs(errors.at(-1)-max)<.02)
 })
 
 test('both south-facing flights reach the stage and leave the rear brick path open',()=>{
@@ -92,7 +94,7 @@ test('both south-facing flights reach the stage and leave the rear brick path op
   }
   for(let a=7;a<31;a+=.15)assert.equal(blocked(a*s,5.13),false)
   assert.ok(blocked(2.8*s,10.63),'planter')
-  assert.ok(blocked(3.75*s,5.7),'post')
+  assert.ok(blocked(3.42*s,5.7)&&blocked(3.42*s,9.66),'post')
   assert.ok(blocked(12.75*s,1.2),'outside unit')
   assert.ok(blocked(6.5*s,9.3),'side wall')
   assert.ok(blocked(4.08*s,10.37),'stair edge')
@@ -118,6 +120,26 @@ test('raised brick path links both stands with stairs at all four aisle ends',()
    for(const [x,z] of [[7.86,7.948+j*.336],[end+.137+j*.274,4.01]]){
     assert.equal(blocked(s*x,z),false,s*x)
     assert.ok(Math.abs(campusLift(s*x,z)-drop)<1e-5)
+   }
+  }
+ }
+})
+
+test('both school goals admit walkers through the mouth and stop them at the posts, sides and back',()=>{
+ for(const [a,d] of [[-35,-1],[7,1]]){
+  const check=(depth,offset,expected)=>{
+   assert.equal(blocked(a+d*depth,35+offset),expected,
+    'goal '+a+', depth '+depth+', lateral offset '+offset)
+  }
+  for(const offset of [-1,0,1]){
+   for(const depth of [-.5,0,.45])check(depth,offset,false)
+   check(1.05,offset,true)
+   check(1.8,offset,false)
+  }
+  for(const side of [-1,1]){
+   for(const depth of [0,.55]){
+    check(depth,side*1.56,true)
+    check(depth,side*2.05,false)
    }
   }
  }

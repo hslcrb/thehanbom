@@ -76,7 +76,7 @@ test('distance, high chips, wide misses and a post rebound cannot award a goal',
   game.update(1.4,player)
   assert.equal(game.near,true)
  }
- game.kick(yaw+Math.atan(3.5/11),pitch)
+ game.kick(yaw+Math.atan(1.56/11),pitch)
  game.update(.95,player)
  assert.equal(game.score,0)
  assert.ok(ball.position.z>-21)
@@ -99,4 +99,33 @@ test('fixed substeps give the same flight at different frame rates and a control
  assert.equal(game.near,false)
  game.update(.01,ball.getWorldPosition(new T.Vector3()))
  assert.equal(game.near,true)
+})
+
+
+test('the ball stays inside the smaller, raked school net at both ends',()=>{
+ for(const side of [-1,1]){
+  const {game,ball,yaw,pitch}=fixture('campus')
+  ball.position.z=side*10
+  const player=ball.getWorldPosition(new T.Vector3())
+  game.update(.01,player)
+  assert.equal(game.kick(yaw+(side===1?Math.PI:0),pitch),true)
+  let end=0
+  for(let i=0;i<240;i++){
+   game.update(1/240,player)
+   const {y,z}=ball.position
+   end=Math.max(end,side*z)
+   assert.ok(side*z<=21+1.14-.45*Math.min(y/2.04,1)+.002)
+  }
+  assert.ok(end>21.55)
+  assert.equal(game.score,1)
+ }
+})
+
+test('a shot two metres to the side fits the stadium and misses the school goal',()=>{
+ for(const site of ['campus','stadium']){
+  const {game,player,yaw,pitch}=fixture(site)
+  assert.ok(game.kick(yaw+Math.atan(2/11),pitch))
+  game.update(1,player)
+  assert.equal(game.score,site==='campus'?0:1)
+ }
 })

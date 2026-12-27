@@ -45,7 +45,7 @@ test('the south classroom mask fits both glass bands of every existing bay',()=>
   if(!['Curtain','Glass','Smoke'].includes(name))continue
   const pos=attribute(prim.attributes.POSITION),norm=attribute(prim.attributes.NORMAL)
   for(const index of attribute(prim.indices)){
-   const i=index*3,x=pos[i],y=pos[i+1],z=pos[i+2]
+   const i=index*3,x=pos[i]*5/4.63,y=pos[i+1]-(pos[i+1]<5.44?.8:1.8),z=pos[i+2]
    if(norm[i+2]<=.99||Math.abs(z-.1075)>=.017||Math.abs(x)>=40)continue
    const bay=Math.floor(x/5),level=Math.floor(y/3.64)
    const col=Math.floor((x-(bay+.5)*5)/1.04+2)

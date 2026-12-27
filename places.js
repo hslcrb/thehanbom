@@ -1,3 +1,6 @@
+import {streetsideView} from './streetside.js'
+import profile from './school-profile.json' with {type:'json'}
+import assembly from './assembly-camera.json' with {type:'json'}
 import field from './front-camera.json' with {type:'json'}
 import {golfView} from './golf.js'
 import {rearView} from './rear.js'
@@ -70,7 +73,9 @@ export const spots=[
  ['운동장에서 본 현관','field',campusView(...field.pose),null,field.pose[5],16/9],
  ['관람석 벽돌길','brick-walk',campusView(-22.9,5.13,1.73,-1.545,.032),null,67],
  ['단상 옆 계단','steps',campusView(-7.25,5.26,1.73,-2.075,-.107),null,70],
- ['푸른지대 골프클럽','golf',golfView,[716,-664],58]
+ ['푸른지대 골프클럽','golf',golfView,[716,-664],58],
+ ['운동장 중앙에서 본 본관','assembly',campusView(...assembly.pose),null,assembly.pose[5],16/9],
+ ['권선구청고가차도','overpass',streetsideView,[302,36],57]
 ]
 
 export function replaced([h,x,z]){
@@ -135,7 +140,7 @@ function frontBlocked(a,b){
  if(x>6.45&&x<6.98&&b>6.98&&b<7.81)return true
  if(b>7.53&&b<8.05&&x>(a<0?37.32:32.12)&&x<(a<0?38.92:33.7))return true
  if(Math.abs(x-3.95)<.61&&b<2.06)return true
- if(Math.abs(x-3.75)<.39&&(Math.abs(b-5.7)<.39||Math.abs(b-10.15)<.39))return true
+ if(Math.abs(x-profile.postX)<.39&&(Math.abs(b-5.7)<.39||Math.abs(b-profile.postZ)<.39))return true
  if(Math.hypot(x-2.8,b-10.63)<.64)return true
  if(a<0&&Math.abs(b-6.67)<.25&&Math.abs(x-7.83)<.23)return true
  return (Math.abs(x-12.75)<.73||Math.abs(x-26.4)<.73)&&Math.abs(b-1.2)<.69
@@ -163,7 +168,9 @@ export function landmarkCollision(x,z){
  const annex=a> -49.29&&a< -40.35&&b>40.62&&b<54.78
  const lockers=hallX> -51.14&&hallX< -48.62&&b>15.1&&b<41.8
  const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
- return hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
+ const depth=Math.max(-35-a,a-7),across=Math.abs(b-35)
+ const net=depth>-.25&&depth<1.53&&across<1.81&&(across>1.3||depth>.53)
+ return net||hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
  frontBlocked(a,b)||
  annexBlocked(a,b)||
  (Math.abs(b-63.2)<.93&&Math.abs(Math.abs(a-43.5)-4.5)<.94)||

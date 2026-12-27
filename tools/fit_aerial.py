@@ -10,6 +10,7 @@ import json
 import sys
 import numpy as np
 from scipy.optimize import least_squares
+from school_profile import bay, lift
 data=np.array([
  [-46,1,19.4,52,175],[-40,1,19.4,100,174],[46,1,19.4,403,159],
  [0,.72,11,272,204],[-39,-3.3,21,88,160],[40,1,19.4,389,160],
@@ -17,6 +18,10 @@ data=np.array([
  [36,52.5,3.15,558,270],[-51.4,53.43,13.87,103,304],[-40.6,54.55,12.31,232,296],
  [-50.8,12.93,13.87,35,231],
 ])
+prior=data.copy()
+data[:6,2]+=lift
+data[1,0],data[5,0]=-8*bay,8*bay
+
 def project(params,xyz):
  x,z,h,yaw,tilt,angle=params
  f=213.5/np.tan(np.radians(angle/2))
@@ -37,7 +42,9 @@ def fit(points):
  print("Per-point errors (pixels)",np.round(error,2))
  return sol.x
 if __name__=='__main__':
- print('Current east wing, hall and stair')
+ print('Before adjusting the main block')
+ fit(prior)
+ print('Current main block, east wing, hall and stair')
  pose=fit(data)
  if '--save' in sys.argv:
   path=Path(__file__).resolve().parent.parent / 'school-camera.json'

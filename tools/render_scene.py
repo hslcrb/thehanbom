@@ -98,7 +98,8 @@ if Path(src).stem=='Hanbom':
             place(name,source,(45,y,3.05),(45,y,0))
     # Match the vertical FOV and pose in places.js, using Blender +Y for north.
     for ref_name,path in [('Aerial reference','school-camera.json'),
-                          ('Field reference','front-camera.json')]:
+                          ('Field reference','front-camera.json'),
+                          ('Assembly reference','assembly-camera.json')]:
         camera=scene.objects.get(ref_name)
         if not camera:
             camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)

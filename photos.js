@@ -2,6 +2,8 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ assembly:['운동장 중앙에서 본 본관',blog('ainnet','221686599821'),'글 하단에 실린 다른 각도의 한봄고 사진입니다. 시계와 외벽의 단차, 차양 모서리 등 12곳을 대조했습니다. 층고와 카메라 위치는 추정값입니다.'],
+ overpass:['권선구청고가차도와 행정타운사거리',blog('kanazuri23','223555742676'),'탑동과 호매실을 바라본 항공사진에서 측도와 중앙분리대, 방호망, 가로등을 확인했습니다. 상판의 높이와 교각 간격은 추정했습니다.'],
  field:['운동장에서 본 중앙 현관',blog('ainnet','221686599821'),'글 하단의 한봄고 사진에서 시계와 외벽, 차양 등 12곳의 위치를 비교했습니다. 하단 기둥과 단상 높이에 오차가 남아 있습니다.'],
  'brick-walk':['관람석 뒤 벽돌길',blog('gang_gangstar','224164717126'),'엇갈리게 놓은 벽돌, 목재 관람석과 보호대를 입힌 지주, 창가의 나무를 비교했습니다. 블록과 수목의 위치는 추정했습니다.'],
  steps:['관람석과 단상 옆 계단',blog('kimhj821','223022962173'),'운동장을 향한 계단과 둥근 화분, 금속 지붕의 뒷면을 참고했습니다. 운동장 표면은 다른 시기의 항공사진에 맞춰 잔디로 표현했습니다.'],
@@ -61,9 +63,9 @@ export function referencePanel(spots,jump){
  function render(){
   const [name,url,detail]=photos[list.value]
   const compare=document.querySelector('#compare')
-  const front=['field','clock','steps','brick-walk','front'].includes(list.value)
+  const front=['field','assembly','clock','steps','brick-walk','front'].includes(list.value)
   compare.parentElement.hidden=!front&&!['hanbom','aerial'].includes(list.value)
-  compare.href='/references/compare/#'+(front?'field':'aerial')
+  compare.href='/references/compare/#'+(list.value==='assembly'?'assembly':front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail

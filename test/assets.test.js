@@ -71,9 +71,24 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
   // Check the delivered mesh as well as the separate game collision tests.
   for(const hand of ['HourHand','MinuteHand']){
    const pivot=scene.getObjectByName(hand)
-   assert.equal(pivot.position.y,11)
+   assert.ok(Math.abs(pivot.position.y-12.8)<.001,'clock centre above the raised ground floor')
    assert.equal(pivot.position.x,0)
    assert.ok(pivot.position.z>.74)
+  }
+  // Probe the 3 × 2 m opening from the pitch side. A centre ray passes
+  // through the opening and meets a vertical cord on the sloped rear net.
+  for(const [a,d] of [[-35,-1],[7,1]]){
+   const bar=hit(a,1,35,0,1,0)
+   assert.equal(bar.object.material.name,'CourtLine')
+   assert.ok(Math.abs(bar.point.y-2.08)<.002)
+   for(const z of [35-1.56,35+1.56]){
+    const post=hit(a-d,1,z,d,0,0)
+    assert.equal(post.object.material.name,'GoalPad')
+    assert.ok(Math.abs(post.distance-.94)<.003)
+   }
+   const rear=hit(a-d,1,35,d,0,0)
+   assert.equal(rear.object.material.name,'Ivory')
+   assert.ok(rear.distance>2&&rear.distance<2.2)
   }
   for(const z of [19.52,48.48]){
    const stand=hit(24,1.98,z,0,-1,0)
