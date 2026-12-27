@@ -36,6 +36,7 @@ import {school,campusLift,gate,stadium,palace,palaceFootprint,palacePassage,spot
 import {atlas} from './atlas.js'
 
 const $=s=>document.querySelector(s),canvas=$('#world'),clamp=T.MathUtils.clamp
+$('#volley').onclick=()=>location.assign('/gym/'+location.search)
 async function fetchAsset(file){
  const r=await fetch(file)
  if(!r.ok)throw new Error(file+' '+r.status)

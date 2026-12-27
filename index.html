@@ -8,7 +8,7 @@
 <canvas id="world"></canvas>
 <header>
 <div class="badge"><svg viewBox="0 0 40 40" width="38" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 33V14L20 4l17 10v19M10 33V18l10-6 10 6v15M3 26h34M20 19v14"/></svg><div><b>한봄</b><small>SUWON  /  3D</small></div></div>
-<nav><button id="fly" class="on">조망</button><button id="walk">걷기</button><button id="play" aria-pressed="false">축구</button><button id="drive" aria-pressed="false">운전</button><button id="bus" aria-pressed="false" title="수원역 방면 88번 타기">버스</button></nav>
+<nav><button id="fly" class="on">조망</button><button id="walk">걷기</button><button id="play" aria-pressed="false">축구</button><button id="volley" title="한봄고 체육관으로 이동">배구</button><button id="drive" aria-pressed="false">운전</button><button id="bus" aria-pressed="false" title="수원역 방면 88번 타기">버스</button></nav>
 <div class="tools"><button id="light" aria-label="햇빛 시각 조절" aria-expanded="false" aria-controls="daylight"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>오후</span></button><button id="shot" aria-label="풍경 사진 저장" title="사진 저장 (P)"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="help" aria-label="조작법">?</button></div>
 </header>
 <div id="daylight" hidden>
@@ -69,6 +69,7 @@
 <dialog id="guide"><form method="dialog"><button>닫기 ×</button></form><h2>수원 탐방 안내</h2>
 <p>조망에서는 화면을 끌어 시선을 돌리고 휠로 전진하거나 후진합니다. WASD 또는 방향키로 이동하고 Q와 E로 고도를 조절하세요. Shift를 누르면 더 빠릅니다.</p>
 <p>걷기를 누르면 지상으로 내려갑니다. 화면 왼쪽 아래 조이스틱으로도 움직일 수 있어요. 지도를 눌러 원하는 위치로 이동하세요. H는 학교로 돌아갑니다. 휴대폰에서는 두 손가락을 벌리거나 모아 비행 고도를 조절할 수 있습니다.</p><p>M으로 지도를 열고 P나 카메라 버튼으로 화면의 풍경을 사진으로 저장할 수 있습니다.</p>
+<p>배구를 누르면 <a href="/gym/">한봄고 체육관</a>으로 이동합니다. 드래그로 각도와 방향을 조절하고 스페이스로 서브하세요. 조망에서는 <a href="/gym/#stage">무대</a>와 <a href="/gym/#gallery">관람석</a>을 둘러볼 수 있습니다.</p>
 <p>축구를 선택하고 드래그로 슛의 방향과 높이를 조절하세요. 스페이스로 공을 차고 R로 다시 놓습니다. 구장 변경을 누르면 다른 골대에서 새 경기를 시작합니다. 걷기나 조망을 누르면 탐방으로 돌아갑니다.</p>
 <p>버스 버튼으로 한봄고 건너편에서 수원역 방향 88번을 탑니다. 정류장 이동에서 원하는 곳으로 건너뛰고 차내 보기(C)로 창밖을 둘러보세요. 스페이스로 일시 정지합니다. 하차 요청을 누르면 다음 정류장에서 내립니다. <a href="https://www.gbis.go.kr/gbis2014/schBus.action?gubun=busInfo&amp;searchText=88&amp;routeId=200000107">경기버스정보</a>의 정차 순서와 <a href="https://blog.naver.com/busmuseum/223666346249">차량 사진</a>을 참고한 시뮬레이션입니다.</p>
 <p>운전에서는 W로 가속하고 A와 D로 회전합니다. S는 감속 후 후진, 스페이스는 제동입니다. 휴대폰은 조이스틱으로 조향과 가속을 함께 합니다. 드래그로 차량 주위를 둘러보세요.</p>
@@ -80,7 +81,8 @@
 <p><a href="https://twin.thehanbom.rhee.life/references/" target="_blank" rel="noopener noreferrer">수원 사진 자료실 열기 ↗</a> · <a href="/references/compare/#portal" target="_blank" rel="noopener noreferrer">교문 사진과 비교 ↗</a> · <a href="/references/compare/#shade" target="_blank" rel="noopener noreferrer">그늘막 사진과 비교 ↗</a></p>
 <p><a href="https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip" download>한봄고·수원역·88번 등 Blender 원본 5개 (약 24MB)</a></p>
 <p><a href="/downloads/suwon-blender.zip" download>시청·탑동·화서역·권선구청·월드컵경기장·승용차 Blender 원본 6개 (약 24MB)</a></p>
-<p><a href="/downloads/suwon-guide.zip" download>게임 화면과 제작기 모음 (약 7MB)</a></p></dialog>
+<p><a href="/downloads/gym-blender.zip" download>체육관 Blender 원본과 카메라 보정 자료 (약 3MB)</a></p>
+<p><a href="/downloads/suwon-guide.zip" download>게임 화면과 제작기 모음 (약 10MB)</a></p></dialog>
 <dialog id="atlas"><form method="dialog"><button>닫기 ×</button></form><h2>수원시 · 위치 선택</h2><div id="frame"><img src="/map.webp" alt="수원시 이동 지도"><svg viewBox="0 0 1600 1600" aria-hidden="true"><polygon id="boundary" stroke="#ecffba" fill="none" stroke-width="4" stroke-dasharray="14 7"/><circle id="here" r="12" stroke="white" stroke-width="5" fill="#f34832"/></svg></div><p>지도에서 이동할 곳을 누르세요. 점선은 수원시 경계입니다.</p></dialog>
 <div id="stick"><div></div></div>
 <div id="progress" role="status">도시 불러오는 중…</div><div id="loading">한봄 <small>수원 지형을 불러오는 중…</small></div>

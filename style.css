@@ -161,3 +161,8 @@
 @media(max-width:510px){header{display:flex;justify-content:space-between}.badge{display:none}nav button{padding-inline:6px}}
 @media(max-width:360px){nav button{padding-inline:4px}.tools button{min-width:32px;width:32px;padding:5px}}
 @media(max-height:510px){#bus-panel{top:64px;width:223px;padding:9px}#bus-panel label{margin-top:6px;padding-top:3px}#bus-tools{bottom:40px}.riding aside{bottom:54px}.riding footer:before{display:none}}
+@media(max-width:1010px){nav button{padding-inline:11px}}
+@media(max-width:840px){nav button{padding-inline:8px}}
+@media(max-width:580px){header{display:flex;justify-content:space-between}.badge{display:none}nav button{padding-inline:6px}}
+@media(max-width:390px){nav button{padding-inline:4px}nav{gap:1px}}
+@media(max-width:345px){nav button{font-size:11px;padding-inline:3px}}
