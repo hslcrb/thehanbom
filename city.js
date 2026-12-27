@@ -1,3 +1,4 @@
+import {foundations} from './fortress.js'
 import {railGrade} from './line-one.js'
 import {skyline} from './skyline.js'
 import {reliefHaze} from './ridges.js'
@@ -20,7 +21,7 @@ export function elevation(data){
   if(fu+fv<=1)return grid[i]*(1-fu-fv)+grid[i+1]*fu+grid[i+513]*fv
   return grid[i+514]*(fu+fv-1)+grid[i+513]*(1-fu)+grid[i+1]*(1-fv)
  }
- for(const [site,radius,edge] of [[school,142,225],[cityHall,150,208],[gate,85,130],[stadium,195,270]]){
+ for(const [site,radius,edge] of [[school,142,225],[cityHall,150,208],[gate,85,130],[stadium,195,270],...foundations]){
   const base=sample(site.x,site.z)
   for(let i=0;i<grid.length;i++){
    const r=Math.hypot((i%513)*40-5120-site.x,Math.floor(i/513)*40-10240-site.z)

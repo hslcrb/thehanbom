@@ -18,6 +18,10 @@
   <select id="night-view" aria-label="야경 명소로 이동">
     <option value="">야경 명소로 이동</option>
     <option value="school-stop">한봄고 앞 가로등</option>
+    <option value="hwahong">화홍문과 수원천</option>
+    <option value="janganmun">장안문 북옹성</option>
+    <option value="hwaseomun">화서문과 서북공심돈</option>
+    <option value="changnyong">창룡문 옹성</option>
     <option value="paldalmun">팔달문 옹성</option>
     <option value="paldal-north">팔달문 북쪽 돌계단</option>
     <option value="sinpungnu">화성행궁 신풍루</option>
@@ -28,6 +32,13 @@
     <option value="bigbird">수원월드컵경기장</option>
     <option value="paldal-view">팔달산에서 본 도심</option>
   </select>
+</div>
+<div id="wall-tour" role="group" aria-label="수원화성 자동 조망" hidden>
+ <div><select aria-label="성곽 구간"></select>
+ <button class="pause" aria-pressed="false" title="일시 정지 또는 계속 (스페이스)">정지</button>
+ <button class="rate" aria-label="조망 배속 전환">1×</button>
+ <button class="end">자유 조망</button></div>
+ <input type="range" min="0" step="0.1" aria-label="성곽 비행 위치">
 </div>
 <div id="driveinfo" role="status" hidden></div>
 <div id="rail" hidden>
@@ -97,6 +108,7 @@
 </dialog>
 <dialog id="guide"><form method="dialog"><button>닫기 ×</button></form><h2>수원 탐방 안내</h2>
 <p>조망에서는 화면을 끌어 시선을 돌리고 휠로 전진하거나 후진합니다. WASD 또는 방향키로 이동하고 Q와 E로 고도를 조절하세요. Shift를 누르면 더 빠릅니다.</p>
+<p><a href="#wall-tour" onclick="this.closest('dialog').close()">성곽 자동 조망</a>은 팔달문부터 시계 방향으로 수원화성을 한 바퀴 돕니다. 구간을 선택하거나 진행 막대를 끌어 이동하세요. 스페이스로 멈추고 화면을 드래그해 둘러볼 수 있습니다.</p>
 <p>걷기를 누르면 지상으로 내려갑니다. 화면 왼쪽 아래 조이스틱으로도 움직일 수 있어요. 지도를 눌러 원하는 위치로 이동하세요. H는 학교로 돌아갑니다. 휴대폰에서는 두 손가락을 벌리거나 모아 비행 고도를 조절할 수 있습니다.</p><p>M으로 지도를 열고 P나 카메라 버튼으로 화면의 풍경을 사진으로 저장할 수 있습니다.</p>
 <p>배구를 누르면 <a href="/gym/">한봄고 체육관</a>으로 이동합니다. 드래그로 각도와 방향을 조절하고 스페이스로 서브하세요. 조망에서는 <a href="/gym/#stage">무대</a>와 <a href="/gym/#gallery">관람석</a>을 둘러볼 수 있습니다.</p>
 <p><a href="#basketball" onclick="this.closest('dialog').close()">농구</a>는 9곳에서 연습할 수 있습니다. 드래그나 방향키로 방향과 각도를 바꾸고 슬라이더나 W와 S로 속도를 조절하세요. 슛 또는 스페이스로 던집니다. C로 자리를 옮기고 R로 추천값을 복원합니다. V로 예상 궤적을 켜고 끌 수 있습니다.</p>
@@ -112,6 +124,7 @@
 <p>추가 저층 건물은 <a href="https://docs.overturemaps.org/attribution/">© Overture Maps Foundation</a>과 <a href="https://doi.org/10.5281/zenodo.8174931">Qian Shi 외 (2023)</a>의 자료를 가공했습니다. <a href="https://github.com/hslcrb/thehanbom/blob/main/docs/infill.md">변경 내역과 라이선스 (ODbL 1.0, CC BY 4.0)</a></p>
 <p><a href="https://twin.thehanbom.rhee.life/references/" target="_blank" rel="noopener noreferrer">수원 사진 자료실 열기 ↗</a> · <a href="/references/compare/#portal" target="_blank" rel="noopener noreferrer">교문 사진과 비교 ↗</a> · <a href="/references/compare/#shade" target="_blank" rel="noopener noreferrer">그늘막 사진과 비교 ↗</a></p>
 <p><a href="https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip" download>한봄고·수원역·88번 등 Blender 원본 5개 (약 26MB)</a></p>
+<p><a href="/downloads/fortress-blender.zip" download>성벽·장안문·화서문과 조립 도구</a> · <a href="/downloads/fortress-east-blender.zip" download>창룡문·화홍문 Blender 원본</a> · <a href="https://github.com/hslcrb/thehanbom/blob/main/docs/ramparts.md">조립 방법</a></p>
 <p><a href="/downloads/suwon-blender.zip" download>시청·탑동·화서역 아파트·권선구청·월드컵경기장·승용차 Blender 원본 6개 (약 24MB)</a></p>
 <p><a href="/downloads/line-one-blender.zip" download>수원역 출발 애니메이션과 화서역 Blender 원본 (약 10MB)</a></p>
 <p><a href="/downloads/gym-blender.zip" download>체육관 Blender 원본과 카메라 보정 자료 (약 3MB)</a></p>

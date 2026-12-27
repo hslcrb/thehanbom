@@ -1,3 +1,4 @@
+import {fortressViews} from './fortress.js'
 import {streetsideView} from './streetside.js'
 import profile from './school-profile.json' with {type:'json'}
 import southwest from './southwest-camera.json' with {type:'json'}
@@ -104,7 +105,8 @@ export const spots=[
  ['화서역 1호선 승강장','hwaseo-platform',hwaseoStopPlatformView,null,65],
  ['서호육교','seoho-bridge',seohoBridgeView,null,59],
  ['농구장 펜스','fence',campusView(...fence.pose),null,fence.pose[5],1200/676],
- ['본관 앞 연습 코트','tiles',campusView(...tiles.pose),null,tiles.pose[5],900/506]
+ ['본관 앞 연습 코트','tiles',campusView(...tiles.pose),null,tiles.pose[5],900/506],
+ ...fortressViews
 ]
 
 export function replaced([h,x,z]){

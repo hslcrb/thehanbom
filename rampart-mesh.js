@@ -1,4 +1,4 @@
-import {traces,posts} from './rampart-path.js'
+import {traces,posts,nearestWall} from './rampart-path.js'
 import * as T from 'three'
 
 // Shared batches keep the individual firing apertures out of the draw list.
@@ -69,7 +69,15 @@ function rampart(height,path,a,b,detail){
     ashlar.quad(l(0,bottom),r(0,bottom),r(4.2,bottom),l(4.2,bottom),d/9,0,w/9,.55,cut)
    }else{
     function toe(f){
-     const [x,,z]=f(11.6,0)
+     // An 11.6 m apron can overshoot the opposite wall of a narrow
+     // bastion. Stop inside its first return, before the exterior plane.
+     let reach=11.6
+     for(let t=4.25;t<=11.6;t+=.5){
+      const [x,,z]=f(t,0)
+      const near=nearestWall(x,z)
+      if(near&&(near.side<0||near.dist<1.38)){reach=Math.max(4.2,t-.5);break}
+     }
+     const [x,,z]=f(reach,0)
      return [x,height(x,z)-.42,z]
     }
     turf.quad(l(4.2,0),r(4.2,0),toe(r),toe(l),d/8,0,w/8,1.16,[.75,.79,.54],.84)

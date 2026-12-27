@@ -279,3 +279,10 @@
 #hoop-controls .speed input{min-width:0}
 @media(max-height:520px){#practice .speed button{width:21px;height:21px;font-size:15px}}
 @media(max-width:425px){.shooting #progress{top:190px;right:3%;background:#0d2024de;padding:4px 8px;border-radius:10px}.shooting footer{font-size:9px;left:1%;right:1%}}
+
+.touring #stick,.touring section,.touring footer span{display:none}
+#wall-tour:not([hidden]){position:fixed;z-index:2;bottom:66px;left:50%;transform:translateX(-50%);max-width:96%;background:#0f2424eb;border:1px solid #fff4;border-radius:20px;padding:9px 12px 5px;box-shadow:0 4px 18px #051b1c40}
+#wall-tour div{display:flex;gap:5px;white-space:nowrap}
+#wall-tour select{background:#193738;color:#deffb6}
+#wall-tour input{display:block;width:100%;min-height:23px;margin:4px 0 0;cursor:pointer;accent-color:#deffb6}
+@media(max-width:480px){#wall-tour button,#wall-tour select{padding:9px 7px}#wall-tour:not([hidden]){bottom:94px}}

@@ -34,6 +34,13 @@ const sections=[
  ['경부선 선로','gyeongbu','gyeongbu','tracks'],
  ['수원시청','cityhall','city-hall city-hall-gate','cityhall'],
  ['화성행궁','haenggung','haenggung sinpungnu','palace'],
+ ['장안문과 북옹성','janganmun','janganmun jangan-court jangan-arch','jangan'],
+ ['화홍문과 수원천','hwahong','hwahong hwahong-side hwahong-north hwahong-bridge','hwahong'],
+ ['화홍문 야경','night-hwahong','hwahong','hwahong',true],
+ ['창룡문과 홍예의 청룡','changnyong','changnyong east-arch east-dragon','changnyong'],
+ ['화서문과 서북공심돈','hwaseomun','hwaseomun gongshimdon west-arch','west-gate'],
+ ['팔달산과 북쪽 성곽길','north-wall','north-wall east-wall ridge-wall fortress','ramparts'],
+ ['수원화성 봉돈','beacon','beacon','ramparts'],
  ['팔달문','paldalmun','paldalmun','paldal'],
  ['수원월드컵경기장','bigbird','bigbird pitch','stadium'],
  ['광교산과 칠보산','paldal-view','paldal-view sirubong chilbo','ridges skyline'],
@@ -50,6 +57,7 @@ const notes={
  'seoho-bridge':'화서역 남쪽에서 철로를 가로지르는 흰 아치 두 개와 그 아래 네 선로를 확인해 보세요. 케이블과 전차선 기둥 간격은 추정했습니다.',
  volleyball:'주 전광판의 화면 크기와 무대로 사진 구도를 맞췄습니다. 교내 대회와 훈련 장면의 네트와 바닥을 살펴보세요. 창 수와 조명은 추정했습니다.',
  'night-gate':'팔달문 돌벽과 단청, 화성행궁 격자문에 비치는 조명을 비교했습니다. 한봄고의 점등 상태와 도시의 창 불빛은 추정했습니다.',
+ 'night-hwahong':'홍예 아래의 따뜻한 조명과 수면에 비친 빛을 비교했습니다. 등기구와 물의 움직임은 추정했습니다.',
  'night-water':'신대호수 정다운 다리를 따라 구형 조명과 수면에 비친 불빛을 살펴보세요. 조명 간격과 수위는 추정했습니다.',
  'night-stadium':'수원월드컵경기장의 푸른 지붕과 입구 위 따뜻한 조명을 비교했습니다. 야간 경기가 열렸을 때의 예시입니다.',
  'night-station':'수원역 광장에서 역명과 대합실 입구를 확인해 보세요. 버스와 승용차의 야간 주행도 체험할 수 있습니다.',
@@ -60,7 +68,7 @@ const notes={
  parcels:'주차장의 포장과 농지, 운동장 경계를 비교했습니다. 지도에 표면 정보가 부족한 주차장에는 아스팔트를 적용했습니다.'
 }
 const sources=new Set(),viewpoints=new Set()
-const hosts=new Set(['www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
+const hosts=new Set(['www.heritage.go.kr','www.swcf.or.kr','www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
  'www.suwonilbo.kr','www.kyeonggi.com','cnbnews.com','news-s.kr','www.joongboo.com','www.kyeongin.com',
  'www.m-i.kr','www.kns.tv','commons.wikimedia.org','brunch.co.kr','namu.wiki','shop1.phinf.naver.net','www.crowdpic.net','unsplash.com','www.gettyimagesbank.com'])
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

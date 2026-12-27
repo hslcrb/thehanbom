@@ -26,6 +26,19 @@ const bundles = {
     ...docs(['line-one','commuter','hwaseo-stop','station','catenary','rail-bridges','tracks']),
     ...['train','train-car','train-night','suwon-departure','suwon-platform','hwaseo-stop','seoho-bridge'].map(n=>'docs/views/'+n+'.jpg')
   ],
+  'fortress-blender': [
+    ...models(['Ramparts','Jangan','WestGate']),
+    'tools/assemble_fortress.py','tools/fortress-flight.json','tools/flight.mjs','tools/ramparts_scene.py',
+    'tools/walls_export.mjs','tools/ramparts.py','tools/masonry.py','tools/jangan.py','tools/west_gate.py',
+    'ramparts.json','rampart-path.js','rampart-mesh.js','wall-tour.js','jangan.js','west-gate.js',
+    ...docs(['ramparts','west-gate','jangan'])
+  ],
+  'fortress-east-blender': [
+    ...models(['Hwahong','Changnyong']),
+    'tools/changnyong.py','tools/hwahong.py','tools/gate_style.py','tools/render_scene.py',
+    'east-barbican.json','changnyong.js','hwahong.js',
+    ...docs(['ramparts','changnyong','hwahong'])
+  ],
   'hoops-blender': [
     ...models(['Hoops']),'tools/hoops_scene.py','tools/verify_hoops.py','tools/hoops_motion.mjs',
     'basketball-physics.js','basketball-ball.js','basketball.js','court-surface.js','package.json',

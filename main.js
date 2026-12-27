@@ -8,6 +8,10 @@ import {catenary} from './catenary.js'
 import {hwaseoStop,hwaseoStopFootprint,hwaseoStopBlocked,hwaseoStopLift,hwaseoStopClear} from './hwaseo-stop.js'
 import {stadiumLights} from './night-stadium.js'
 import {stationLights} from './night-station.js'
+import {fortressVenues,fortressViews,fortressLift,fortressBlocked,fortressFootprint,fortressClear} from './fortress.js'
+import {wallTour} from './wall-tour.js'
+import {ramparts} from './rampart-mesh.js'
+import {hwahongWater} from './hwahong.js'
 import {monumentLights} from './floodlights.js'
 import {lamplight} from './lamplight.js'
 import {schoolShade} from './occlusion.js'
@@ -143,6 +147,7 @@ async function start(){
  const buildings=[],stations={}
  let towers
  const venues=[
+  ...fortressVenues,
   {site:school,file:'tapdong'},
   {site:gwonseon,file:'gwonseon'},
   {site:station,file:'station'},
@@ -165,7 +170,8 @@ async function start(){
     loader.loadAsync('/'+venue.file+'.glb').then(model=>{
      place(model,venue.site)
      if(venue.site===hwaseoStop||venue.site===station)stations[venue.file]=model.scene
-     if(venue.file==='station')stationLights(model.scene,scene.userData.night)
+     if(venue.lights)venue.lights(model.scene,scene.userData.night)
+     else if(venue.file==='station')stationLights(model.scene,scene.userData.night)
      else if(venue.file==='stadium')stadiumLights(model.scene,scene.userData.night)
      else monumentLights(model.scene,venue.file,scene.userData.night)
      venue.state='loaded'
@@ -223,8 +229,10 @@ async function start(){
   .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
   .catch(e=>console.warn('Regional terrain unavailable',e))
  const fields=farmland(scene,height,low)
- const blocked=(x,z)=>streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||hwaseoStopBlocked(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
- const footBlocked=(x,z)=>streetsideWalkBlocked(x,z)||blocked(x,z)
+ const walls=ramparts(scene,height,low),falls=hwahongWater(scene,height,low)
+ let feet=0
+ const blocked=(x,z,level=0)=>fortressBlocked(x,z,level)||streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||hwaseoStopBlocked(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const footBlocked=(x,z)=>streetsideWalkBlocked(x,z)||blocked(x,z,feet)
  const cars=traffic(scene,height,low,(x,z)=>blocked(x,z)||railwayClear(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
@@ -245,10 +253,11 @@ async function start(){
    const count=attributes[i]&127
    if(count)levels.set(path,count)
   })
-  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!hwaseoStopFootprint(item)&&!cityHallFootprint(item)&&!gwonseonFootprint(item))
+  const data=raw.filter(item=>!fortressFootprint(item)&&!replaced(item)&&!stationFootprint(item)&&!hwaseoStopFootprint(item)&&!cityHallFootprint(item)&&!gwonseonFootprint(item))
   // Overture provides these separate footprints without a use or floor count.
   // Assign low-rise cladding and keep the OSM-only driving graph unchanged.
   for(const path of infill){
+   if(fortressFootprint(path))continue
    types.set(path,(path[1]+path[2])%2===0?1:6)
    data.push(path)
   }
@@ -267,18 +276,26 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>fortressClear(x,z)||streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!hoops.active&&!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
+ const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
+  if(title==='수원화성')group.prepend(new Option('성곽 자동 조망',-2))
   select.append(group)
+ }
+ const tour=wallTour(height,()=>tour.stop())
+ function flyWalls(){
+  mode(false)
+  tour.start()
+  $('#place').textContent='수원화성'
+  select.value=-1
  }
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
@@ -335,6 +352,8 @@ async function start(){
  }
  $('#basketball').onclick=()=>{if(!hoops.active)practice()}
  function mode(w){
+  feet=0
+  tour.stop()
   hoops.leave()
   if(train.active){
    const [name,,[x,z,,angle]]=spots[train.nearHwaseo?65:63]
@@ -374,7 +393,7 @@ async function start(){
  }
  function jump(i){
   const [name,slug,[x,z,h,angle,tilt]]=spots[i]
-  mode(h<2||slug==='suwon-platform'||slug==='hwaseo-platform')
+  mode(h<2||slug==='suwon-platform'||slug==='hwaseo-platform'||slug==='hwahong-bridge')
   if(spots[i][4])viewAngle(spots[i][4],spots[i][5])
   p.set(x,height(x,z)+h,z)
   if(walking&&footBlocked(p.x,p.z))land()
@@ -399,6 +418,7 @@ async function start(){
  }
  $('#train').onclick=()=>{if(!train.active&&!train.pending)ride()}
  const initial=()=>{
+  if(location.hash==='#wall-tour'){flyWalls();return}
   const shot=basketballLink(location.hash)
   if(shot>=0){practice(shot);return}
   const view=trainView(location.hash)
@@ -423,7 +443,7 @@ async function start(){
   else jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
  }
  initial();window.onhashchange=initial
- select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
+ select.onchange=()=>{if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
   if(hoops.active||train.active||bus.active||game.active||auto.active){mode(true);return}
@@ -440,6 +460,11 @@ async function start(){
  })
  window.onkeydown=e=>{
   if(e.target.matches('select,input')||$('dialog[open]'))return
+  if(tour.active&&e.code==='Space'){
+   e.preventDefault()
+   if(!e.repeat)tour.toggle()
+   return
+  }
   if(hoops.key(e))return
   if(train.active&&['Space','KeyC'].includes(e.code)){
    e.preventDefault()
@@ -492,6 +517,7 @@ async function start(){
    else if(auto.active&&d>0)auto.zoom(d/Math.max(1,distance()))
    else if(!walking&&d>0)alt=clamp(alt*d/Math.max(1,distance()),2,9500)
   }else{
+   if(tour.active){tour.drag(e.clientX-old.x,e.clientY-old.y);return}
    if(hoops.active){hoops.drag(e.clientX-old.x,e.clientY-old.y);return}
    if(train.active){train.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(bus.active){bus.rotate(e.clientX-old.x,e.clientY-old.y);return}
@@ -546,7 +572,10 @@ async function start(){
   if(paused)keys.clear()
   const stepTime=paused?0:dt*(train.active?train.pace:bus.pace)
   elapsed+=stepTime
-  if(hoops.active){
+  if(tour.active){
+   const state=tour.update(paused||!progress.hidden?0:dt)
+   p.x=state.x;p.z=state.z;alt=state.alt;yaw=state.yaw;pitch=state.pitch
+  }else if(hoops.active){
    const state=hoops.update(paused?0:dt,cam)
    alt=state.alt;yaw=state.yaw
   }else if(train.active){
@@ -571,7 +600,8 @@ async function start(){
   if(!hoops.active&&!train.active&&!bus.active&&!auto.active){
    const [lateral,forward]=local(p.x,p.z)
    const stair=walking?campusLift(lateral,forward):0
-   p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z)+hwaseoStopLift(p.x,p.z):0)
+   feet=walking?fortressLift(p.x,p.z,feet,height):0
+   p.y=height(p.x,p.z)+alt+stair+feet+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z)+hwaseoStopLift(p.x,p.z):0)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }
   // Preserve depth precision on the high overview without clipping at ground level.
@@ -592,6 +622,7 @@ async function start(){
   updateRail(p)
   updateWire(p.x,p.z,alt)
   updateVenues()
+  walls(p);falls(p,clock.elapsedTime,scene.userData.night)
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   fields(p);trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
   if(game.active&&!$('dialog[open]')){
