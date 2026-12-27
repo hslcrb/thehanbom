@@ -2,14 +2,33 @@ import * as T from 'three'
 
 // Match the glass apertures in tools/facades.py. Keep the atlas for everything
 // outside them, including all the roofs, masonry, sill caps and external AC units.
-const openings=/* glsl */`
-varying float usage;
-varying vec3 toEye;
-flat varying float wallID;
+const skyReflection=/* glsl */`
 uniform sampler2D skyMap,duskMap;
 uniform vec3 haze;
 uniform float glow,spin;
 
+// Sample the same rotated panoramas as the sky dome, blurred for ordinary
+// glazing. Below the skyline, approximate reflections of the surrounding blocks.
+vec3 reflectedSky(vec3 ray,float roughness){
+ #ifdef FACADE_SKY
+ float up=smoothstep(-.065,.11,ray.y);
+ vec3 grey=haze*vec3(.23,.28,.31);
+ if(up<.001)return grey;
+ vec2 uv=equirectUv(ray)+vec2(spin,0.);
+ float lod=2.+roughness*2.;
+ vec3 sky=textureLod(skyMap,uv,lod).rgb;
+ if(glow>0.)sky=mix(sky,textureLod(duskMap,uv+vec2(.054,0.),lod).rgb*.91,glow);
+ return mix(grey,mix(haze,sky,smoothstep(.013,.175,ray.y)),up);
+ #else
+ return mix(vec3(.07,.1,.13),vec3(.37,.53,.72),smoothstep(-.1,.2,ray.y));
+ #endif
+}
+`
+
+const openings=/* glsl */`
+varying float usage;
+varying vec3 toEye;
+flat varying float wallID;
 vec4 aperture(float band,float column){
  if(band<.5)return column==2.?vec4(108,40,105,146):vec4(15,21,226,196);
  if(band<1.5||band>5.5)return vec4(45,41,162,127);
@@ -69,22 +88,7 @@ vec3 entryFinish(vec2 p,vec2 slope,float aa,bool shared){
  if(x<width+.32&&abs(p.y-2.48)<.055)trim=p.y>2.50?stone:metal;
  return trim;
 }
-// Sample the same rotated panoramas as the sky dome, blurred for ordinary
-// glazing. Below the skyline, approximate reflections of the surrounding blocks.
-vec3 reflectedSky(vec3 ray,float roughness){
- #ifdef FACADE_SKY
- float up=smoothstep(-.065,.11,ray.y);
- vec3 grey=haze*vec3(.23,.28,.31);
- if(up<.001)return grey;
- vec2 uv=equirectUv(ray)+vec2(spin,0.);
- float lod=2.+roughness*2.;
- vec3 sky=textureLod(skyMap,uv,lod).rgb;
- if(glow>0.)sky=mix(sky,textureLod(duskMap,uv+vec2(.054,0.),lod).rgb*.91,glow);
- return mix(grey,mix(haze,sky,smoothstep(.013,.175,ray.y)),up);
- #else
- return mix(vec3(.07,.1,.13),vec3(.37,.53,.72),smoothstep(-.1,.2,ray.y));
- #endif
-}
+
 `
 
 const glazing=/* glsl */`
@@ -182,8 +186,43 @@ export function facade(scene){
     toEye=vec3(dot(toward,along),-toward.y,dot(toward,normal));
     wallID=round(dot(position,normal)*8.)+round(normal.x*71.);
   `)
-  s.fragmentShader=s.fragmentShader.replace('void main() {',openings+'\nvoid main() {')
+  s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+openings+'\nvoid main() {')
    .replace('#include <map_fragment>',glazing)
  }
  return material
+}
+
+// Project daylight and cloud colour on the individually modelled school
+// panes, including devices where scene-wide environment lighting is disabled.
+export function schoolWindows(scene,material,low){
+ const dome=scene.children.find(o=>o.material?.uniforms?.skyMap&&o.material.uniforms.duskMap)
+ const curtain=material.name==='Curtain'
+ if(!dome||(!curtain&&material.name!=='Glass'&&material.name!=='Smoke'))return
+ material.defines={...material.defines,FACADE_SKY:1}
+ material.customProgramCacheKey=()=> 'school-sky-'+curtain+low
+ material.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,dome.material.uniforms)
+  s.uniforms.fabric={value:curtain?1:0}
+  s.uniforms.skyWeight={value:low?.235:.132}
+  s.vertexShader='varying vec3 panePosition;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   panePosition=position;
+  `)
+  s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+`
+   varying vec3 panePosition;
+   uniform float fabric,skyWeight;
+   void main() {`).replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    vec3 look=normalize(vViewPosition);
+    vec3 outside=inverseTransformDirection(reflect(-look,normal),viewMatrix);
+    float along=panePosition.x+panePosition.z;
+    float folds=cos(along*46.)*.13+sin(along*28.)*.09;
+    float blind=cos(panePosition.y*73.)*.051;
+    float visible=1.-smoothstep(.012,.105,fwidth(along)+fwidth(panePosition.y));
+    diffuseColor.rgb*=1.+mix(blind,folds,fabric)*visible;
+    float sheen=pow(1.-clamp(dot(normal,look),0.,1.),3.);
+    vec3 skyTint=reflectedSky(outside,.18);
+    totalEmissiveRadiance+=skyTint*vec3(.75,.93,.98)*(skyWeight+.27*sheen)*(1.-.47*fabric);
+   `)
+ }
 }
