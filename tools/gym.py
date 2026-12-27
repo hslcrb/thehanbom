@@ -105,10 +105,23 @@ grain[:,-1] *= .91
 pigment('Apricot','ffa781',.305,tex=grain[:,:,None])
 pigment('Turquoise','30b6bc',.325,tex=grain[:,:,None])
 pigment('Oak','bc8351',.43,tex=(.97+.052*noise(6,156)+.03*noise(13,480))[:,:,None])
-panel = .98+.02*noise(160,160)+.025*noise(28,24)
+panel = .99+.009*noise(160,160)+.008*noise(28,24)
 panel[::128,:] *= .75
 panel[:,::128] *= .75
 pigment('Panel','f5eed9',tex=panel[:,:,None])
+# Broken silhouettes through the low windows. The exact view of trees and
+# sky beyond each pane is unknown, keep it diffuse and unlabelled.
+y,x = np.indices((512,512))/512
+canopy = noise(9,7)*.14+noise(26,24)*.1+noise(78,80)*.087+noise(215,191)*.056
+height = .4+.18*np.sin(5*x+1.4)+canopy
+trees = np.clip((height-y)*12,0,1)
+a = np.clip(.68+.11*noise(19,24)+.08*noise(9,11)+.12*noise(100,124),0,1)
+rgb = (1-trees[:,:,None])*(np.array([.85,.93,.96])-.085*y[:,:,None])+trees[:,:,None]*(
+      np.array([.22,.29,.26])+a[:,:,None]*[.37,.46,.26])
+for i in range(4):
+    rgb = .5*rgb+.125*sum(np.roll(rgb,s,k) for k in (0,1) for s in (-1,1))
+pigment('Canopy','ffffff',.21,.38,rgb)
+pigment('Seats','f6a742',.35)
 # A drawn landscape for the display. No third-party photography or video.
 y,x = np.mgrid[0:360,0:840]/360
 d = np.hypot(x-1.38,y-.38)
@@ -181,7 +194,16 @@ for s in (-1,1):
         box('Ivory',8.96*s,y,2.11,.09,4.4,1.65)
         box('Rim',8.9*s,y,2.15,.09,3.92,1.28)
         for i in range(4):
-            box('Sky',8.844*s,y+(i-1.5)*.966,2.206,.039,.93,1.17)
+            a = 8.835*s
+            d = y+s*(i-1.5)*.966
+            lo,hi = d-.465*s,d+.465*s
+            u = j*.3+i*.22
+            face('Canopy',[(a,lo,2.206),(a,hi,2.206),(a,hi,3.376),(a,lo,3.376)][::-1],
+                 [(u,.01),(u+.21,.01),(u+.21,.99),(u,.99)][::-1])
+            box('Ash',8.82*s,lo,2.19,.036,.028,1.2)
+        if s==1 and j!=0:
+            drape('Folds',(8.73*s,y-1.79,0),(8.73*s,y+1.79,0),2.155,3.48,.094,.041)
+        box('Trim',8.795*s,y,3.49,.05,4.01,.33)
         box('Lintel',8.81*s,y,3.52,.08,4.04,.24)
         for side in (-1,1):
             yz = y+1.78*side
@@ -334,6 +356,51 @@ for j in range(9):
 box('Chalk',0,0,1.24,9.7,.011,.05)
 box('Chalk',0,0,2.17,9.7,.011,.07)
 finish('Women 2.24m')
+
+# Match furniture visible in the 2023 school competition photograph.
+# Referee ladder on the field side, seats and table opposite.
+for side in (-1,1):
+    x = -6.14+.34*side
+    for y in (-.36,.36):
+        rod('Trim',(x,y,.04),(x,y,1.91),.024)
+        rod('Rubber',(x,y,0),(x,y,.065),.036)
+    rod('Trim',(x,-.36,1.91),(x,.36,1.91),.024)
+    for z in (.29,.86,1.23):
+        rod('Trim',(x,-.36,z),(x,.36,z),.023)
+for j in range(5):
+    rod('Trim',(-6.48,-.36,.22+j*.25),(-6.48,.36,.22+j*.25),.024)
+box('Trim',-6.14,0,1.18,.78,.79,.066)
+box('Ash',-6.29,0,1.22,.093,.092,.39)
+box('Seats',-6.26,0,1.59,.44,.445,.063)
+box('Seats',-6.46,0,1.62,.049,.44,.31)
+box('Rubber',8.01,-1.28,.04,.79,2.33,.76)
+box('Rim',8.01,-1.28,.8,.82,2.37,.044)
+box('Rubber',7.91,-1.28,.844,.22,.57,.21)
+for j in range(4):
+    y = -1.28+(j-1.5)*.132
+    box('Rim',7.797,y,.866,.015,.123,.174)
+    for q in (-1,1):
+        box('Ivory',7.788,y+.034*q,.893,.005,.012,.113)
+        box('Ivory',7.788,y,.947+.057*q,.005,.077,.012)
+        rod('Chrome',(7.8,y+.031*q,1.05),(7.83,y+.031*q,1.08),.007)
+for j in range(3):
+    y = 4.1+(j-1)*.67
+    box('Ivory',8.033,y,.17,.68,.66,.25)
+    box('Ivory',8.33,y,.415,.221,.66,.43)
+    for q in (-1,1):
+        rod('Rim',(7.83,y+.25*q,0),(7.83,y+.25*q,.17),.023)
+for q in (-1,1):
+    box('Oak',8.051,4.1+q*1.05,.12,.715,.09,.47)
+# Unit beside stage and a smaller speaker above the side windows.
+box('Ivory',6.21,16.13,1,.58,.51,1.95)
+for j in range(9):
+    box('Steel',6.21,15.87,1.13+j*.061,.47,.031,.025)
+for j in range(4):
+    box('Rim',6.21,15.87,2.64+j*.061,.47,.031,.034)
+box('Rubber',8.41,2.03,3.49,.26,.35,.59)
+for z in (3.69,3.91):
+    rod('Rim',(8.27,2.03,z),(8.25,2.03,z),.114,14)
+finish('Referee stand and score table')
 
 def light(name,pos,power,size,tone,look):
     data = bpy.data.lights.new(name,'AREA')
