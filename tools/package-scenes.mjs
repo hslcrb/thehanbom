@@ -7,7 +7,7 @@ import { zipSync } from 'three/addons/libs/fflate.module.js'
 const files = [
   'tools/Hanbom.blend', 'tools/Stadium.blend', 'tools/Palace.blend', 'tools/Paldalmun.blend',
   'tools/Station.blend', 'tools/Vehicle.blend',
-  'tools/render_scene.py', 'tools/fit_aerial.py', 'DEVLOG.md', 'README.md',
+  'tools/render_scene.py', 'tools/fit_aerial.py', 'school-camera.json', 'DEVLOG.md', 'README.md',
   ...['station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water'].map(n => 'docs/'+n+'.md'),
   ...['aerial','north','driving','station','hall','hanbom','front','paldalmun','haenggung','bigbird','gwanggyo'].map(n => 'docs/views/'+n+'.jpg')
 ]

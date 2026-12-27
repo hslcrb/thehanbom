@@ -7,6 +7,7 @@ random.seed(16)
 V=[];F=[];M=[];UV=[]
 palette={'Brick':'a86848','Stone':'ded9cc','Metal':'364353','Frame':'d5d9d5','Glass':'3a4a52','Curtain':'999d99','Teal':'397770','Road':'89867c','Gold':'eac584','White':'faf7eb','Clay':'aa4834','Grass':'93b146','Wood':'846549','Dark':'202630'}
 palette.update(Red='aa3450',Dusty='b65f61',Recess='32363e',Stainless='c2c7ce',Pole='8f393f',Green='08784c',Mint='9ce5db',Blue='4074ac',Navy='253962',Panel='c2c2ca')
+palette.update(Forest='16674f',Foil='375e56',Ivory='ede9db',Canvas='e3d7b6')
 textures=dict(Brick='red_brick_03',Stone='concrete_wall_004',Road='asphalt_02')
 # Tileable microtextures for aluminium panel joints and close-cut sports turf.
 def texture(name,tone):
@@ -23,9 +24,34 @@ joint=.97+rng.normal(0,.017,x.shape)
 joint[(x%128==0)|(y%128==0)]=.51
 joint[(x%128==1)|(y%128==1)]=.73
 surface=texture('Panel joints',joint)
-cut=rng.normal(.0,.089,x.shape)
-cut=.94+cut+.41*np.roll(cut,1,0)+.16*np.roll(cut,2,0)
-turf=texture('Fine turf',cut)
+# Non-periodic wear at the goal mouths, halfway and the basketball boundary.
+# Sample in metres so each marking stays in one place in both renderers.
+def field_image():
+ w,h=1280,650
+ grid=b.data.images.new('Natural turf',width=w,height=h,alpha=False)
+ y,x=np.indices((h,w))
+ u=x/w*82.8-47.3
+ v=55.5-y/h*43
+ def value_noise(nx,ny):
+  src=rng.normal(0,1,(ny+1,nx+1))
+  a=x*nx/w;b=y*ny/h
+  i=a.astype(int);j=b.astype(int)
+  f=a-i;g=b-j
+  return ((1-f)*src[j,i]+f*src[j,i+1])*(1-g)+((1-f)*src[j+1,i]+f*src[j+1,i+1])*g
+ broad=value_noise(24,19)
+ medium=value_noise(124,86)
+ fine=value_noise(406,225)
+ blades=rng.normal(0,.063,(h,w))
+ tone=.89+broad*.052+medium*.058+fine*.043+blades+.19*np.roll(blades,1,0)
+ wear=np.zeros_like(tone)
+ for px,py,wx,wy in [(-35,35,3.6,4.5),(10,35,3.4,4.4),(-13,35,5.3,2.5),(-9,32,8.3,.9),(14,22,2,.66),(-27,47,5,1.5)]:
+  wear+=np.exp(-((u-px)/wx)**2-((v-py)/wy)**2)
+ wear=np.clip(wear*(1+medium*.58+fine*.42)-.38,0,.82)
+ rgba=np.ones((h,w,4),dtype='f')
+ rgba[:,:,:3]=np.clip(tone[:,:,None]+wear[:,:,None]*[.24,-.24,.1],0,1)
+ grid.pixels.foreach_set(rgba.ravel());grid.update();grid.pack()
+ return grid
+turf=field_image()
 for name,c in palette.items():
  m=b.data.materials.new(name);m.use_nodes=True
  p=m.node_tree.nodes['Principled BSDF']
@@ -201,7 +227,7 @@ def rod(mat,start,end,r,sides=8):
   left=first+t*2;right=first+((t+1)%sides)*2
   F.append((left,right,right+1,left+1));M.append(list(palette).index(mat));UV.extend([(0,0)]*4)
 
-box('Road',0,24,-.19,123,92,.2)
+box('Road',-6,19,-.19,132,88,.2)
 box('Brick',0,4,.02,84,8,.04)
 for s in (-1,1):
  for i in range(12):
@@ -227,39 +253,114 @@ arc('Stainless',0,11.03,3.46,11,.065,1.61)
 for i in range(5):box('Stone',0,6,.04+i*.15,12,12-i*.69,.16)
 arc('Teal',0,5.7,3.87,11,10.4,1.63)
 for y in (1,3,5,7,9,11):arc('Frame',0,y,3.95,11,.14,1.63)
-# West gym hall and east wing.
-box('Green',-52,35,0,19,40,13.6)
-box('White',-52,35,13.6,19.25,40.2,.27)
-for j in range(13):
- y=17+j*3
- box('White',-42.44,y,5,0.2,2.99,6.3)
- box('Curtain',-42.3,y,5.15,.15,2.3,5.96)
- for k in range(10):box('Frame',-42.15,y,5.29+k*.59,.1,2.3,.05)
-box('Mint',-42,51,0,6,8,11)
-for j in range(3):
- for y in (49,52):box('Glass',-38.9,y,1+j*3.5,.2,1.7,2)
-# East wing. Corrugated gable over the northern span, then a recessed
-# service terrace. The ground floor is set back behind the columns.
-# Gym stair tower, lower storage doors and exposed railings.
-box('Mint',-41.3,53,0,6.65,4.49,12.14)
-box('White',-41.3,55.26,10.42,6.71,.1,1.8)
-for x in [-42.7,-39.9]:
- box('Glass',x,55.38,10.83,.19,.08,.19)
- for k in range(3):
-  box('Glass',x,55.31,1.02+3.3*k,1.66,.11,1.98)
-  box('Frame',x,55.42,1.02+3.3*k,.09,.09,2.06)
-for x in range(-61,-45,2):
- box('Frame',x,55.12,13.83,.06,.072,.78)
-for k in range(3):box('Frame',-53,55.13,13.91+.28*k,16,.06,.045)
-for z in range(1,13):box('Teal',-53,55.07,z,16,.028,.032)
-for j in range(6):
- y=22+j*4.7
- box('Teal',-41.91,y,.01,1.13,4.61,2.87)
- box('Green',-41.28,y,.07,.12,4.43,2.75)
- box('Glass',-41.19,y,1.16,.075,1.79,1.23)
- for h in range(4):box('Metal',-41.13,y,1.17+h*.37,.041,1.86,.04)
- box('Stainless',-41.21,y+1.57,.96,.14,.053,.29)
-box('Green',-41.55,33.75,2.87,1.96,28.46,.24)
+# OSM 763497388. Build the hall on its own slightly rotated axes.
+hallStart=len(V)
+cx=-60.4
+box('Forest',cx,33.35,0,18.52,40.4,13.6)
+box('White',cx,33.35,13.6,18.72,40.6,.27)
+for y in (13.1,53.6):
+ for j in range(6):
+  x=cx-7.5+j*3
+  box('White',x,y,5.72,3,.12,4.86)
+  box('Curtain',x,y+.09*(1 if y>20 else -1),5.9,2.61,.1,4.48)
+  box('Glass',x,y+.08*(1 if y>20 else -1),2.31,1.26,.12,.92)
+for j in range(11):
+ y=16.6+j*2.21
+ box('White',-51.06,y,5.21,.21,2.21,4.87)
+ box('Curtain',-50.94,y,5.39,.12,1.72,4.49)
+ for k in range(11):box('Frame',-50.86,y,5.4+k*.441,.046,1.75,.029)
+ if j%2==0:
+  rod('Stainless',(-51,y,10),(-51,y,16.3),.034,6)
+  box('Frame',-51,y,12.63,.22,.18,.26)
+for j in range(7):
+ y=17.2+j*3.72
+ box('Green',-50.09,y,.01,2,3.69,2.56)
+ box('Foil',-49.01,y,.17,.1,3.53,2.28)
+ box('Green',-48.94,y,.22,.065,3.36,2.14)
+ for k in range(5):box('Teal',-48.89,y-1.53+.765*k,.2,.041,.035,2.18)
+ box('White',-48.86,y,1.07,.043,.68,.71)
+ for k in range(4):box('Metal',-48.83,y,1.51+k*.055,.02,.51,.02)
+ box('Stainless',-48.89,y+1.52,.96,.076,.046,.28)
+box('Green',-49.99,28.36,2.55,2.56,26.12,.14)
+for z in (2.77,5,10.3):
+ box('Foil',-51.06,33.35,z,.14,40.28,.063)
+for i in range(hallStart,len(V)):
+ x,v,z=V[i]
+ V[i]=(x+.013*(v+33.35),v+.013*(cx-x),z)
+
+# Three-storey mint annex and south stair head. The narrow service alley
+# between the two buildings is visible from above.
+box('Mint',-44.9,47.65,0,8.4,13.5,10.55)
+box('Teal',-44.9,47.65,10.55,8.4,13.5,.07)
+box('Green',-44.9,47.65,10.62,8.19,13.27,.025)
+for x in [-49.02,-40.79]:box('Mint',x,47.65,10.55,.16,13.5,.6)
+for y in [40.98,54.32]:box('Mint',-44.9,y,10.55,8.4,.16,.6)
+box('Mint',-43.51,53.32,.02,5.82,2.42,12.17)
+box('White',-43.51,53.32,12.19,5.84,2.47,.115)
+box('Teal',-43.51,53.32,12.31,5.6,2.27,.03)
+box('Recess',-41.19,54.57,.08,1.24,.12,10.65)
+for i in range(7):
+ box('Glass',-41.19,54.66,.18+1.49*i,1.15,.086,1.44)
+ box('Metal',-41.19,54.73,.08+1.49*i,1.16,.08,.05)
+for x in (-44.76,-42.42):
+ box('Teal',x,54.65,11.11,.64,.17,.64)
+ for k in range(len(V)-8,len(V)):
+  xx,v,z=V[k]
+  V[k]=(x+.707*(xx-x-z+11.43),v,11.43+.707*(xx-x+z-11.43))
+box('Teal',-40.52,53.34,11.07,.16,.54,.54)
+for k in range(len(V)-8,len(V)):
+ x,v,z=V[k]
+ V[k]=(x,-53.34+.707*(v+53.34-z+11.34),11.34+.707*(v+53.34+z-11.34))
+for i in range(3):
+ h=1.02+3.23*i
+ for x in [-46.95,-43.74]:
+  box('Metal',x,40.86,h,1.61,.15,1.71)
+  for s in (-1,1):box('Glass',x+s*.37,40.76,h+.06,.68,.1,1.58)
+  box('Frame',x,40.72,h+1.1,1.55,.07,.047)
+ for y in [43.84,48.48,50.33]:
+  w=1.51 if y<50 else .88
+  box('Metal',-40.65,y,h,.17,w,1.59)
+  box('Glass',-40.55,y,h+.08,.07,w-.11,1.45)
+  box('Frame',-40.49,y,h+.09,.061,.046,1.45)
+ for y in [43.5,47.44,50.51]:
+  box('Glass',-49.16,y,h,.11,1.44,1.82)
+  box('Frame',-49.23,y,h+1.28,.07,1.48,.064)
+ box('Glass',-46.46,53.18,h+1.19,.16,1.37,1.93)
+ box('Frame',-46.54,53.18,h+2.47,.046,1.37,.062)
+ box('Glass',-40.52,53.13,h+.2,.18,.89,2.41)
+for z in [9.64,9.85,10.06,10.27]:box('Metal',-40.57,41.82,z,.13,.94,.12)
+for k in range(3):box('Frame',-47.84,54.35,11.23+.29*k,2.47,.043,.045)
+for x in [-48.93,-47.7,-46.48]:box('Frame',x,54.35,11.1,.053,.05,.8)
+box('Panel',-47.91,53.22,10.7,1.03,1.06,1.95)
+for k in range(11):box('Metal',-47.91,53.76,11.1+.13*k,.87,.05,.07)
+box('Dark',-47,40.81,.01,2.59,.22,2.42)
+arc('Pole',-47,39.46,2.5,3.45,3.31,.43)
+for x in (-48.57,-45.43):
+ rod('Stainless',(x,38,.02),(x,38,2.62),.047)
+# South white tensile shade visible in both the yard and overhead photographs.
+# Side trusses are tied together along the crest. Sag between the ribs.
+def canopy(a,t,r=0.):
+ return (-3.4+(6.22+r)*math.sin(a),51.18+t,(4.44+r)*math.cos(a)+.13)
+for t in [-3.45,3.45]:
+ for i in range(18):
+  a=math.pi*(i/18-.5);q=a+math.pi/18
+  for offset in (0,.44):rod('Ivory',canopy(a,t,offset),canopy(q,t,offset),.067,8)
+  rod('Ivory',canopy(a,t,.44*(i%2)),canopy(q,t,.44*((i+1)%2)),.037,7)
+ for s in [-1,1]:box('Stone',-3.4+s*6.4,51.18+t,.02,.77,.65,.16)
+for i in range(21):
+ a=math.pi*(i/20-.5)
+ if i%2==0:rod('Ivory',canopy(a,-3.45,.46),canopy(a,3.45,.46),.045,7)
+ if i<3 or i>=17:continue
+ for j in range(8):
+  n=len(V)
+  for da,dj in [(0,0),(1,0),(1,1),(0,1)]:
+   t=(j+dj)/8
+   xx,yy,zz=canopy(a+da*math.pi/20,6.98*(t-.5),.52-.1*math.sin(t*math.pi*2)**2)
+   V.append((xx,-yy,zz))
+  # Inner skin is recessed to keep its face distinct in the Blender mesh.
+  V.extend((x,v,z-.035) for x,v,z in V[n:n+4])
+  F.extend([(n+3,n+2,n+1,n),(n+4,n+5,n+6,n+7)])
+  M.extend([list(palette).index('Canvas')]*2);UV.extend([(0,0)]*8)
 box('Panel',45,31,3.4,14,44,4.6)
 box('Recess',45,31,0,9,44,3.4)
 box('Panel',38,5,4,6,10,3)
@@ -302,7 +403,8 @@ box('Stone',36.7,20,3.24,2.73,22,.18)
 for i in range(23):box('Stainless',35.42,9+i,3.39,.046,.046,1.14)
 for i in range(5):box('Stainless',35.42,20,3.56+i*.24,.046,22,.045)
 # Grass field and blue basketball court.
-box('Grass',-3,34,.028,77,43,.05)
+box('Grass',-5.9,34,.028,82.8,43,.05)
+UV[-20:-16]=[(0,0),(1,0),(1,1),(0,1)]
 box('Blue',24,34,.08,15.5,30,.03)
 for x in (16.7,31.3):box('White',x,34,.115,.085,28,.01)
 for y in (20,34,48):box('White',24,y,.115,14.7,.085,.01)
@@ -341,6 +443,7 @@ for x in range(-38,39,8):
  if abs(x)<8:continue
  for y in (7.7,10.2):box('Wood',x,y,0,.1,.1,3.1)
 for x in range(-36,37,12):
+ if -11<x<5:continue
  for a in (-1,1):box('Metal',x+a,55,0,.1,.5,.48)
  for a in range(4):box('Wood',x,55+a*.14,.48,2.5,.12,.08)
 for i in range(12):
@@ -351,6 +454,8 @@ for x in (55.5,60.5):box('White',x,21,.04,.1,59,.009)
 for i in range(18):box('White',58,50-i*2.55,.04,5,.09,.009)
 mesh=b.data.meshes.new('Campus');mesh.from_pydata(V,[],F)
 for name in palette:mesh.materials.append(b.data.materials[name])
+if mesh.validate(verbose=True):
+ raise ValueError('Unexpected mesh repair during campus generation')
 mesh.polygons.foreach_set('material_index',M)
 uv=mesh.uv_layers.new()
 uv.data.foreach_set('uv',[c for pair in UV for c in pair])

@@ -32,12 +32,19 @@ async function start(){
  renderer.shadowMap.type=T.PCFSoftShadowMap
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.2,24000),p=cam.position
  cam.rotation.order='YXZ'
+ let lens
+ function viewAngle(vertical){
+  lens=vertical
+  // Keep the photographic frame in view on narrower displays.
+  const ratio=Math.max(1,(640/427)/cam.aspect)
+  cam.fov=lens?Math.min(91,2*T.MathUtils.radToDeg(Math.atan(Math.tan(T.MathUtils.degToRad(lens/2))*ratio))):cam.aspect<1?75:58
+  cam.updateProjectionMatrix()
+ }
  function resize(){
   renderer.setPixelRatio(Math.min(software?.8:low?1.1:1.7,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight)
   cam.aspect=innerWidth/innerHeight
-  cam.fov=cam.aspect<1?75:58
-  cam.updateProjectionMatrix()
+  viewAngle(lens)
  }
  resize();window.onresize=resize
  const loader=new GLTFLoader(),texture=new T.TextureLoader()
@@ -194,6 +201,7 @@ async function start(){
  $('#reset').onclick=()=>resetPlayer(game.reset())
  $('#swap').onclick=()=>play(field==='campus'?'stadium':'campus')
  function mode(w){
+  if(lens)viewAngle()
   if(auto.active){
    p.x=auto.car.x;p.z=auto.car.z
    yaw=auto.car.yaw
@@ -217,6 +225,7 @@ async function start(){
  function jump(i){
   const [name,slug,[x,z,h,angle,tilt]]=spots[i]
   mode(h<2)
+  if(spots[i][4])viewAngle(spots[i][4])
   p.set(x,height(x,z)+h,z)
   if(walking&&blocked(p.x,p.z))land()
   yaw=angle;alt=h;pitch=tilt

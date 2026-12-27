@@ -1,3 +1,4 @@
+import reference from './school-camera.json' with {type:'json'}
 import {stationView,stationWalkView,stationHallView} from './station.js'
 // Coordinates on the Suwon grid: metres east and south of 126.97 E, 37.26 N.
 export const school={x:-55,z:68,angle:.16}
@@ -37,7 +38,7 @@ export const spots=[
  ['수원역 광장','station-plaza',stationWalkView],
  ['수원역 대합실','station-hall',stationHallView],
  ['본관 북측','north',campusView(14,-102,16,Math.PI-.145,-.064)],
- ['한봄고 항공 시점','aerial',campusView(-46.111,86.930,24.399,-.615966,-.155801)]
+ ['한봄고 항공 시점','aerial',campusView(...reference.pose),null,reference.pose[5]]
 ]
 
 export function replaced([h,x,z]){
@@ -72,8 +73,15 @@ export function landmarkCollision(x,z){
  }
  if(Math.abs(x+55)>110||Math.abs(z-68)>110)return false
  const [a,b]=local(x,z)
- return (Math.abs(a)<47&&b<.6&&b>-20)||
- (Math.abs(a)<6&&b<4&&b>0)||(a> -42&&a< -37.7&&b>46&&b<55.3)||(a< -42&&a>-64&&b>14&&b<56)||
+ // OSM 763497388 (local east wall bends west toward the south), the
+ // lockers on the pitch side and the separate mint annex with its awning.
+ const hallX=a+.013*(b-33.35)
+ const hall=hallX> -69.98&&hallX< -50.94&&b>12.83&&b<53.9
+ const annex=a> -49.29&&a< -40.35&&b>40.62&&b<54.78
+ const lockers=hallX> -51.14&&hallX< -48.62&&b>15.1&&b<41.8
+ const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
+ return hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
+ (Math.abs(a)<6&&b<4&&b>0)||
  (a>37.5&&a<53&&b>8&&b<54)||
  (Math.abs(b-58)<.44&&a>=-55&&a<=55&&(a<40||a>47))||
  (Math.abs(a-33)<.33&&b>=18&&b<=50)||(Math.abs(a)<39&&Math.abs(a)>6&&b>7&&b<11)

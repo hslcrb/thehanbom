@@ -4,6 +4,7 @@ Run in Blender after model generation, e.g.
 blender -b tools/Hanbom.blend -t 4 --python-exit-code 1 -P tools/render_scene.py
 The web runtime places its own sun and cameras. This never modifies GLBs.
 """
+import json
 from pathlib import Path
 from math import cos, radians, sin, tan
 import bpy
@@ -76,12 +77,13 @@ if Path(src).stem=='Hanbom':
     camera=scene.objects.get(ref_name)
     if not camera:
         camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)
-    camera.location=(-46.111,-86.930,24.399)
-    yaw,pitch=-.615966,-.155801
+    settings=Path(__file__).resolve().parent.parent / 'school-camera.json'
+    x,z,h,yaw,pitch,vertical=json.loads(settings.read_text())['pose']
+    camera.location=(x,-z,h)
     camera.rotation_euler=Vector((-sin(yaw),cos(yaw),tan(pitch))).to_track_quat('-Z','Y').to_euler()
     camera.data.sensor_fit='VERTICAL'
     camera.data.sensor_height=24
-    camera.data.lens=12/tan(radians(29))
+    camera.data.lens=12/tan(radians(vertical/2))
 if 'Afternoon' not in scene.objects:
     sun=bpy.data.lights.new('Afternoon','SUN')
     sun.energy=3.25
