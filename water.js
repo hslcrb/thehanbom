@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {bridgeStyle,deckSpill,waterfront} from './night-water.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import lakes from './lakes.json' with { type: 'json' }
 
@@ -53,7 +54,7 @@ const surface = {
     ...Reflector.ReflectorShader.uniforms,
     ripple: { value: null }, time: { value: 0 }, dusk: { value: 0 },
     air: { value: new T.Color() }, density: { value: 0 },
-    reflected: { value: 0 }
+    reflected: { value: 0 }, night: { value: 0 }
   },
   vertexShader: `
     uniform mat4 textureMatrix;
@@ -67,7 +68,7 @@ const surface = {
   `,
   fragmentShader: `
     uniform sampler2D tDiffuse, ripple;
-    uniform float time,dusk,density,reflected;
+    uniform float time,dusk,density,reflected,night;
     uniform vec3 air;
     varying vec3 world;
     varying vec4 projected;
@@ -83,14 +84,25 @@ const surface = {
       vec3 light=normalize(vec3(98.,mix(140.,42.,dusk),88.));
       vec3 incoming=reflect(-viewDir,n);
       vec3 sky=mix(vec3(.37,.61,.81),vec3(.96,.39,.18),dusk);
+      sky=mix(sky,vec3(.008,.015,.032),night);
       if(reflected>.5){
-        vec2 uv=projected.xy/projected.w+slope*vec2(.075,.22);
+        vec2 origin=projected.xy/projected.w;
+        vec2 uv=origin+slope*mix(vec2(.075,.22),vec2(.041,.126),night);
         sky=texture2D(tDiffuse,clamp(uv,.002,.998)).rgb;
+        // Spread bright reflections vertically over ripples. All three
+        // samples come from the same mirror pass, with total weight one.
+        if(night>.001){
+          vec2 dy=vec2(.001*mid.x,.003+.018*abs(fine.y));
+          vec3 scatter=texture2D(tDiffuse,clamp(uv+dy,.002,.998)).rgb
+                      +texture2D(tDiffuse,clamp(uv-dy,.002,.998)).rgb;
+          sky=mix(sky,.5*scatter,.51*night);
+        }
       }
       vec3 body=mix(vec3(.028,.128,.128),vec3(.026,.061,.075),dusk);
+      body=mix(body,vec3(.0021,.0061,.011),night);
       vec3 water=mix(body*(1.+broad.x*.23),sky,.17+.66*fresnel);
       float shine=clamp(dot(incoming,light),0.,1.);
-      water+=mix(vec3(1.,.92,.81),vec3(1.,.53,.2),dusk)*(pow(shine,78.)*.33+pow(shine,1100.)*2.);
+      water+=(1.-night)*mix(vec3(1.,.92,.81),vec3(1.,.53,.2),dusk)*(pow(shine,78.)*.33+pow(shine,1100.)*2.);
       float depth=distance(cameraPosition,world)*density;
       gl_FragColor=vec4(mix(air,water,exp(-depth*depth)),1.);
       #include <tonemapping_fragment>
@@ -100,12 +112,16 @@ const surface = {
 }
 
 // Batch every deck, support, handrail and plank seam for a lake in a single draw.
-function boardwalks(lake, scene, height) {
-  const spans = [], blocks = []
-  function beam(x,y,z,sx,sy,sz,angle,color) {
+function boardwalks(lake, scene, height, night) {
+  const spans = [], blocks = [], stations = []
+  function beam(x,y,z,sx,sy,sz,angle,color,station=0,kind=0) {
+    stations.push(station,kind)
     blocks.push([x,y,z,sx,sy,sz,angle,color])
   }
   for (const path of lake.paths) {
+    const style=bridgeStyle(lake.name,path)
+    const kind=[null,'blue','violet','gold'].indexOf(style)
+    let start=0
     for (let i = 1; i < path.length; i++) {
       const [x,z] = path[i-1], [u,v] = path[i]
       const len = Math.hypot(u-x,v-z)
@@ -114,14 +130,15 @@ function boardwalks(lake, scene, height) {
       const angle = -Math.atan2(dz,dx)
       const y = lake.level+.65
       if (Math.abs(height(x,z)-lake.level)>1 || Math.abs(height(u,v)-lake.level)>1) continue
-      spans.push({ x,z,dx,dz,len })
+      spans.push({ x,z,dx,dz,len,start,style })
       const cx = (x+u)/2, cz = (z+v)/2
-      beam(cx,y-.11,cz,len+.24,.22,3.4,angle,0x936443)
+      beam(cx,y-.11,cz,len+.24,.22,3.4,angle,0x936443,start+len/2,kind)
       const planks = Math.ceil(len/.28)
       for(let k=0;k<planks;k++) {
         const offset=k*len/planks
-        beam(x+dx*offset,y,z+dz*offset,.014,.008,3.37,angle,0x503828)
+        beam(x+dx*offset,y,z+dz*offset,.014,.008,3.37,angle,0x503828,start+offset,kind)
       }
+      start+=len
       for (const side of [-1.57,1.57]) {
         const a = cx-dz*side, b = cz+dx*side
         beam(a,y+1.07,b,len+.12,.08,.12,angle,0x553c32)
@@ -145,6 +162,7 @@ function boardwalks(lake, scene, height) {
     mesh.setMatrixAt(i,obj.matrix)
     mesh.setColorAt(i,new T.Color(color))
   })
+  deckSpill(mesh,stations,night)
   mesh.name=lake.name+' 산책로'
   mesh.receiveShadow=true
   scene.add(mesh)
@@ -199,6 +217,7 @@ function reedGeometry() {
 }
 
 export function water(scene, height) {
+  const night = { value:0 }
   const ripple = rippleTexture(), tuft = reedGeometry()
   const flat = new T.ShaderMaterial({ ...surface, uniforms: T.UniformsUtils.clone(surface.uniforms) })
   flat.uniforms.textureMatrix.value = new T.Matrix4()
@@ -208,12 +227,14 @@ export function water(scene, height) {
     pool.position.y=lake.level+.13
     pool.rotation.x=-Math.PI/2
     scene.add(pool)
-    return { lake, pool, bank:reeds(lake,scene,tuft), ...boardwalks(lake,scene,height) }
+    return { lake, pool, bank:reeds(lake,scene,tuft), ...boardwalks(lake,scene,height,night) }
   })
+  for(const r of reservoirs) r.lights=waterfront(scene,r.lake,r.spans,height,contains)
   // Share a single reflection pass across all reservoirs, enabled only at shore.
   const mirror = new Reflector(reservoirs[0].pool.geometry,{
     shader:surface, textureWidth:512, textureHeight:320, multisample:0
   })
+  flat.uniforms.night=mirror.material.uniforms.night=night
   mirror.material.uniforms.reflected.value=1
   mirror.rotation.x=-Math.PI/2
   mirror.visible=false
@@ -238,6 +259,7 @@ export function water(scene, height) {
     return false
   }
   function update(p,elapsed,evening) {
+    night.value=T.MathUtils.clamp(scene.userData.night?.value??0,0,1)
     for(const {uniforms:u} of [flat,mirror.material]) {
       u.time.value=elapsed
       u.dusk.value=evening?1:0
@@ -245,8 +267,9 @@ export function water(scene, height) {
       u.density.value=scene.fog.density
     }
     let nearest, best = 350
-    for(const {lake,pool,mesh,bank} of reservoirs) {
+    for(const {lake,pool,mesh,bank,lights} of reservoirs) {
       const d = Math.hypot(distance(lake.bounds,p.x,p.z),p.y-lake.level)
+      lights?.(d,night.value)
       bank.visible=d<600
       if(mesh) mesh.visible=d<900
       pool.visible=true
