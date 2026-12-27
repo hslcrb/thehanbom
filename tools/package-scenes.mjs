@@ -11,12 +11,13 @@ const bundles = {
     ...models(['Hanbom','Stadium','Palace','Paldalmun','Station','Vehicle']),
     'tools/render_scene.py', 'tools/fit_aerial.py', 'school-camera.json', 'DEVLOG.md', 'README.md',
     ...docs(['station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water']),
-    ...views(['aerial','north','driving','station','hall','front','paldalmun','haenggung','bigbird','gwanggyo'])
+    ...views(['aerial','north','front'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88']),
     'tools/render_scene.py',
     ...docs(['cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade']),
+    ...views(['driving','station','hall','paldalmun','haenggung','bigbird','gwanggyo']),
     ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop','hwaseo','jidong','bus','bus-cabin','gwonseon','gwonseon-gate','health-center','gyeongbu'])
   ]
 }
