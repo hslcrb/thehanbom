@@ -3,6 +3,7 @@
 import {PerspectiveCamera,Vector3} from 'three'
 import {readFileSync,copyFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {photos} from '../photos.js'
+import assembly from '../assembly-camera.json' with {type:'json'}
 import front from '../front-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
 
@@ -12,6 +13,7 @@ const frames=[
  ['field',800,450,front,
   ['본관 시계','윗단 왼쪽','윗단 오른쪽','가운데 단 왼쪽','가운데 단 오른쪽','아랫단 왼쪽','아랫단 오른쪽','왼쪽 지주 상단','오른쪽 지주 상단','왼쪽 지주 밑동','오른쪽 지주 밑동','차양 꼭대기']]
 ]
+frames.push(['assembly',800,450,assembly,frames[1][4]])
 export function measure([slug,width,height,{pose,points},labels]){
  const [x,z,h,yaw,pitch,vertical]=pose
  const cam=new PerspectiveCamera(vertical,width/height,.16,24000)

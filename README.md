@@ -24,11 +24,13 @@
 
 ## 실제 사진과 어디가 다를까
 
-[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점과 [운동장 시점](https://twin.thehanbom.rhee.life/references/compare/#field)을 바꿔 볼 수 있다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
+[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly)을 바꿔 볼 수 있다. 세 구도에 기준점은 모두 37곳이다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
 
 | [단상과 관람석](https://twin.thehanbom.rhee.life/#steps) | [관람석 뒤 벽돌길](https://twin.thehanbom.rhee.life/#brick-walk) |
 |---|---|
 | ![낮은 석재 단상과 차양](docs/views/steps.jpg) | ![본관 남쪽 보행로](docs/views/brick-walk.jpg) |
+
+[권선구청고가차도](https://twin.thehanbom.rhee.life/#overpass)에서는 권선로와 서부로가 교차하는 곳을 내려다볼 수 있다. [고가의 위치와 차량 움직임](docs/streetside.md)은 항공사진과 지도에서 확인했다. 학교 운동장에는 2023년 사진을 참고해 [작은 축구 골대 두 개](docs/goalposts.md)를 세웠다. 골대의 현 위치는 확인되지 않았다.
 
 학교 뒤로 보이는 [푸른지대 골프클럽](https://twin.thehanbom.rhee.life/#golf)의 그물은 지도상 네 모서리를 기준으로 만들었다. [여러 각도에서 찍은 시설 사진](docs/golf.md)을 비교했으나 학교 항공사진의 그물이 같은 시설인지는 확인되지 않았다.
 
@@ -70,7 +72,7 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 47개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 49개 시점이 있다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 현관 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [버스](docs/bus.md) | C로 차 안과 밖 전환, 드래그로 시점 회전, 스페이스로 일시 정지, 1·3·6배속 선택, 하차 요청으로 다음 정류장에서 걷기 |
