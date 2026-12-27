@@ -136,7 +136,9 @@ def build(s, base, front, x=24):
         u = side*.53
         for end in (-1,1):
             v = end*.64
-            floor = .108
+            # The forward pair and lock feet rest on the painted key.
+            floor = .118 if end>0 else .108
+            plate = .23 if end>0 else .22
             h = floor+.055
             profile = [(-.023,.049),(-.018,.055),(.018,.055),(.023,.049)]
             shell(red, [[point((u+t, v+r*cos(i*tau/16), h+r*sin(i*tau/16)))
@@ -145,9 +147,9 @@ def build(s, base, front, x=24):
             tube(dark,[(u-.047,v,h),(u+.047,v,h)],.012,6,False)
             for j in (-1,1):
                 uu = u+j*.035
-                prism(zinc,(uu,v,h-.012),(uu,v-.015*end,.227),.009,.043)
-            block(zinc,u,v-.015*end,.22,.089,.071,.015)
-            block(dark,u,v-.015*end,.235,.062,.053,.007)
+                prism(zinc,(uu,v,h-.012),(uu,v-.015*end,plate+.005),.009,.043)
+            block(zinc,u,v-.015*end,plate,.089,.071,.237-plate)
+            block(dark,u,v-.015*end,.237,.062,.053,.005)
             pin = side*.385
             pos = end*.804
             tube(zinc,[(pin,pos,floor+.01),(pin,pos,.34)],.009)

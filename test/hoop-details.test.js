@@ -6,7 +6,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 const {x,z,cartOffset,rimOffset}=JSON.parse(readFileSync(new URL('../court-layout.json',import.meta.url),'utf8'))
 
-test('both mobile baskets have grounded wheels, an open chassis and rear-only board hardware',async()=>{
+test('both mobile baskets have grounded casters and brake feet, an open chassis and rear-only board hardware',async()=>{
  const file=readFileSync(new URL('../public/campus.glb',import.meta.url))
  const loader=new GLTFLoader().register(()=>({name:'SkipImages',loadTexture:async()=>new Texture()}))
  const {scene}=await loader.parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'')
@@ -18,14 +18,18 @@ test('both mobile baskets have grounded wheels, an open chassis and rear-only bo
   const base=z+s*cartOffset, board=z+s*(rimOffset+.38)
   const ray=(u,h,v,direction)=>new Raycaster(new Vector3(x+u,h,base-s*v),direction)
   const down=new Vector3(0,-1,0),up=new Vector3(0,1,0)
-  for(const u of [-.53,.53])for(const v of [-.64,.64]){
-   const tread=ray(u,0,v,up).intersectObject(cart)[0]
-   assert.equal(tread.object.material.name,'TrolleyTread')
-   const layers=ray(u,.14,v,down).intersectObject(scene).filter(hit=>!hit.object.material.name.startsWith('Trolley'))
-   const deck=layers.find(hit=>hit.object.material.name==='SportBlue')
-   near(tread.point.y,deck.point.y)
-   // The free-throw area has two extra paint layers totalling 10 mm.
-   assert.ok(layers[0].point.y-tread.point.y<.011,'only paint may cover the contact patch')
+  // Each forward caster and brake foot rests on the painted key. The
+  // rear pair sits 10 mm lower on the blue deck outside the baseline.
+  for(const side of [-1,1])for(const end of [-1,1]){
+   for(const [offset,reach,name] of [[.53,.64,'TrolleyTread'],[.385,.804,'TrolleyAxle']]){
+    const u=side*offset,v=end*reach
+    const contact=ray(u,0,v,up).intersectObject(cart)[0]
+    const floor=ray(u,.14,v,down).intersectObject(scene).find(hit=>!hit.object.material.name.startsWith('Trolley'))
+    assert.equal(contact.object.material.name,name)
+    assert.equal(floor.object.material.name,end>0?'SportKey':'SportBlue')
+    near(floor.point.y,end>0?.118:.108)
+    near(contact.point.y,floor.point.y)
+   }
   }
   // The white counterweight stops short of the blue pad. Check the open
   // floor at both sides of the stays, not just the chassis silhouette.
