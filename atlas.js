@@ -5,12 +5,23 @@ const position=(x,z)=>[(x+5120)/12.8,(z+10240)/12.8]
 export function atlas(jump,move){
  const modal=$('#atlas'),map=$('#map'),frame=$('#frame')
  $('#boundary').setAttribute('points',outline.map(p=>p.join(',')).join(' '))
+ // Label anchors in map percentages. Keep markers on their actual coordinates.
+ const anchors={0:[15,55],1:[31,63],2:[18,35],3:[27,44],4:[55,58],5:[34,19],6:[58,25],7:[81,50],14:[86,32]}
  for(const [i,[label,,,pin]] of spots.entries()){
   if(!pin)continue
   const [x,z]=position(...pin)
   const button=document.createElement('button')
   button.className='pin'
-  button.style.left=(x/16)+'%';button.style.top=(z/16)+'%'
+  const [left,top]=anchors[i]
+  button.style.left=left+'%';button.style.top=top+'%'
+  const svg=$('#frame svg')
+  const line=document.createElementNS(svg.namespaceURI,'path')
+  line.setAttribute('d','M'+x+' '+z+'L'+left*16+' '+top*16)
+  line.setAttribute('stroke','#fff');line.setAttribute('stroke-width','4')
+  svg.insertBefore(line,$('#here'))
+  const dot=document.createElementNS(svg.namespaceURI,'circle')
+  for(const [k,v] of Object.entries({cx:x,cy:z,r:17,fill:'#d4ff8a',stroke:'#1b3419','stroke-width':5}))dot.setAttribute(k,v)
+  svg.insertBefore(dot,$('#here'))
   button.textContent=label;button.title=label
   button.onclick=e=>{e.stopPropagation();jump(i);modal.close()}
   frame.append(button)

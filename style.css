@@ -7,11 +7,10 @@
 #frame{position:relative;clear:both;cursor:crosshair;border-radius:12px;overflow:hidden;width:min(73dvh,84vw)}
 #frame img,#frame svg{display:block;width:100%;pointer-events:none}
 #frame svg{position:absolute;inset:0}
-.pin{position:absolute;padding:4px 8px;border:1px solid #fff7;backdrop-filter:none;background:#0c1a1ce6;border-radius:6px;white-space:nowrap;font-size:12px;transform:translate(-50%,6px)}
-.pin:before{content:"";width:8px;height:8px;position:absolute;top:-8px;left:calc(50% - 4px);border-radius:50%;background:#cefc97;box-shadow:0 0 0 1.5px #122729}
+.pin{position:absolute;padding:4px 8px;border:1px solid #fff7;backdrop-filter:none;background:#0c1a1ce6;border-radius:6px;white-space:nowrap;font-size:12px;transform:translate(-50%,-50%)}
 .pin:hover,.pin:focus{background:#daf9a3;color:#102423;z-index:2}
 #atlas p{margin:12px 0 0;font-size:13px;color:#dbdfde}
-#atlas{padding:18px 20px}
+#atlas{padding:18px 14px}
 #atlas form button{padding:6px 10px}
 #map{background-repeat:no-repeat;background-color:#243530}
 #map em{filter:drop-shadow(0 2px 4px #000)}
@@ -22,5 +21,5 @@
  #progress{top:60px}
  #atlas h2{font-size:17px}
  #atlas p{font-size:11px}
- #frame{width:min(65dvh,82vw)}
+ #frame{width:min(max(290px,65dvh),82vw)}
 }
