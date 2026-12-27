@@ -79,7 +79,7 @@ function facade(){
  }
  return material
 }
-export function city(scene,height,data,types){
+export function city(scene,height,data,types,levels=new Map()){
  const tiles=new Map(),mat=facade()
  for(const p of data){
   if(!(p[0]>0))continue
@@ -97,7 +97,7 @@ export function city(scene,height,data,types){
    const tone=.68+seed*.31
    const cool=seed>.68
    const roofColor=kind===1||kind===6?[.32,.57,.5]:[.68,.65,.59]
-   const floors=Math.max(1, Math.round(h/3.15))
+   const floors=levels.get(path)??Math.max(1, Math.round(h/3.15))
    for(let i=0;i<p.length-2;i+=2){
     const x=p[i],z=p[i+1],a=p[i+2],b=p[i+3],n=pos.length/3
     const length=Math.hypot(x-a,z-b)

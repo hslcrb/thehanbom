@@ -146,16 +146,26 @@ async function start(){
  const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
-  const [usage,raw]=await Promise.all([fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),fetchAsset('/suwon.json').then(r=>r.json())])
+  const [usage,storeys,raw]=await Promise.all([
+   fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),
+   fetchAsset('/storeys.bin').then(r=>r.arrayBuffer()),
+   fetchAsset('/suwon.json').then(r=>r.json())
+  ])
 
-  const labels=new Uint8Array(usage)
-  if(labels.length!==raw.length)throw new Error('OSM usage index is out of sync')
-  const types=new Map()
-  raw.forEach((path,i)=>{if(path[0]>0)types.set(path,labels[i])})
+  const labels=new Uint8Array(usage),attributes=new Uint8Array(storeys)
+  if(labels.length!==raw.length||attributes.length!==raw.length)throw new Error('OSM building indices are out of sync')
+  const types=new Map(),levels=new Map()
+  raw.forEach((path,i)=>{
+   if(!(path[0]>0))return
+   types.set(path,labels[i])
+   // Bit 7 indicates a metric height tag. Low bits hold whole storeys.
+   const count=attributes[i]&127
+   if(count)levels.set(path,count)
+  })
   const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!cityHallFootprint(item))
   roads.index(data)
   auto.index(raw)
-  stream=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)),types)
+  stream=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)),types,levels)
   trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&walking&&blocked(p.x,p.z))land()

@@ -200,3 +200,37 @@ test('a distant tower is replaced in place when entering and leaving its tile',t
  check(5200,[])
  check(100,[1,2])
 })
+
+test('metric heights and mapped storeys survive independently in the OSM index',()=>{
+ const paths=JSON.parse(asset('suwon.json')),info=asset('storeys.bin')
+ assert.equal(info.length,paths.length)
+ let mapped=0,metric=0,adjusted=0
+ for(const [i,[h]] of paths.entries()){
+  const n=info[i]&127
+  if(!(h>0))assert.equal(info[i],0)
+  if(n)mapped++
+  if(info[i]&128)metric++
+  if(n&&Math.round(h/3.15)!==n)adjusted++
+ }
+ assert.deepEqual([metric,mapped,adjusted],[8623,10665,7831])
+ for(const [x,z,h,count,tag] of [[2217,-3286,134,43,true],[100,-9673,70,25,true],
+    [225,-9665,70,0,true],[7310,-3581,32,10,false]]){
+  const i=paths.findIndex(p=>p[1]===x&&p[2]===z&&p[0]>0)
+  assert.equal(paths[i][0],h)
+  assert.equal(info[i]&127,count)
+  assert.equal(Boolean(info[i]&128),tag)
+ }
+})
+
+test('apartment walls use mapped storeys in near and distant meshes without moving the roof',t=>{
+ t.mock.method(TextureLoader.prototype,'load',()=>new Texture())
+ const tower=[48,50,50,80,50,80,70,50,70,50,50],scene=new Scene()
+ const stream=city(scene,()=>12,[tower],new Map([[tower,0]]),new Map([[tower,18]]))
+ for(const x of [2200,200,2300]){
+  stream({x,z:200},1000)
+  const {position,uv}=scene.children[0].geometry.attributes
+  assert.equal(position.getY(1),60)
+  // Each repeat of the apartment band contains two storeys.
+  assert.equal(uv.getY(1)*2,18)
+ }
+})
