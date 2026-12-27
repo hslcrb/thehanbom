@@ -52,3 +52,15 @@ test('farm details stream in small batches and disappear outside the district',(
  update(p)
  assert.equal(scene.children.length,total)
 })
+
+test('walking clears the centre of the farm gate but not the posts or polytunnels',()=>{
+ const update=farmland(new Scene(),()=>18,true,fields)
+ for(const pt of fields.posts)assert.ok(update.blocks(...pt))
+ const [[x,z],[u,v]]=fields.posts
+ assert.equal(update.blocks((x+u)/2,(z+v)/2),false)
+ for(const [a,b,c,d] of fields.tunnels){
+  assert.ok(update.blocks((a+c)/2,(b+d)/2))
+  assert.ok(update.blocks(a,b))
+  assert.ok(update.blocks(c,d))
+ }
+})

@@ -214,7 +214,7 @@ function structures(scene,height,{tunnels,posts}){
 
 export function farmland(scene,height,low=false,source){
  const tiles=new Map()
- let crops,facilities,material
+ let crops,facilities,material,profiles=[]
  function load(data){
   for(const [i,[,k,u,v,a,b]] of data.rows.entries()){
    const x=u/10,z=v/10,dx=(a-u)/10,dz=(b-v)/10,len=Math.hypot(dx,dz)
@@ -225,6 +225,11 @@ export function farmland(scene,height,low=false,source){
   }
   material=new T.MeshLambertMaterial({map:cropMap(),side:T.DoubleSide,vertexColors:true})
   facilities=structures(scene,height,data)
+  for(const [x,z,a,b,w] of data.tunnels){
+   const length=Math.hypot(a-x,b-z)
+   profiles.push([(x+a)*.5,(z+b)*.5,(a-x)/length,(b-z)/length,length*.5+.25,w*.5+.2])
+  }
+  for(const [x,z] of data.posts)profiles.push([x,z,Math.cos(.25),-Math.sin(.25),.75,.78])
   crops=plantDetail(scene,height,tiles,low)
  }
  if(source)load(source)
@@ -233,7 +238,7 @@ export function farmland(scene,height,low=false,source){
   return r.json()
  }).then(load).catch(e=>console.warn('Farm details unavailable',e))
  let lastX=Infinity,lastZ=Infinity,pending=false
- return p=>{
+ function update(p){
   if(!crops)return
   crops(p)
   if(!pending&&Math.hypot(lastX-p.x,lastZ-p.z)<34)return
@@ -251,4 +256,11 @@ export function farmland(scene,height,low=false,source){
    scene.add(tile.mesh)
   }
  }
+ update.blocks=(x,z)=>{
+  for(const [u,v,dx,dz,d,w] of profiles){
+   if(Math.abs((x-u)*dx+(z-v)*dz)<=d&&Math.abs((z-v)*dx-(x-u)*dz)<=w)return true
+  }
+  return false
+ }
+ return update
 }
