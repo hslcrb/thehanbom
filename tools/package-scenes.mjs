@@ -9,6 +9,8 @@ const published = (dir,pattern) => readdirSync(dir).filter(file=>pattern.test(fi
 const bundles = {
   'hanbom-blender': [
     ...models(['Hanbom','Palace','Paldalmun']),
+    'tools/fit_sashes.py','sashes-camera.json','tools/school_cladding.py','tools/school_sashes.py','tools/school_threshold.py',
+    ...docs(['school-cladding','school-sashes','school-threshold']),
     'tools/render_scene.py', 'tools/evening.py', 'tools/fit_court.py', 'tiles-camera.json', 'fence-camera.json', 'tools/fit_southwest.py', 'southwest-camera.json', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_stage.py', 'tools/stage_profile.py', 'stage-camera.json', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
     ...docs(['night','night-drive','night-station','night-windows','frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','crossings','driving','football','palace','paldal','streets','trees','water'])

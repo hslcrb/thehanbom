@@ -3,6 +3,7 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import school_cladding, school_sashes, school_threshold
 import east_wing, basketball, portico, goalposts, gatehouse, field_shelter, webtoon, frontage, bus_shelter, cafe
 from school_profile import elevation, bay, lift
 from mathutils import Vector
@@ -85,11 +86,13 @@ def gym_glass():
  return texture('Gym glass blocks',tile)
 palette.update(GymBlocks='959aa1',GymInfill='accac8')
 finishes.update(GymBlocks=gym_glass())
+school_cladding.install(palette,finishes)
 for name,c in palette.items():
  m=b.data.materials.new(name);m.use_nodes=True
  p=m.node_tree.nodes['Principled BSDF']
  p.inputs['Base Color'].default_value=[(int(c[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1]
  p.inputs['Roughness'].default_value=.16 if name in ('Glass','Curtain','LabPane','LabFilm','GymBlocks') else .74
+ if name in school_cladding.roughness:p.inputs['Roughness'].default_value=school_cladding.roughness[name]
  m.diffuse_color=p.inputs['Base Color'].default_value
  if name in ('Glass','Stainless','GateSteel','Brass','LabPane','LabFilm'):
   p.inputs['Metallic'].default_value=.44
@@ -118,10 +121,11 @@ def wing(x,y,n,d,f):
   length=front-y+d
   at=(front+y-d)/2
   box('Panel',(left+right)/2,at,-.45,right-left,length,h+.45)
-  box('Teal',(left+right)/2,at,h,right-left+.45,length+.45,.18)
+  trim=0 if left==8*bay else .45
+  box('Teal',(left+right)/2,at,h,right-left+trim,length+trim,.18)
  if y==0:
   core(-46,8*bay,0)
-  core(8*bay,46,-4.49)
+  core(8*bay,46,-4.505)
  else:core(x-w/2,x+w/2,y)
  for s in [-1,1]:
   if y==0 and s==1:continue
@@ -212,7 +216,11 @@ for k in range(5):
   if jamb!=mat:box(jamb,x-math.copysign(2.3,x),.321,z+.94,.396,.052,1.79)
   box('Metal',x,.248,z+2.652,4.18,.158,.045)
   box('Satin',x,.324,z+.953,4.3,.135,.032)
-  if k and k<4 and top=='Red':box('Rose',x,.316,z-.91,4.99,.025,1.83)
+  if k==1 and top=='Red':
+   # Break the strip at the taller ground floor so the groove stays level.
+   box('Rose',x,.316,z-.91,4.99,.025,.91)
+   box('Rose',x,.316,z,4.99,.025,.92)
+  elif k in (2,3) and top=='Red':box('Rose',x,.316,z-.91,4.99,.025,1.83)
 box('Panel',0,.1,18.1,80,.5,1.7)
 for x in range(-40,41,2):box('Frame',x,.235,19.75,.039,.04,.53)
 for h in (19.96,20.26):box('Frame',0,.234,h,80,.05,.044)
@@ -230,21 +238,23 @@ for i in range(-2,3):
 def disk(mat,x,y,z,r,depth):
  b.ops.mesh.primitive_cylinder_add(vertices=48,radius=r,depth=depth,location=(x,-y,z),rotation=(math.pi/2,0,0))
  b.context.object.data.materials.append(b.data.materials[mat])
-# Use a maroon shield outline and petals in relief, not a flat disk.
-profile=[(-.695,.72),(-.36,.69),(0,.77),(.36,.69),(.695,.72),(.64,-.15),(.5,-.45),(.23,-.67),(0,-.8),(-.23,-.67),(-.5,-.45),(-.64,-.15)]
-for layer,(scale,mat) in enumerate([(1,'Red'),(.882,'White'),(.785,'Red')]):
- for i,(x,z) in enumerate(profile):
-  a,h=profile[(i+1)%len(profile)]
-  n=len(V)
-  V.extend([(25.8+u*scale,-.61-layer*.01,18.94+v*scale) for u,v in [(0,0),(a,h),(x,z)]])
-  F.append((n,n+1,n+2));M.append(list(palette).index(mat));UV.extend([(0,0)]*3)
-for i in range(6):
- a=i*math.pi/3
- disk('White',25.8+.245*math.sin(a),.652,19.03+lift+.245*math.cos(a),.104,.051)
-disk('Gold',25.8,.65,19.03+lift,.094,.06)
-font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=2.4;font.extrude=.04
-font.font=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
-obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(32.6,-.62,18.36+lift);obj.rotation_euler.x=math.pi/2
+# South plaque. Two ordinary Hangul syllables approximate the small lettering.
+# The larger east roundel belongs to webtoon.build().
+sign_face=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
+disk('Red',25.67,.415,18.92+lift,.747,.133)
+disk('White',25.67,.480,18.92+lift,.678,.034)
+for i,glyph in enumerate('한봄'):
+ mark=b.data.curves.new('Roundel','FONT')
+ mark.body=glyph;mark.align_x='CENTER';mark.align_y='CENTER'
+ mark.font=sign_face;mark.size=1.65;mark.extrude=.018;mark.bevel_depth=.004
+ label=b.data.objects.new('Hanbom letter',mark);b.context.collection.objects.link(label)
+ label.location=(25.67,-.519,19.211+lift-.582*i)
+ label.rotation_euler.x=math.pi/2
+ label.data.materials.append(b.data.materials['Red'])
+ b.context.view_layer.objects.active=label;label.select_set(True);b.ops.object.convert(target='MESH')
+font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=3.78;font.extrude=.087
+font.font=sign_face
+obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(31.52,-.44,18.45+lift);obj.rotation_euler.x=math.pi/2
 obj.data.materials.append(b.data.materials['Red']);b.context.view_layer.objects.active=obj;obj.select_set(True);b.ops.object.convert(target='MESH')
 # On the north elevation the name appears in light lettering on the red
 # parapet. The two glazed vertical strips sit in a dark, recessed wall.
@@ -267,7 +277,7 @@ for side in (-1,1):
 rear=obj.copy()
 rear.data=obj.data.copy();rear.name='North lettering'
 rear.data.materials[0]=b.data.materials['White']
-rear.location=(35.1,19.52,18.55+lift);rear.rotation_euler.z=math.pi
+rear.scale=(.77,)*3;rear.location=(35.1,19.61,18.45+lift);rear.rotation_euler.z=math.pi
 b.context.collection.objects.link(rear)
 # Side windows below the parapet wrap toward the red stair tower.
 for side in (-1,1):
@@ -288,6 +298,7 @@ for side in (-1,1):
 # All annexes, court and street objects retain their own field datum.
 for i,(x,y,z) in enumerate(V):
  V[i]=(x,y,elevation(z))
+school_cladding.project(V,F,M,UV,palette,bay,lift)
 
 def arc(mat,x,y,h,w,d,rise,along=False):
  for i in range(16):
@@ -449,6 +460,8 @@ for x in (-48.57,-45.43):
 field_shelter.build(box,rod,V,F,M,UV,palette)
 portico.clock(box,rod,disk,V,F,M,UV,palette)
 portico.entrance(box,rod)
+school_sashes.build(V,F,M,UV,palette)
+school_threshold.build()
 east_wing.annex(box,rod,V,F,M,UV,palette)
 webtoon.build(box,rod,V,F,M,UV,palette)
 # Grass field and blue basketball court.
