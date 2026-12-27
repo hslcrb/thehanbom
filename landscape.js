@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {school,local} from './places.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 function rng(seed) {
@@ -55,7 +56,7 @@ function part(geometry,material,wind,leaf=false) {
   return [mergeGeometries(geometry),animated(material,wind,leaf),animated(depth,wind,leaf)]
 }
 
-function treePrototype(wind) {
+function treePrototype(wind,variant,shared) {
   const wood=[], leaves=[], random=rng(31)
   const up=new T.Vector3(0,1,0)
   function limb(a,b,bottom,top,sides) {
@@ -100,6 +101,35 @@ function treePrototype(wind) {
       spray(base,angle+k*(1.17+random()*.18),.49+random()*1.15,.166+random()*.10)
     }
   }
+  // Reuse both materials and the wind/depth shaders. Short, overlapping
+  // sprays keep the foot of a hedge dense when viewed parallel to the row.
+  if(variant==='hedge'){
+    for(let i=0;i<16;i++){
+      const angle=i*2.4,r=i<10 ? .21 : .08
+      spray(new T.Vector3(r*Math.cos(angle),i<10 ? .045 : .39,r*Math.sin(angle)),angle,
+        i<10 ? .93+random()*.7 : 1.7+random(),.59+random()*.27)
+    }
+    return [mergeGeometries(leaves),...shared[1].slice(1)]
+  }
+  // Slim stems staked in threes and a sparse, spreading upper crown.
+  // The reference allows a tree habit to be inferred, not a species.
+  if(variant==='pine'){
+    const base=new T.Vector3(0,-.04,0),fork=new T.Vector3(.013,.63,-.012)
+    limb(base,fork,.013,.008,7)
+    limb(fork,new T.Vector3(.009,.94,-.008),.008,.003,5)
+    for(let i=0;i<3;i++){
+      const a=i*Math.PI*2/3
+      limb(new T.Vector3(.168*Math.cos(a),-.03,.168*Math.sin(a)),new T.Vector3(0,.235,0),.0055,.0045,5)
+    }
+    for(let i=0;i<12;i++){
+      const a=2.4*i,h=.49+.033*i,r=.31-i*.014
+      const tip=new T.Vector3(Math.cos(a)*r,h+.079,Math.sin(a)*r)
+      limb(new T.Vector3(.01,h,-.008),tip,.0058,.0025,4)
+      for(let k=-2;k<=2;k++)spray(tip,a+k*.77,.27+random()*.71,.17+random()*.118)
+    }
+    crown(new T.Vector3(-.026,.84,.014),2)
+    return [wood,leaves].map((parts,i)=>[mergeGeometries(parts),...shared[i].slice(1)])
+  }
   const trunk=[new T.Vector3(0,-.06,0),new T.Vector3(-.006,.26,.006),
     new T.Vector3(.013,.385,.008),new T.Vector3(.016,.515,-.018),
     new T.Vector3(-.007,.635,-.008),new T.Vector3(.024,.755,.023)]
@@ -131,12 +161,114 @@ function treePrototype(wind) {
   ]
 }
 
+// Local coordinates in the Blender school frame. The line of crowns, the
+// lower bushes and the gaps between groups are estimates from the views
+// across the court and the May 2019 stage photographs. See docs/trees.md.
+const southTrees=[
+  [-37.4,60.8,7.3,1.19],[-32.8,61.1,8.4,1.34],[-27.3,60.5,9.6,1.21],
+  [-22.7,61.6,8.1,1.25],[-16.3,61.75,7.6,1.16],[-10.4,61.2,8.9,1.13],
+  [-5.4,61.3,9.3,1.27],[.3,61.1,8.3,1.14],[5.1,60.8,9.5,1.21],
+  [10.1,60.6,8.4,1.29],[15.2,61.5,9.1,1.25],[20.7,61.1,7.9,1.31],
+  [26.2,61.5,7.3,1.14],[33.9,60.8,7.9,1.18],
+  // Pavement trees are outside the fence, before the bus shelter.
+  [-28.6,65.1,6.8,1.09],[-13.7,65.2,7.4,1.15],[2.9,65.1,7.2,1.06],[17,65,6.8,1.12]
+]
+const supported=[
+  [-20.1,58.8,6.4,.83],[-16.8,58.7,7.15,.91],[-13.3,58.9,6.96,.9],
+  [24.6,58.8,7.9,.93],[28.4,58.9,8.6,.88],[31.9,58.65,7.7,.85]
+]
+const hedgeLines=[
+  [-39.2,-23.1,58.72],[-22.3,-12.1,60.14],[-11.2,9.9,58.58],
+  [11.4,21.7,58.82],[23.2,32.5,60.4],[32.9,35.7,58.99]
+]
+const cos=Math.cos(school.angle),sin=Math.sin(school.angle)
+const world=(a,b)=>[school.x+a*cos+b*sin,school.z-a*sin+b*cos]
+export function schoolPlantingBlocked(x,z){
+  if(x< -90||x>0||z<115||z>145)return false
+  const [a,b]=local(x,z)
+  if(b<57.2||b>66)return false
+  for(const [left,right,line] of hedgeLines){
+    if(a>left-.25&&a<right+.25&&Math.abs(b-line)<.66)return true
+  }
+  for(const [u,v,h,w] of supported)if((a-u)**2+(b-v)**2<(.164*h*w)**2)return true
+  for(const [u,v] of southTrees)if((a-u)**2+(b-v)**2<.44**2)return true
+  return false
+}
+
+// Mottled soil, a grass margin and alternating panels of the inset metal
+// drain. A single repeatable texture keeps the small grating out of the
+// geometry and lets the GPU filter its bars at oblique angles.
+function southPath(height){
+  const n=512,pixels=new Uint8Array(n*n*4),random=rng(571)
+  const noise=Float32Array.from({length:128*128},random)
+  const hash=(x,y)=>noise[(x&127)+128*(y&127)]
+  const mix=(a,b,t)=>a+(b-a)*t
+  function value(x,y){
+    const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j
+    return mix(mix(hash(i,j),hash(i+1,j),a),mix(hash(i,j+1),hash(i+1,j+1),a),b)
+  }
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const u=i/n,v=j/n,idx=4*(j*n+i)
+    const grain=(random()-.5)*48,patch=value(u*8,v*9),fine=value(u*64,v*49)
+    const grass=T.MathUtils.smoothstep(patch+.91*fine+grain*.012+.51*Math.cos(16*v+.3),.87,1.31)
+    const shade=.83+.29*patch+.26*fine-.36*Math.sin(Math.PI*v)
+    let r=163-grass*77,g=135-grass*26,b=101-grass*57
+    const edge=Math.abs(j-47)
+    if(edge<=16){
+      const bar=i%4===0||j%4===0,frame=i%64===0||edge>10
+      const metal=i%128<64?107:125
+      const c=frame?182:bar?metal:48
+      r=c-6;g=c;b=c-19
+    }
+    pixels[idx]=r*shade+grain
+    pixels[idx+1]=g*shade+grain
+    pixels[idx+2]=b*shade+grain
+    pixels[idx+3]=255
+  }
+  const map=new T.DataTexture(pixels,n,n)
+  map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping
+  map.generateMipmaps=true;map.anisotropy=4
+  map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.needsUpdate=true
+  const rows=[[55.43,.032,1.09],[56.64,.033,1.03],[57.5,.04,.9],[58.76,.107,.74],
+    [60.85,.16,.58],[62.62,.068,.74],[63.08,.002,.72]]
+  const xyz=[],uv=[],colors=[],indices=[]
+  for(let i=0;i<=76;i++){
+    for(let j=0;j<rows.length;j++){
+      const [z,h,light]=rows[j],x=i-40
+      const fade=Math.min(1,i*.6,(76-i)*.6)
+      const d=j>=2&&j<=5?(random()-.5)*.37:0
+      xyz.push(x,(h+(j>2&&j<6?random()*.055:0))*fade-.006,z+d)
+      uv.push(i/8,(z-55.43)/7.65)
+      const f=light*(.84+.3*random())
+      colors.push(f,f,f)
+      if(i&&j){
+        const k=xyz.length/3-1,prev=k-rows.length
+        indices.push(prev-1,prev,k,k,k-1,prev-1)
+      }
+    }
+  }
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geometry.setIndex(indices);geometry.computeVertexNormals()
+  const path=new T.Mesh(geometry,new T.MeshLambertMaterial({map,vertexColors:true}))
+  path.name='남측 배수로와 식재지'
+  path.rotation.y=school.angle;path.position.set(school.x,height(school.x,school.z),school.z)
+  path.receiveShadow=true
+  return path
+}
+
 const SIZE=320
 const key=(i,j)=>i*128+j
 
 export function landscape(scene,height,data,avoid=()=>false){
   const wind={value:0}
   const prototype=treePrototype(wind)
+  const pines=treePrototype(wind,'pine',prototype)
+  const hedge=treePrototype(wind,'hedge',prototype)
+  const path=southPath(height)
+  scene.add(path)
   const materials=[0,1,2].map(i=>new T.MeshLambertMaterial({
     map:texture('/tree'+i+'.webp'),side:T.DoubleSide,alphaTest:.32}))
   const plane=new T.PlaneGeometry(1,1).translate(0,.5,0)
@@ -152,21 +284,22 @@ export function landscape(scene,height,data,avoid=()=>false){
     mask=new Uint8Array(bytes)
   }).catch(e=>console.warn('Forest mask unavailable',e))
 
-  function plant(x,z,h,width=1) {
+  function plant(x,z,h,width=1,kind='tree') {
     const id=key(Math.floor(x/SIZE),Math.floor(z/SIZE))
     if(!streets.has(id))streets.set(id,[])
-    streets.get(id).push([x,z,h,width])
+    streets.get(id).push([x,z,h,width,kind])
   }
   for(let i=-6;i<=6;i++){
-    for(const j of [-24,57]){
-      const x=i*8.3
-      if(j===57&&x>38&&x<48)continue
-      const h=random()
-      // Leave the gym alley, the arch and the school gate unobstructed.
-      if(j===57&&(x< -34||Math.abs(x+3.4)<9||x>38))continue
-      const b=j===57?60.8:j
-      // Photographs from the court show broad crowns along the south fence.
-      plant(-55+x*.987+b*.159,68-x*.159+b*.987,(b>0?5.4:8)+h*4.4,b>0?1.38:1)
+    plant(...world(i*8.3,-24),8+random()*4.4)
+    if(i!==5)random() // Retain the prior RNG sequence, including the omitted gate.
+  }
+  for(const [a,b,h,w] of southTrees)plant(...world(a,b),h,w)
+  for(const [a,b,h,w] of supported)plant(...world(a,b),h,w,'pine')
+  const shrubRandom=rng(142)
+  for(const [left,right,b] of hedgeLines){
+    for(let a=left+.27;a<right;a+=.57+shrubRandom()*.27){
+      const h=.74+shrubRandom()*.38
+      plant(...world(a,b+(shrubRandom()-.5)*.26),h,1.33,'hedge')
     }
   }
   // Tree row opposite the east wall, ending before the shop entrance.
@@ -192,9 +325,9 @@ export function landscape(scene,height,data,avoid=()=>false){
   function populate(i,j,id) {
     const rand=rng(id*24571+123)
     const trees=[]
-    function add(x,z,h,width=1){
+    function add(x,z,h,width=1,kind='tree'){
       if(avoid(x,z))return
-      trees.push({x,z,y:height(x,z)-.18,h,width,angle:rand()*Math.PI*2,tint:rand()})
+      trees.push({x,z,y:height(x,z)+(kind==='hedge' ? .057 : -.18),h,width,kind,angle:rand()*Math.PI*2,tint:rand()})
     }
     for(const entry of streets.get(id)||[])add(...entry)
     if(mask){
@@ -218,19 +351,24 @@ export function landscape(scene,height,data,avoid=()=>false){
     }
     tile.meshes.length=0
   }
-  function batch(tile,geometry,material,trees,depth) {
+  function batch(tile,geometry,material,trees,depth,label) {
     const near=!!depth
     if(!trees.length)return
     const mesh=new T.InstancedMesh(geometry,material,trees.length)
-    mesh.name=near?'나무 근경':'나무 원경'
-    trees.forEach(({x,y,z,h,width,angle,tint:t},i)=>{
+    mesh.name=label||(near?'나무 근경':'나무 원경')
+    trees.forEach(({x,y,z,h,width,angle,tint:t,kind},i)=>{
       tmp.position.set(x,y,z)
       const spread=h*width*(near?1:.84)
       tmp.scale.set(spread*(.83+.25*t),h,spread*(1.03-.21*t))
       tmp.rotation.y=angle
       tmp.updateMatrix()
       mesh.setMatrixAt(i,tmp.matrix)
-      if(!near||material.vertexColors)mesh.setColorAt(i,tint.setRGB(.67+t*.48,.76+t*.29,.69+(1-t)*.44))
+      if(!near||material.vertexColors){
+        if(kind==='hedge')tint.setRGB(.76+t*.35,.87+t*.26,.51+t*.32)
+        else if(kind==='pine')tint.setRGB(.47+t*.28,.58+t*.15,.59+t*.26)
+        else tint.setRGB(.67+t*.48,.76+t*.29,.69+(1-t)*.44)
+        mesh.setColorAt(i,tint)
+      }
     })
     if(near)mesh.customDepthMaterial=depth
     mesh.castShadow=near
@@ -239,12 +377,17 @@ export function landscape(scene,height,data,avoid=()=>false){
     tile.meshes.push(mesh)
   }
   function build(tile,p,level) {
-    const near=[],far=[]
+    const near=[],far=[],staked=[],low=[]
     for(const tree of tile.trees){
-      if(level===2 && Math.hypot(tree.x-p.x,tree.z-p.z,tree.y-p.y)<125)near.push(tree)
-      else if(level>0||tree.tint<.56)far.push(tree)
+      if(level===2 && Math.hypot(tree.x-p.x,tree.z-p.z,tree.y-p.y)<125){
+        if(tree.kind==='pine')staked.push(tree)
+        else if(tree.kind==='hedge')low.push(tree)
+        else near.push(tree)
+      }else if(tree.kind!=='hedge'&&(level>0||tree.tint<.56))far.push(tree)
     }
     for(const [geometry,material,depth] of prototype)batch(tile,geometry,material,near,depth)
+    for(const [geometry,material,depth] of pines)batch(tile,geometry,material,staked,depth,'남측 지주목')
+    batch(tile,hedge[0],hedge[1],low,hedge[2],'남측 생울타리')
     batch(tile,crossed,tile.material,far,false)
     tile.level=level
     tile.lastX=p.x;tile.lastZ=p.z;tile.lastY=p.y
@@ -252,6 +395,7 @@ export function landscape(scene,height,data,avoid=()=>false){
 
   return (p,seconds=performance.now()*.001)=>{
     wind.value=seconds
+    path.visible=path.position.distanceTo(p)<310
     const cx=Math.floor(p.x/SIZE),cz=Math.floor(p.z/SIZE)
     const jobs=[]
     for(const [id,tile] of active){

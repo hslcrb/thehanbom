@@ -1,3 +1,4 @@
+import {ridges} from './ridges.js'
 import {corner,cornerBlocked} from './corner.js'
 import {parking} from './parking.js'
 import {farmland} from './farmland.js'
@@ -19,7 +20,7 @@ import {football} from './football.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {streets} from './streets.js'
-import {landscape} from './landscape.js'
+import {landscape,schoolPlantingBlocked} from './landscape.js'
 import {city,elevation,terrain} from './city.js'
 import {water,flattenLakes} from './water.js'
 import {school,gate,stadium,palace,palaceFootprint,palacePassage,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
@@ -160,8 +161,11 @@ async function start(){
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
+ Promise.all([fetchAsset('/outskirts.bin').then(r=>r.arrayBuffer()),texture.loadAsync('/outskirts.webp')])
+  .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
+  .catch(e=>console.warn('Regional terrain unavailable',e))
  const fields=farmland(scene,height,low)
- const blocked=(x,z)=>landmarkCollision(x,z)||cornerBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  const cars=traffic(scene,height,low,blocked)
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
