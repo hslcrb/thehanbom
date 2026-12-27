@@ -9,8 +9,13 @@
 <header>
 <div class="badge"><svg viewBox="0 0 40 40" width="38" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 33V14L20 4l17 10v19M10 33V18l10-6 10 6v15M3 26h34M20 19v14"/></svg><div><b>한봄</b><small>SUWON  /  3D</small></div></div>
 <nav><button id="fly" class="on">조망</button><button id="walk">걷기</button><button id="play" aria-pressed="false">축구</button><button id="drive" aria-pressed="false">운전</button></nav>
-<div class="tools"><button id="light" aria-label="오후와 노을 전환"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>오후</span></button><button id="shot" aria-label="풍경 사진 저장" title="사진 저장 (P)"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="help" aria-label="조작법">?</button></div>
+<div class="tools"><button id="light" aria-label="햇빛 시각 조절" aria-expanded="false" aria-controls="daylight"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>오후</span></button><button id="shot" aria-label="풍경 사진 저장" title="사진 저장 (P)"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="help" aria-label="조작법">?</button></div>
 </header>
+<div id="daylight" hidden>
+  <label for="minute"><b id="sun-time"></b> <span>수원 · 5월 31일</span><span id="sun-height"></span></label>
+  <input id="minute" type="range" min="360" max="1170" step="5" aria-label="수원 햇빛 시각">
+  <div><button data-time="420">아침</button><button data-time="750">한낮</button><button data-time="870">오후</button><button data-time="1150">노을</button></div>
+</div>
 <div id="driveinfo" role="status" hidden></div>
 <div id="dashboard" hidden>
   <div id="cluster">
@@ -34,6 +39,7 @@
 <p>축구를 선택하고 드래그로 슛의 방향과 높이를 조절하세요. 스페이스로 공을 차고 R로 다시 놓습니다. 구장 변경을 누르면 다른 골대에서 새 경기를 시작합니다. 걷기나 조망을 누르면 탐방으로 돌아갑니다.</p>
 <p>운전에서는 W로 가속하고 A와 D로 회전합니다. S는 감속 후 후진, 스페이스는 제동입니다. 휴대폰은 조이스틱으로 조향과 가속을 함께 합니다. 드래그로 차량 주위를 둘러보세요.</p>
 <p>T 또는 한봄고 자동 주행을 누르면 학교 주변을 순환합니다. 직접 조작하면 수동 운전으로 돌아옵니다. R은 출발점으로 복귀합니다. 실제 도로 안내에 사용할 수 없습니다.</p>
+<p>해 모양 버튼이나 L을 누르면 5월 31일 수원 시각을 조절할 수 있습니다. 아침 6시부터 저녁 7시 30분까지 태양의 방향과 그림자가 바뀝니다.</p>
 <p>지도와 고도를 바탕으로 재구성한 야외 탐방용 모델입니다. 건물의 외관과 높이는 실제와 다를 수 있습니다.</p>
 <p><a href="https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip" download>Blender 원본 4개와 제작기 내려받기 (ZIP · 약 20MB)</a></p></dialog>
 <dialog id="atlas"><form method="dialog"><button>닫기 ×</button></form><h2>수원시 · 위치 선택</h2><div id="frame"><img src="/map.webp" alt="수원시 이동 지도"><svg viewBox="0 0 1600 1600" aria-hidden="true"><polygon id="boundary" stroke="#ecffba" fill="none" stroke-width="4" stroke-dasharray="14 7"/><circle id="here" r="12" stroke="white" stroke-width="5" fill="#f34832"/></svg></div><p>지도에서 이동할 곳을 누르세요. 점선은 수원시 경계입니다.</p></dialog>

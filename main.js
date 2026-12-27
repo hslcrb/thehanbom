@@ -1,3 +1,4 @@
+import {sunlightPanel} from './sunlight.js'
 import {streetscape} from './crossings.js'
 import {station,stationFootprint,stationClear,stationBlocked,stationLift} from './station.js'
 import {motoring} from './motoring.js'
@@ -56,26 +57,35 @@ async function start(){
  sun.castShadow=true
  sun.shadow.mapSize.setScalar(low?1024:2048)
  Object.assign(sun.shadow.camera,{left:-125,right:125,top:125,bottom:-125,near:1,far:650})
- sun.shadow.normalBias=.04;sun.shadow.bias=-.00016
+ // Compensate for the larger footprint of each texel on the 250 m shadow map.
+ sun.shadow.normalBias=.04;sun.shadow.bias=low?-.0005:-.00028
  const direction=new T.Vector3()
  let evening=false,dusk
- function lighting(enabled){
-  evening=enabled
-  $('#light span').textContent=evening?'노을':'오후'
-  $('#light').setAttribute('aria-pressed',String(evening))
-  sun.color.set(evening?0xffae73:0xffebd4);sun.intensity=evening?2.75:3.1
-  direction.set(evening?-215:-108,evening?53:173,evening?45:150)
-  if(evening&&!dusk){
-   dusk=texture.load(prefix+'dusk.jpg',()=>lighting(evening))
+ let moment
+ const daySun=new T.Color(0xfff1dc),warmSun=new T.Color(0xff9a55)
+ const dayHaze=new T.Color(0xaabed8),warmHaze=new T.Color(0xe7ada0)
+ function lighting(minute,position){
+  moment=[minute,position]
+  const {x,y,z,altitude}=position
+  const glow=1-T.MathUtils.smoothstep(altitude,3,24)
+  evening=glow>.53
+  sun.color.copy(daySun).lerp(warmSun,glow)
+  sun.intensity=(3.03+.35*y)*(1-.22*glow)
+  direction.set(x,y,z).multiplyScalar(294)
+  if(glow>0&&!dusk){
+   dusk=texture.load(prefix+'dusk.jpg',()=>lighting(...moment))
    dusk.colorSpace=T.SRGBColorSpace;dusk.mapping=T.EquirectangularReflectionMapping
   }
-  const current=evening&&dusk?.image?dusk:sky
-  if(!low)scene.environment=current
-  setSky(current,evening?-2.42:0,evening?.9:1)
-  scene.fog.color.set(evening?0xe7ada0:0xaabed8)
-  hemi.intensity=(evening?.62:.84)+(low?.47:0)
+  const sunset=dusk?.image?dusk:sky
+  if(!low)scene.environment=evening?sunset:sky
+  // Match each panorama's bright side to the local solar bearing.
+  const angle=.64-Math.atan2(z,x)
+  setSky(sky,sunset,angle,direction,glow)
+  scene.environmentIntensity=.58-.26*glow
+  scene.fog.color.copy(dayHaze).lerp(warmHaze,glow)
+  hemi.intensity=.84-.22*glow+(low?.47:0)
  }
- lighting(false)
+ sunlightPanel(lighting)
  // Load the detailed venues as they approach the camera. Flight between
  // destinations reuses the same decoded scenes.
  const buildings=[]
@@ -244,9 +254,8 @@ async function start(){
   $('#place').textContent='수원시'
   history.replaceState(null,'',location.pathname)
  })
- $('#light').onclick=()=>lighting(!evening)
  window.onkeydown=e=>{
-  if(e.target.matches('select')||$('dialog[open]'))return
+  if(e.target.matches('select,input')||$('dialog[open]'))return
   if(auto.active&&['Space','KeyR','KeyT'].includes(e.code)){
    e.preventDefault()
    if(e.code==='Space')keys.add(e.code)
