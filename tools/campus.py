@@ -3,7 +3,7 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import east_wing, basketball, portico, goalposts, gatehouse
+import east_wing, basketball, portico, goalposts, gatehouse, field_shelter, webtoon
 from school_profile import elevation, bay, lift
 from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -60,19 +60,22 @@ palette.update(east_wing.colors)
 palette.update(basketball.colors)
 palette.update(portico.colors)
 palette.update(gatehouse.colors)
+palette.update(field_shelter.colors)
+palette.update(webtoon.colors)
 finishes=east_wing.finishes(texture)
 finishes.update(basketball.finishes(texture))
 finishes.update(portico.finishes(texture))
 finishes.update(gatehouse.finishes(texture))
+finishes.update(field_shelter.finishes(texture))
 finishes.update(Rose=surface,Siding=surface)
 finishes.update(dict(Grass=turf,Red=surface,Panel=surface,White=surface,Dusty=surface))
 for name,c in palette.items():
  m=b.data.materials.new(name);m.use_nodes=True
  p=m.node_tree.nodes['Principled BSDF']
  p.inputs['Base Color'].default_value=[(int(c[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1]
- p.inputs['Roughness'].default_value=.16 if name in ('Glass','Curtain') else .74
+ p.inputs['Roughness'].default_value=.16 if name in ('Glass','Curtain','LabPane','LabFilm') else .74
  m.diffuse_color=p.inputs['Base Color'].default_value
- if name in ('Glass','Stainless','GateSteel','Brass'):
+ if name in ('Glass','Stainless','GateSteel','Brass','LabPane','LabFilm'):
   p.inputs['Metallic'].default_value=.44
  if name in finishes:
   n=m.node_tree.nodes.new('ShaderNodeTexImage');n.image=finishes[name]
@@ -93,8 +96,17 @@ def box(mat,x,y,z,w,d,h):
   UV.extend([(0,v/scale),(u/scale,v/scale),(u/scale,0),(0,0)])
 def wing(x,y,n,d,f):
  w=n*4;h=f*3.64
- box('Panel',x,y-d/2,-.45,w,d,h+.45)
- box('Teal',x,y-d/2,h,w+.45,d+.45,.18)
+ # The covered passage cuts into the southeast corner of the school.
+ # Keep the north elevation continuous at b=-11.
+ def core(left,right,front):
+  length=front-y+d
+  at=(front+y-d)/2
+  box('Panel',(left+right)/2,at,-.45,right-left,length,h+.45)
+  box('Teal',(left+right)/2,at,h,right-left+.45,length+.45,.18)
+ if y==0:
+  core(-46,8*bay,0)
+  core(8*bay,46,-4.49)
+ else:core(x-w/2,x+w/2,y)
  for s in [-1,1]:
   if y==0 and s==1:continue
   a=y-d/2+s*d/2
@@ -112,7 +124,9 @@ def wing(x,y,n,d,f):
      box(random.choice(['Glass','Glass','Curtain']),q-1.23+.82*l,a+s*.12,z+.89,.78,.05,2.02)
     box('Frame',q,a+s*.16,z+2.34,3.32,.05,.06)
   for j in range(0,n+1,2):box('Stone',x-w/2+j*4,a+s*.06,0,.33,.44,h)
- for s in [-1,1]:box('Stone',x+s*w/2,y-d/2,h,.24,d,.64)
+ for s in [-1,1]:
+  cut=4.49 if y==0 and s==1 else 0
+  box('Stone',x+s*w/2,y-(d+cut)/2,h,.24,d-cut,.64)
  if y==0:return
  for j in range(n//2):
   a=x-w/2+3+j*7
@@ -122,8 +136,10 @@ wing(0,0,23,11,5)
 wing(-36,-10,5,9,5);wing(36,-10,5,9,5)
 # Panel cladding, mirrored stair cores and mechanical penthouses.
 for s in (-1,1):
- box('White',s*(23+4*bay),-5,-.2,46-8*bay+.12,12,19.6)
- box('Red',s*(23+4*bay),-5,17.7,46-8*bay+.16,12.06,1.7)
+ front=1 if s<0 else -4.49
+ box('White',s*(23+4*bay),(front-11)/2,-.2,46-8*bay+.12,front+11,19.6)
+ box('Red',s*(23+4*bay),(front-11)/2,17.7,46-8*bay+.16,front+11.06,1.7)
+box('White',8*bay,-2.245,.03,.139,4.49,19.36)
 for x in (-35,0,33):
  box('White',x,-6,18.25,8,5,2.6)
  box('Teal',x,-6,20.85,8.3,5.35,.16)
@@ -243,13 +259,14 @@ for side in (-1,1):
  box('Red',side*46.14,-12.3,17.7,.19,13.5,1.7)
  box('Glass',side*46.22,-12.43,.12,.15,1.31,17.63)
  for k in range(5):
-  for y in [-14.77,-17.41]:
+  for y in ([-14.77,-17.41] if side<0 else [-7.09,-9.83]):
    box('Glass',side*46.27,y,k*3.64+1,.16,2.35,1.7)
    for w in (-1,0,1):box('Frame',side*46.38,y+w*.58,k*3.64+1,.047,.048,1.73)
    box('Frame',side*46.38,y,k*3.64+2.22,.065,2.4,.058)
  for k in range(15):box('Metal',side*46.35,-12.43,1.15+k*1.08,.06,1.4,.065)
- for k in range(11):box('Frame',side*46,-19+k*2,19.38,.06,.06,.78)
- for k in range(3):box('Frame',side*46,-9,19.53+.28*k,.05,20,.04)
+ span=20 if side<0 else 14.51
+ for k in range(11):box('Frame',side*46,-19+k*span/10,19.38,.06,.06,.78)
+ for k in range(3):box('Frame',side*46,-19+span/2,19.53+.28*k,.05,span,.04)
 
 # Apply the measured frontage proportions to the main block only.
 # All annexes, court and street objects retain their own field datum.
@@ -380,33 +397,11 @@ box('Dark',-47,40.81,.01,2.59,.22,2.42)
 arc('Pole',-47,39.46,2.5,3.45,3.31,.43)
 for x in (-48.57,-45.43):
  rod('Stainless',(x,38,.02),(x,38,2.62),.047)
-# South white tensile shade visible in both the yard and overhead photographs.
-# Side trusses are tied together along the crest. Sag between the ribs.
-def canopy(a,t,r=0.):
- return (-3.4+(6.22+r)*math.sin(a),51.18+t,(4.44+r)*math.cos(a)+.13)
-for t in [-3.45,3.45]:
- for i in range(18):
-  a=math.pi*(i/18-.5);q=a+math.pi/18
-  for offset in (0,.44):rod('Ivory',canopy(a,t,offset),canopy(q,t,offset),.067,8)
-  rod('Ivory',canopy(a,t,.44*(i%2)),canopy(q,t,.44*((i+1)%2)),.037,7)
- for s in [-1,1]:box('Stone',-3.4+s*6.4,51.18+t,.02,.77,.65,.16)
-for i in range(21):
- a=math.pi*(i/20-.5)
- if i%2==0:rod('Ivory',canopy(a,-3.45,.46),canopy(a,3.45,.46),.045,7)
- if i<3 or i>=17:continue
- for j in range(8):
-  n=len(V)
-  for da,dj in [(0,0),(1,0),(1,1),(0,1)]:
-   t=(j+dj)/8
-   xx,yy,zz=canopy(a+da*math.pi/20,6.98*(t-.5),.52-.1*math.sin(t*math.pi*2)**2)
-   V.append((xx,-yy,zz))
-  # Inner skin is recessed to keep its face distinct in the Blender mesh.
-  V.extend((x,v,z-.035) for x,v,z in V[n:n+4])
-  F.extend([(n+3,n+2,n+1,n),(n+4,n+5,n+6,n+7)])
-  M.extend([list(palette).index('Canvas')]*2);UV.extend([(0,0)]*8)
+field_shelter.build(box,rod,V,F,M,UV,palette)
 portico.clock(box,rod,disk,V,F,M,UV,palette)
 portico.entrance(box,rod)
 east_wing.annex(box,rod,V,F,M,UV,palette)
+webtoon.build(box,rod,V,F,M,UV,palette)
 # Grass field and blue basketball court.
 box('Grass',-5.9,34,.028,82.8,43,.05)
 UV[-20:-16]=[(0,0),(1,0),(1,1),(0,1)]

@@ -198,7 +198,7 @@ export function facade(scene){
 export function schoolWindows(scene,material,low){
  const dome=scene.children.find(o=>o.material?.uniforms?.skyMap&&o.material.uniforms.duskMap)
  const curtain=material.name==='Curtain'
- if(!dome||(!curtain&&material.name!=='Glass'&&material.name!=='Smoke'))return
+ if(!dome||(!curtain&&!['Glass','Smoke','LabPane','LabFilm'].includes(material.name)))return
  material.defines={...material.defines,FACADE_SKY:1}
  material.customProgramCacheKey=()=> 'school-sky-'+curtain+low
  material.onBeforeCompile=s=>{

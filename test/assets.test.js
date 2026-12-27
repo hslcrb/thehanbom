@@ -84,6 +84,19 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
     assert.ok(Math.abs(vent.distance-1.7525)<.001)
    }
   }
+  // Check deck, roof lining and east passage on the delivered asset.
+  for(const b of [49.6,50.8,53.3,54.2]){
+   const floor=hit(.1,2.3,b,0,-1,0)
+   assert.equal(floor.object.material.name,'Board')
+   assert.ok(Math.abs(floor.point.y-campusLift(.1,b))<.001)
+   const ceiling=hit(.26,2.3,b,0,1,0)
+   assert.equal(ceiling.object.material.name,'Liner')
+   assert.ok(ceiling.point.y>2.95)
+  }
+  for(const a of [41,44,47,49]){
+   assert.equal(hit(a,1.68,.41,0,1,0).object.material.name,'LabRoof')
+   assert.ok(hit(a,1.68,.41,0,-1,0).point.y<.1)
+  }
   const westAwning=hit(-41.13,6,2.44,0,-1,0)
   assert.equal(westAwning.object.material.name,'Teal')
   assert.ok(Math.abs(westAwning.point.y-3.415)<.002)

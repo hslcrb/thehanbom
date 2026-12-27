@@ -113,13 +113,6 @@ def entrance(box,rod):
                 for k in range(-4,5):
                     box('Satin',x+k*.069,1.653,z-.36,.016,.033,.72)
                 box('Satin',x,1.658,z-.027,.77,.03,.054)
-    # Low dark deck beneath the permanent frame. Temporary concert equipment omitted.
-    box('Walnut',-3.4,51.18,.072,11.78,6.61,.114)
-    for j in range(27):
-        box('Wood',-3.4,48.01+j*.244,.186,11.76,.227,.032)
-    for side in (-1,1):
-        x=-3.4+side*6.01
-        rod('Ivory',(x,48,.4),(x,54.31,.4),.054,6)
 
 
 def shelter(box,rod,arc,V):

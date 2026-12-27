@@ -21,6 +21,10 @@ data=np.array([
 prior=data.copy()
 data[:6,2]+=lift
 data[1,0],data[5,0]=-8*bay,8*bay
+# The east end wall steps back, leaving the covered way to the webtoon lab.
+# Retain all original photo picks, including the now less certain end corner.
+data[2,1]=-4.49
+data[5,1]=.31
 
 def project(params,xyz):
  x,z,h,yaw,tilt,angle=params

@@ -81,6 +81,10 @@ if Path(src).stem=='Hanbom':
         place('South entrance',bpy.data.cameras.new('South entrance'),(3.6,-26.7,1.73),(0,0,9.39)).data.lens=20.76
     if 'Basketball court' not in scene.objects:
         place('Basketball court',bpy.data.cameras.new('Basketball court'),(34.74,-51,1.73),(24.74,-34,2.53)).data.lens=18.2
+    if 'Webtoon entrance' not in scene.objects:
+        place('Webtoon entrance',bpy.data.cameras.new('Webtoon entrance'),(48.22,.74,1.62),(40,.74,1.35)).data.lens=26
+    if 'South deck' not in scene.objects:
+        place('South deck',bpy.data.cameras.new('South deck'),(-2.3,-53,2.29),(0,0,8.8)).data.lens=17
     if 'East parking' not in scene.objects:
         place('East parking',bpy.data.cameras.new('East parking'),(46.21,-50.5,1.73),(42.43,-39.54,1.61)).data.lens=19
     # Broad ceiling fill for the covered parking camera. Keep the same sun
@@ -100,7 +104,8 @@ if Path(src).stem=='Hanbom':
     for ref_name,path in [('Aerial reference','school-camera.json'),
                           ('Field reference','front-camera.json'),
                           ('Assembly reference','assembly-camera.json'),
-                          ('Gate reference','gate-camera.json')]:
+                          ('Gate reference','gate-camera.json'),
+                          ('South reference','stage-camera.json')]:
         camera=scene.objects.get(ref_name)
         if not camera:
             camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)

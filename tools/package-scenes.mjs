@@ -9,9 +9,9 @@ const published = (dir,pattern) => readdirSync(dir).filter(file=>pattern.test(fi
 const bundles = {
   'hanbom-blender': [
     ...models(['Hanbom','Stadium','Palace','Paldalmun','Station']),
-    'tools/render_scene.py', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
+    'tools/render_scene.py', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_stage.py', 'tools/stage_profile.py', 'stage-camera.json', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','stadium','streets','trees','water'])
+    ...docs(['shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','stadium','streets','trees','water'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88','Vehicle']),

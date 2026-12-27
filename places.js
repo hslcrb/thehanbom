@@ -1,5 +1,6 @@
 import {streetsideView} from './streetside.js'
 import profile from './school-profile.json' with {type:'json'}
+import stage from './stage-camera.json' with {type:'json'}
 import portal from './gate-camera.json' with {type:'json'}
 import assembly from './assembly-camera.json' with {type:'json'}
 import field from './front-camera.json' with {type:'json'}
@@ -78,7 +79,10 @@ export const spots=[
  ['운동장 중앙에서 본 본관','assembly',campusView(...assembly.pose),null,assembly.pose[5],16/9],
  ['권선구청고가차도','overpass',streetsideView,[302,36],57],
  ['교문 건너편','portal',campusView(...portal.pose),null,portal.pose[5],800/580],
- ['교문 표찰','gate-sign',campusView(58.73,65.93,1.73,-.57,-.008),null,51]
+ ['교문 표찰','gate-sign',campusView(58.73,65.93,1.73,-.57,-.008),null,51],
+ ['본관 단상에서 본 그늘막','shade',campusView(stage.pose[0],stage.pose[1],stage.pose[2]-.8,...stage.pose.slice(3)),null,stage.pose[5],16/9],
+ ['그늘막 목재 무대','deck',campusView(-2.3,53,1.73,-.045,.12),null,77],
+ ['웹툰창작체험관 앞','webtoon',campusView(48.22,-.74,1.62,Math.PI/2,-.033),null,42]
 ]
 
 export function replaced([h,x,z]){
@@ -127,8 +131,18 @@ function gateBlocked(a,b){
    (Math.abs(b-65.79)<.26&&[62.46,65.65,68.55].some(x=>Math.abs(a-x)<.26))
 }
 
+function mainBlocked(a,b){
+ if(a<=37.04)return a> -47&&b<(a< -37.04?1.24:.6)&&b> -20
+ if(a>49||b<= -20||b>3)return false
+ // Setback above the Webtoon Lab sign, glass doors and the planter.
+ if(a<46.6&&b< -4.25||a<40.6&&b< -.27||a<46.3&&b< -2.85)return true
+ if(a>38.32&&a<40.7&&b<.41)return true
+ if(Math.abs(b+2.93)<.32&&[43.57,45.98,48.39].some(v=>Math.abs(a-v)<.32))return true
+ return Math.abs(b-2.48)<.32&&(Math.abs(a-40.36)<.32||Math.abs(a-48.39)<.32)
+}
+
 function annexBlocked(a,b){
- if(a<33.62||a>55.44||b<1||b>52.72)return false
+ if(a<33.62||a>55.44||b<2.69||b>52.72)return false
  if(a<40.63&&b>52.11&&a>35.77)return true
  if(b<14.26)return a>35.78||(a>33.68&&b>4.5&&b<10.62)
  if(Math.abs(a-36.08)<.23||Math.abs(a-53.92)<.23)return true
@@ -141,7 +155,10 @@ function annexBlocked(a,b){
 
 export function campusLift(a,b){
  const x=Math.abs(a)
- if(b>=47.88&&b<=54.48&&Math.abs(a+3.4)<=5.89)return .14
+ if(b>48){
+  const edge=Math.min(4.79-x,b-49.14,54.55-b)
+  return .56*Math.max(0,Math.min(1,(edge+.18)/.36))
+ }
  if(b<0||b>11.55)return 0
  const end=a<0?37.5:32.3
  if(x>6.5){
@@ -193,11 +210,11 @@ export function landmarkCollision(x,z){
  const hall=hallX> -69.98&&hallX< -50.94&&b>12.83&&b<53.9
  const annex=a> -49.29&&a< -40.35&&b>40.62&&b<54.78
  const lockers=hallX> -51.14&&hallX< -48.62&&b>15.1&&b<41.8
- const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
+ const shade=b>48.6&&b<55.4&&Math.abs(a)<6.69&&Math.abs(a)>(b>53.5?3.9:4.41)
  const depth=Math.max(-35-a,a-7),across=Math.abs(b-35)
  const net=depth>-.25&&depth<1.53&&across<1.81&&(across>1.3||depth>.53)
  const westDoors=Math.abs(a+41.13)<1.96&&b>0&&b<1.56
- return westDoors||net||hall||annex||lockers||shade||(Math.abs(a)<47&&b<(Math.abs(a)>37.04?1.24:.6)&&b>-20)||
+ return westDoors||net||hall||annex||lockers||shade||mainBlocked(a,b)||
  frontBlocked(a,b)||
  annexBlocked(a,b)||gateBlocked(a,b)||
  (Math.abs(b-63.2)<.98&&Math.abs(Math.abs(a-55.5)-4.5)<.98)||

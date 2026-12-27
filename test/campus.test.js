@@ -1,3 +1,4 @@
+import stage from '../stage-camera.json' with {type:'json'}
 import portal from '../gate-camera.json' with {type:'json'}
 import assembly from '../assembly-camera.json' with {type:'json'}
 import test from 'node:test'
@@ -27,11 +28,11 @@ test('the camera agrees with the Blender frame at the 13 measured image landmark
   return Math.hypot((q.x+1)*320-u,(1-q.y)*213.5-v)
  }).sort((a,b)=>a-b)
  assert.equal(distances.length,13)
- assert.ok(Math.abs(distances[6]-3.56)<.02)
- assert.ok(Math.abs(distances.at(-1)-11.59)<.02)
+ assert.ok(Math.abs(distances[6]-5.16)<.02)
+ assert.ok(Math.abs(distances.at(-1)-11.57)<.02)
 })
 test('a walk fits between the relocated hall and the annex, and underneath the shade',()=>{
- for(const [a,b] of [[-68,18],[-60,43],[-49.5,33],[-46,45],[-41,54],[-9.8,47.73],[3,54.63]]){
+ for(const [a,b] of [[-68,18],[-60,43],[-49.5,33],[-46,45],[-41,54],[-6.03,49.12],[6.03,49.12],[-6.11,54.19],[6.11,54.19]]){
   assert.equal(blocked(a,b),true,a+','+b)
  }
  for(let b=42;b<55;b+=.2)assert.equal(blocked(-50.15,b),false,b)
@@ -67,6 +68,42 @@ test('walk from the gate into the east path or turn towards the covered bays',()
  for(let a=45;a<57;a+=.1)assert.equal(blocked(a,58),false)
  for(const a of [43,50,51.3,52.55,58.46,60.5,61.4])assert.equal(blocked(a,63.2),true)
  for(const slug of ['gate-sign','entrance','portal']){
+  const [x,z]=spots.find(s=>s[1]===slug)[2]
+  assert.equal(landmarkCollision(x,z),false,slug)
+ }
+})
+
+test('the stone landing looks south across the field to all three canopy ribs and the raised deck',()=>{
+ const [,,[x,z,h,yaw,pitch],,vertical,aspect]=spots.find(s=>s[1]==='shade')
+ assert.equal(aspect,16/9)
+ const cam=new PerspectiveCamera(vertical,aspect,.16,24000)
+ cam.position.set(x,h+campusLift(...stage.pose),z)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ cam.updateMatrixWorld()
+ const errors=stage.points.map(([a,b,c,u,v])=>{
+  const p=position(a,b,c).project(cam)
+  assert.ok(Math.abs(p.z)<1)
+  return Math.hypot((p.x+1)*672-u,(1-p.y)*378-v)
+ }).sort((a,b)=>a-b)
+ assert.equal(errors.length,14)
+ assert.ok(Math.abs((errors[6]+errors[7])/2-.94)<.02)
+ assert.ok(Math.abs(errors.at(-1)-2.03)<.02)
+ for(const s of [-1,1]){
+  assert.equal(blocked(s*5.14,51.5),true)
+  assert.equal(blocked(s*4.2,54.2),true)
+  for(let b=47;b<56;b+=.05){
+   assert.equal(blocked(s*2.3,b),false)
+   assert.ok(Math.abs(campusLift(s*2.3,b)-campusLift(s*2.3,b-.05))<.08)
+  }
+ }
+})
+
+test('the east passage connects the entrance to the stands, clear of the pillars and planter',()=>{
+ for(const p of [[38,-1],[40.34,-1.6],[39.5,-.12],[46.05,-3.27],[40.36,2.48],
+   [48.39,2.48],[43.57,-2.93],[45.98,-2.93],[48.39,-2.93]])assert.ok(blocked(...p),p.join())
+ for(let a=33.9;a<55;a+=.06)assert.equal(blocked(a,1.7),false,a)
+ for(let a=41;a<50;a+=.06)assert.equal(blocked(a,-.74),false,a)
+ for(const slug of ['shade','deck','webtoon']){
   const [x,z]=spots.find(s=>s[1]===slug)[2]
   assert.equal(landmarkCollision(x,z),false,slug)
  }
@@ -132,7 +169,7 @@ test('both south-facing flights reach the stage and leave the rear brick path op
  assert.ok(blocked(-7.83,6.67),'flag pole')
  assert.ok(blocked(0,11.32),'front wall')
  assert.ok(blocked(24,19.52)&&blocked(24,48.48),'hoop bases')
- assert.equal(campusLift(-3.4,51.18),.14)
+ assert.equal(campusLift(-3.4,51.18),.56)
  assert.equal(campusLift(-3.4,46.5),0)
 })
 

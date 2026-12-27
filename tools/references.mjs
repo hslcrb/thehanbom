@@ -9,6 +9,8 @@ const sections=[
  ['본관 시계와 현관','field','field assembly clock','portico bays'],
  ['관람석과 단상 옆 계단','brick-walk','brick-walk steps','portico trees'],
  ['한봄고 농구장과 축구 골대','court-floor','court-floor court','court goalposts'],
+ ['그늘막과 남쪽 무대','shade','shade deck','shade'],
+ ['웹툰창작체험관 앞 통로','webtoon','webtoon','webtoon'],
  ['동관 주차장과 보행로','east-wing','east-wing east-walk','east'],
  ['교문 동쪽 상가','corner','corner','corner'],
  ['탑동 푸른지대 골프클럽','golf','golf','golf'],

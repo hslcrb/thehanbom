@@ -6,6 +6,7 @@ import {photos} from '../photos.js'
 import assembly from '../assembly-camera.json' with {type:'json'}
 import front from '../front-camera.json' with {type:'json'}
 import gate from '../gate-camera.json' with {type:'json'}
+import stage from '../stage-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
 
 const frames=[
@@ -20,6 +21,12 @@ frames.push(['portal',800,580,gate,[
  '서쪽 기둥 왼쪽 위','서쪽 기둥 오른쪽 위','서쪽 기둥 왼쪽 아래','서쪽 기둥 오른쪽 아래',
  '동쪽 기둥 왼쪽 위','동쪽 기둥 오른쪽 위','동쪽 기둥 왼쪽 아래','동쪽 기둥 오른쪽 아래',
  '서쪽 위 가로대','동쪽 위 가로대','서쪽 아래 가로대','동쪽 아래 가로대'
+]])
+frames.push(['shade',1344,756,stage,[
+ '앞 아치 왼쪽 발','앞 아치 오른쪽 발','앞 아치 바깥쪽 정점','앞 아치 안쪽 정점',
+ '가운데 아치 정점','뒤 아치 정점','뒤 아치 왼쪽 발','뒤 아치 오른쪽 발',
+ '무대 앞 왼쪽 위','무대 앞 오른쪽 위','무대 앞 왼쪽 아래','무대 앞 오른쪽 아래',
+ '무대 뒤 왼쪽 위','무대 뒤 오른쪽 위'
 ]])
 export const markCount=frames.reduce((total,frame)=>total+frame[3].points.length,0)
 export function measure([slug,width,height,{pose,points},labels]){
