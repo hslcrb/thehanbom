@@ -5,51 +5,129 @@ function rng(seed) {
   return () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296)
 }
 
-function foliage(file) {
+function texture(file) {
   const map = new T.TextureLoader().load(file)
   map.colorSpace = T.SRGBColorSpace
-  return new T.MeshLambertMaterial({map, side:T.DoubleSide, alphaTest:.41})
+  return map
 }
 
-// A tapered trunk with eight limbs and forks. Merge once, then instance the
-// entire woody skeleton and the leaf clusters separately for each nearby tile.
-function treePrototype() {
-  const wood = [], leaves = [], random = rng(31)
-  function limb(a, b, bottom, top, sides) {
-    const axis = b.clone().sub(a)
-    const rotation = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.clone().normalize())
-    const branch = new T.CylinderGeometry(top,bottom,axis.length(),sides,1,true)
+// Use the direct light after Three's shadow lookup. Light reaching the back of
+// a leaf comes through warmer and brighter when looking towards the sun.
+const leafLighting = T.ShaderChunk.lights_lambert_pars_fragment.replace(
+  'vec3 irradiance = dotNL * directLight.color;',`
+  float back = saturate(-dot(geometryNormal,directLight.direction));
+  float facing = saturate(-dot(geometryViewDir,directLight.direction));
+  float through = facing*facing;
+  vec3 glow = vec3(1.24,1.06,.52) * (.26 + .95*through*through) * (.42 + .58*back);
+  vec3 irradiance = (.08 + .81*dotNL + glow)*directLight.color;`)
+
+function animated(material,wind,leaf=false) {
+  material.customProgramCacheKey = () => leaf ? 'leaf-sway' : 'branch-sway'
+  material.onBeforeCompile = shader => {
+    shader.uniforms.treeTime=wind
+    shader.vertexShader = 'uniform float treeTime;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',`
+      #include <begin_vertex>
+      float phase=dot(instanceMatrix[3].xz,vec2(.23,.12));
+      float heightFactor=max(0.,position.y-.20);
+      float gust=.009*sin(treeTime*1.57-phase) + .003*sin(treeTime*2.33+phase*.63);
+      float sway=heightFactor*heightFactor*gust;
+      ${leaf ? `
+        float tip=smoothstep(.06,.91,fract(uv.y*2.));
+        sway+=.0027*tip*sin(5.4*treeTime-phase+dot(position,vec3(12.,17.,15.)));` : ''}
+      // Resolve a common wind direction in the rotated instance's local axes.
+      transformed.xz+=sway*vec2(dot(normalize(instanceMatrix[0].xz),vec2(.86,.51)),
+                                dot(normalize(instanceMatrix[2].xz),vec2(.86,.51)));`)
+    if(leaf) shader.fragmentShader=shader.fragmentShader
+      .replace('#include <lights_lambert_pars_fragment>',leafLighting)
+      // Use the same interpolated canopy normal on both sides of a spray.
+      .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal*=faceDirection;')
+  }
+  return material
+}
+
+// Keep the animated geometry and alpha cutout identical in the shadow pass.
+function part(geometry,material,wind,leaf=false) {
+  const depth=new T.MeshDepthMaterial({
+    depthPacking:T.RGBADepthPacking, map:leaf?material.map:null,
+    side:material.side,alphaTest:material.alphaTest
+  })
+  return [mergeGeometries(geometry),animated(material,wind,leaf),animated(depth,wind,leaf)]
+}
+
+function treePrototype(wind) {
+  const wood=[], leaves=[], random=rng(31)
+  const up=new T.Vector3(0,1,0)
+  function limb(a,b,bottom,top,sides) {
+    const axis=b.clone().sub(a), length=axis.length()
+    const rotation=new T.Quaternion().setFromUnitVectors(up,axis.normalize())
+    const branch=new T.CylinderGeometry(top,bottom,length+top*.8,sides,1,true)
+    // Cylinders taper from base to twig. Scale bark grain with circumference.
+    const uv=branch.attributes.uv
+    for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*length/(bottom*12))
     branch.applyQuaternion(rotation).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)
     wood.push(branch)
   }
-  function crown(point, size) {
-    // Multiple tilted clusters per fork give the tree volume even from above.
-    for (let i=0; i<4; i++) {
-      const face = new T.PlaneGeometry(size,size)
-      face.rotateX(i===0 ? -1.28 : random()*.9-.45)
-      face.rotateY(i*1.05+random()*.37)
-      face.translate(point.x+(random()-.5)*.09,point.y+(random()-.5)*.09,point.z+(random()-.5)*.09)
-      leaves.push(face)
+
+  function spray(base,angle,rise,size) {
+    // Twist the upper edge so the two halves of a twig face different directions.
+    const axis=new T.Vector3(Math.cos(angle),rise,Math.sin(angle)).normalize()
+    const across=axis.clone().cross(up).normalize().applyAxisAngle(axis,random()*2.9-1.45)
+    const out=across.clone().cross(axis)
+    const face=new T.PlaneGeometry(1,1)
+    const {position,normal,uv}=face.attributes
+    const tile=leaves.length%4
+    const colors=[]
+    const brightness=.78+random()*.37
+    for(let i=0;i<position.count;i++){
+      const s=uv.getX(i),t=uv.getY(i)
+      const v=base.clone().addScaledVector(axis,(t-.055)*size)
+        .addScaledVector(across,(s-.5)*size).addScaledVector(out,t*(s-.5)*size*.47)
+      position.setXYZ(i,v.x,v.y,v.z)
+      const n=new T.Vector3(v.x,(v.y-.64)*.77,v.z).addScaledVector(axis,.13).normalize()
+      normal.setXYZ(i,n.x,n.y,n.z)
+      const exposure=brightness*Math.min(1.12,.32+v.y*.58+Math.hypot(v.x,v.z)*.91)
+      colors.push(exposure,exposure,exposure)
+      // Keep the upper edge just inside its tile for the wind function's fract().
+      uv.setXY(i,((tile&1)+s)/2,((tile>>1)+t*.999)/2)
+    }
+    face.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    leaves.push(face)
+  }
+
+  function crown(base,angle) {
+    for(let k=-2;k<=2;k++) {
+      spray(base,angle+k*(1.17+random()*.18),.49+random()*1.15,.166+random()*.10)
     }
   }
-  limb(new T.Vector3(0,-.07,0),new T.Vector3(0,.79,0),.026,.006,8)
-  for (let i=0; i<8; i++) {
-    const angle=i*2.4
-    const ax=Math.cos(angle), az=Math.sin(angle)
-    const start=new T.Vector3(0,.24+i*.046,0)
-    const joint=new T.Vector3(ax*.115,start.y+.147,az*.115)
-    const end=new T.Vector3(ax*.234,.52+i*.041,az*.234)
-    limb(start,joint,.011,.008,5)
-    limb(joint,end,.008,.003,4)
-    const fork=new T.Vector3(ax*.14+az*.103,end.y+.025,az*.14-ax*.103)
-    limb(joint,fork,.007,.002,4)
-    crown(end,.36+random()*.06)
-    crown(fork,.32)
+  const trunk=[new T.Vector3(0,-.06,0),new T.Vector3(-.006,.26,.006),
+    new T.Vector3(.013,.385,.008),new T.Vector3(.016,.515,-.018),
+    new T.Vector3(-.007,.635,-.008),new T.Vector3(.024,.755,.023)]
+  const radii=[.026,.021,.017,.013,.009,.003]
+  for(let i=1;i<trunk.length;i++)limb(trunk[i-1],trunk[i],radii[i-1],radii[i],i<3?8:5)
+  for(let i=0;i<8;i++){
+    const angle=i*2.4+random()*.35
+    const start=trunk[1+(i>>1)]
+    const extend=(v,az,r,h)=>new T.Vector3(v.x+r*Math.cos(az),v.y+h,v.z+r*Math.sin(az))
+    const joint=extend(start,angle,.07+random()*.047,.08+random()*.075)
+    const end=extend(joint,angle+.38,.088+random()*.062,.047+random()*.06)
+    const fork=extend(joint,angle-1.09,.064+random()*.05,.047+random()*.093)
+    limb(start,joint,.013-i*.0008,.007-i*.0004,5)
+    limb(joint,end,.007,.0025,3)
+    limb(joint,fork,.006,.002,3)
+    crown(end,angle+.26)
+    crown(fork,angle-.92)
   }
-  crown(new T.Vector3(.015,.86,0),.45)
+  crown(trunk[5],1.3)
+  crown(trunk[5],4.4)
+  const bark=texture('/tree-bark.webp')
+  bark.wrapT=T.RepeatWrapping
+  const canopy=new T.MeshLambertMaterial({map:texture('/leaf-cluster.webp'),
+    side:T.DoubleSide,vertexColors:true,alphaTest:.39})
+  canopy.map.anisotropy=4
   return [
-    [mergeGeometries(wood),new T.MeshLambertMaterial({color:0x624832})],
-    [mergeGeometries(leaves),foliage('/leaf-cluster.webp')]
+    part(wood,new T.MeshLambertMaterial({map:bark}),wind),
+    part(leaves,canopy,wind,true)
   ]
 }
 
@@ -57,8 +135,10 @@ const SIZE=320
 const key=(i,j)=>i*128+j
 
 export function landscape(scene,height,data,avoid=()=>false){
-  const prototype=treePrototype()
-  const materials=[0,1,2].map(i=>foliage('/tree'+i+'.webp'))
+  const wind={value:0}
+  const prototype=treePrototype(wind)
+  const materials=[0,1,2].map(i=>new T.MeshLambertMaterial({
+    map:texture('/tree'+i+'.webp'),side:T.DoubleSide,alphaTest:.32}))
   const plane=new T.PlaneGeometry(1,1).translate(0,.5,0)
   const crossed=mergeGeometries([plane,plane.clone().rotateY(Math.PI/2)])
   const streets=new Map(),active=new Map()
@@ -72,10 +152,10 @@ export function landscape(scene,height,data,avoid=()=>false){
     mask=new Uint8Array(bytes)
   }).catch(e=>console.warn('Forest mask unavailable',e))
 
-  function plant(x,z,h) {
+  function plant(x,z,h,width=1) {
     const id=key(Math.floor(x/SIZE),Math.floor(z/SIZE))
     if(!streets.has(id))streets.set(id,[])
-    streets.get(id).push([x,z,h])
+    streets.get(id).push([x,z,h,width])
   }
   for(let i=-6;i<=6;i++){
     for(const j of [-24,57]){
@@ -85,7 +165,8 @@ export function landscape(scene,height,data,avoid=()=>false){
       // Leave the gym alley, the arch and the school gate unobstructed.
       if(j===57&&(x< -34||Math.abs(x+3.4)<9||x>38))continue
       const b=j===57?60.8:j
-      plant(-55+x*.987+b*.159,68-x*.159+b*.987,(b>0?5.4:8)+h*4.4)
+      // Photographs from the court show broad crowns along the south fence.
+      plant(-55+x*.987+b*.159,68-x*.159+b*.987,(b>0?5.4:8)+h*4.4,b>0?1.38:1)
     }
   }
   for(const path of data){
@@ -105,9 +186,9 @@ export function landscape(scene,height,data,avoid=()=>false){
   function populate(i,j,id) {
     const rand=rng(id*24571+123)
     const trees=[]
-    function add(x,z,h){
+    function add(x,z,h,width=1){
       if(avoid(x,z))return
-      trees.push({x,z,y:height(x,z)-.18,h,angle:rand()*Math.PI*2,tint:rand()})
+      trees.push({x,z,y:height(x,z)-.18,h,width,angle:rand()*Math.PI*2,tint:rand()})
     }
     for(const entry of streets.get(id)||[])add(...entry)
     if(mask){
@@ -131,18 +212,21 @@ export function landscape(scene,height,data,avoid=()=>false){
     }
     tile.meshes.length=0
   }
-  function batch(tile,geometry,material,trees,near) {
+  function batch(tile,geometry,material,trees,depth) {
+    const near=!!depth
     if(!trees.length)return
     const mesh=new T.InstancedMesh(geometry,material,trees.length)
     mesh.name=near?'나무 근경':'나무 원경'
-    trees.forEach(({x,y,z,h,angle,tint:t},i)=>{
+    trees.forEach(({x,y,z,h,width,angle,tint:t},i)=>{
       tmp.position.set(x,y,z)
-      tmp.scale.setScalar(h)
+      const spread=h*width*(near?1:.84)
+      tmp.scale.set(spread*(.83+.25*t),h,spread*(1.03-.21*t))
       tmp.rotation.y=angle
       tmp.updateMatrix()
       mesh.setMatrixAt(i,tmp.matrix)
-      mesh.setColorAt(i,tint.setRGB(.60+t*.53,.69+t*.32,.67+(1-t)*.42))
+      if(!near||material.vertexColors)mesh.setColorAt(i,tint.setRGB(.67+t*.48,.76+t*.29,.69+(1-t)*.44))
     })
+    if(near)mesh.customDepthMaterial=depth
     mesh.castShadow=near
     mesh.receiveShadow=near
     scene.add(mesh)
@@ -154,13 +238,14 @@ export function landscape(scene,height,data,avoid=()=>false){
       if(level===2 && Math.hypot(tree.x-p.x,tree.z-p.z,tree.y-p.y)<125)near.push(tree)
       else if(level>0||tree.tint<.56)far.push(tree)
     }
-    for(const [geometry,material] of prototype)batch(tile,geometry,material,near,true)
+    for(const [geometry,material,depth] of prototype)batch(tile,geometry,material,near,depth)
     batch(tile,crossed,tile.material,far,false)
     tile.level=level
     tile.lastX=p.x;tile.lastZ=p.z;tile.lastY=p.y
   }
 
-  return p=>{
+  return (p,seconds=performance.now()*.001)=>{
+    wind.value=seconds
     const cx=Math.floor(p.x/SIZE),cz=Math.floor(p.z/SIZE)
     const jobs=[]
     for(const [id,tile] of active){

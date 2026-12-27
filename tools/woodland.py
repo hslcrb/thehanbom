@@ -1,5 +1,5 @@
 """Build a tree placement mask. Uses same WorldCover crop as tools/atlas.py."""
-import json, math, random
+import json, math
 from pathlib import Path
 from PIL import Image, ImageDraw
 import numpy as np
@@ -29,24 +29,3 @@ for lake in json.loads(Path('lakes.json').read_text()):
     d.polygon([((x+5120)/10,(z+10240)/10) for x,z in lake['rings'][0]],0)
 print('Canopy cells',np.count_nonzero(mask))
 np.packbits(np.array(mask),bitorder='little').tofile('public/forest.bin')
-
-# Leaves on small twigs, used as clusters on the crown, with transparent gaps.
-random.seed(51)
-im=Image.new('RGBA',(512,512))
-d=ImageDraw.Draw(im)
-def twig(x,y,a,size,n):
-    u=x+math.cos(a)*size
-    v=y+math.sin(a)*size
-    if n:
-        d.line((x,y,u,v),fill=(85,78,47),width=n*2)
-        for j in [-1,0,1]:
-            twig(u,v,a+j*.85+random.uniform(-.4,.4),size*.66,n-1)
-    else:
-        for _ in range(17):
-            px=u+random.gauss(0,17); py=v+random.gauss(0,17)
-            t=random.random()*math.pi
-            dx=math.cos(t)*13;dy=math.sin(t)*13
-            f=random.uniform(.52,1.26)*(1.27-py/830)
-            d.polygon([(px-dx,py-dy),(px-dy*.55,py+dx*.55),(px+dx,py+dy),(px+dy*.55,py-dx*.55)],tuple(int(c*f) for c in [109,153,52]))
-for i in range(7):twig(256,256,i*math.tau/7,73,4)
-im.resize((256,256)).save('public/leaf-cluster.webp',quality=92)
