@@ -1,15 +1,28 @@
 import * as T from 'three'
+import court from './court-layout.json' with {type:'json'}
 
 // Local metres in the Hanbom model. The grass box starts at .028 and
 // is .050 thick. Both the goal bases and the simulated ball sit at .080.
 const surface=.078
+const braces=court.posts.filter((_,i)=>i%2===0)
+const fenceEnd=court.posts.at(-1)
 
 // Leave space for the full blade, including the lean at the tip.
 function exposed(x,z){
- if(x<=-47.25||x>=33.44||z<=12.55||z>=55.36)return false
- if(x>16&&x<32&&z<49.25)return false // tandem courts, including the northern extension
- if(Math.abs(x-24)<.72&&Math.abs(z-34)<15.42)return false // wheeled hoops
- if(Math.abs(x-33)<.18&&z<52.65)return false // high net
+ if(x<=-47.25||x>=32.15||z<=9.55||z>=55.36)return false
+ // The north grass runs between the stands and the blue deck. Exclude
+ // the drain, inspection lid, steps and both sets of seats.
+ if(z<12){
+  const limit=x< -9.2?10.88:x<9.2?11.83:10.08
+  if(z<limit||(x-30.15)**2+(z-10.48)**2<.38**2)return false
+ }
+ if(Math.abs(x-court.x)<court.edge+.18&&z>court.top-.23&&z<court.bottom+.23)return false
+ if(z>court.posts[0]-.17&&z<fenceEnd+.17){
+  if(Math.abs(x-court.fenceX)<.17)return false
+  if(Math.abs(x-court.fenceX-.5)<.11){
+   for(const post of braces)if(Math.abs(z-post)<.11)return false
+  }
+ }
  if(z>48.7&&Math.abs(x)<6.53)return false // stage, seats and arch foundations
  if(z>54.65&&Math.abs(x-Math.round(x/12)*12)<1.34)return false
  if(x< -40.35&&z>40.6||x< -45.28&&z>37.72)return false // west annex
@@ -61,25 +74,33 @@ function cuttings(low){
 // Run after the grass tile from streets.js and the campus light atlas.
 // Grass is also used on a small patch outside the field. Only shade the
 // upward-facing, correctly elevated rectangle with its [0,1] UVs.
-function detail(material,low){
+function detail(material,low,winter){
  const previous=material.onBeforeCompile,key=material.customProgramCacheKey()
  const fibres=cuttings(low)
  material.customProgramCacheKey=()=>key+'-school-cut'
  material.onBeforeCompile=function(shader,renderer){
   previous.call(this,shader,renderer)
   shader.uniforms.cutGrass={value:fibres}
+  shader.uniforms.grassWinter=winter
   const varying='varying float isField;\n'
   shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    isField=normal.y>.99&&abs(position.y-.078)<.0001?1.:0.;`)
-  shader.fragmentShader=varying+'uniform sampler2D cutGrass;\n'+shader.fragmentShader
+  shader.fragmentShader=varying+'uniform sampler2D cutGrass; uniform float grassWinter;\n'+shader.fragmentShader
    .replace('#include <color_fragment>',`
     #include <color_fragment>
     vec2 cutTilt=vec2(0.);
     float cutAmount=isField*(1.-smoothstep(12.,68.,length(vViewPosition)));
+    // Multiply the existing albedo, retaining the non-repeating turf
+    // wear and the two road-system fibre samples. Colour stays at distance.
+    // The summer texture warms worn areas by adding red and reducing
+    // green. Balance those channels before tinting the dormant turf.
+    vec3 tex=sampledDiffuseColor.rgb;
+    vec3 dry=vec3(2.10,.92,3.17);
+    vec3 dyeScale=vec3(1.);
     if(cutAmount>0.){
-     vec2 metres=vMapUv*vec2(82.8,43.);
-     vec4 cut=texture2D(cutGrass,metres/2.07);
+     vec2 metres=vMapUv*vec2(82.8,46.);
+     vec4 cut=texture2D(cutGrass,metres/1.37);
      float soil=smoothstep(.015,.33,sampledDiffuseColor.r-sampledDiffuseColor.g);
      float straw=smoothstep(.58,.96,cut.a);
      float grain=.32+1.19*cut.r+.45*cut.a;
@@ -87,9 +108,18 @@ function detail(material,low){
      vec3 dye=mix(vec3(.317,.42,.26),vec3(.57,.63,.37),green);
      dye=mix(dye,vec3(.93,.774,1.15),soil);
      dye+=straw*vec3(.22,.035,.115);
-     diffuseColor.rgb*=mix(vec3(1.),dye*grain,cutAmount);
+     // In February the field is straw yellow with irregular bare patches.
+     // Grain uses the mipmapped blade tile rather than per-pixel noise.
+     float sparse=max(soil,1.-smoothstep(.56,.78,sampledDiffuseColor.g));
+     vec3 strawDye=mix(dry,vec3(1.40,.63,2.11),sparse);
+     float rough=clamp((grain-.94)*1.58+.94,.33,1.72);
+     strawDye+=straw*vec3(.83,.49,1.9);
+     dyeScale=mix(dyeScale,dye*grain,cutAmount);
+     dry=mix(dry,strawDye*rough,cutAmount);
      cutTilt=(cut.gb-.5)*cutAmount*(1.02-.71*soil);
-    }`)
+    }
+    dry*=dot(tex.rg,vec2(.5))/max(tex,vec3(.12));
+    diffuseColor.rgb*=mix(dyeScale,dry,grassWinter*isField);`)
    .replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     normal=normalize(normal+mat3(viewMatrix)*vec3(cutTilt.x,0.,cutTilt.y));`)
@@ -113,17 +143,17 @@ function clump(low){
  return geo
 }
 
-function blades(ground,eye,wind,radius){
+function blades(ground,eye,wind,radius,winter){
  const map=ground?.map
  const mat=new T.MeshLambertMaterial({side:T.DoubleSide,color:ground?.color??0x93b146})
  mat.customProgramCacheKey=()=>map?'cut-leaves-wear':'cut-leaves'
  mat.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{fieldEye:{value:eye},fieldWind:wind,fieldRange:{value:radius},fieldMap:{value:map}})
+  Object.assign(shader.uniforms,{fieldEye:{value:eye},fieldWind:wind,grassWinter:winter,fieldRange:{value:radius},fieldMap:{value:map}})
   const varying='varying vec3 bladeTint;\n'
   shader.vertexShader=varying+`
    attribute vec4 tuft;
    uniform vec3 fieldEye;
-   uniform float fieldWind,fieldRange;
+   uniform float fieldWind,fieldRange,grassWinter;
    uniform sampler2D fieldMap;
   `+shader.vertexShader.replace('#include <beginnormal_vertex>',`
    #include <beginnormal_vertex>
@@ -132,18 +162,22 @@ function blades(ground,eye,wind,radius){
    mat2 turn=mat2(dir,vec2(-dir.y,dir.x));
    objectNormal.xz=turn*objectNormal.xz;`)
    .replace('#include <begin_vertex>',`
-    vec2 uvField=(tuft.xy-vec2(-47.3,12.5))/vec2(82.8,43.);
+    vec2 uvField=(tuft.xy-vec2(-47.3,9.5))/vec2(82.8,46.);
     vec3 texel=${map?'texture2D(fieldMap,uvField).rgb':'vec3(1.)'};
     float wear=smoothstep(.01,.34,texel.r-texel.g);
     float range=length(tuft.xy-fieldEye.xz);
     float extent=tuft.w>0.?fieldRange:3.1;
     float fade=(1.-smoothstep(extent*.62,extent,range))*(1.-smoothstep(2.,fieldRange,abs(fieldEye.y)));
     float lengthScale=size*fade*(1.-wear);
+    float bare=1.-smoothstep(.56,.78,texel.g);
+    lengthScale*=1.-grassWinter*(.12+.73*bare);
     vec2 offset=turn*position.xz;
     offset.x+=.062*position.y*sin(dot(tuft.xy,vec2(1.79,.83))+fieldWind+dir.x);
     vec3 transformed=vec3(tuft.x,-.0015,tuft.y)+lengthScale*vec3(offset.x,position.y,offset.y);
     float bright=.36+position.y*1.64+dir.x*.19;
-    bladeTint=texel*bright*vec3(.53+.14*dir.y,.753,.59);`)
+    vec3 living=vec3(.53+.14*dir.y,.753,.59);
+    vec3 stubble=vec3(2.12+.36*dir.y,.94+.2*dir.y,2.74+dir.y);
+    bladeTint=texel*bright*mix(living,stubble,grassWinter);`)
   shader.fragmentShader=varying+shader.fragmentShader
    .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=bladeTint;')
    // Lighting from above reaches both faces of the thin, translucent leaves.
@@ -152,12 +186,12 @@ function blades(ground,eye,wind,radius){
  return mat
 }
 
-export function sportsTurf(scene,school,height,low){
+export function sportsTurf(scene,school,height,low,winter={value:0}){
  let ground
  scene.traverse(o=>{
   if(o.isMesh&&o.material.name==='Grass'&&o.material.map)ground=o.material
  })
- if(ground)detail(ground,low)
+ if(ground)detail(ground,low,winter)
  const radius=low?4.15:5.2
  // A denser inner band near the feet, with a wider, sparser outer band.
  // Each cell is 50 cm across. Reserve the bounding squares once.
@@ -168,7 +202,7 @@ export function sportsTurf(scene,school,height,low){
  const geo=clump(low),eye=new T.Vector3(),wind={value:0}
  geo.setAttribute('tuft',root)
  geo.instanceCount=0
- const mesh=new T.Mesh(geo,blades(ground,eye,wind,radius))
+ const mesh=new T.Mesh(geo,blades(ground,eye,wind,radius,winter))
  mesh.position.set(school.x,height(school.x,school.z)+surface,school.z)
  mesh.rotation.y=school.angle
  mesh.name='한봄고 운동장 잔디'
@@ -207,8 +241,8 @@ export function sportsTurf(scene,school,height,low){
   const x=p.x-school.x,z=p.z-school.z
   eye.set(x*c-z*s,p.y-mesh.position.y,z*c+x*s)
   mesh.visible=false
-  if(Math.abs(eye.y)>=radius||eye.x< -47.3-radius||eye.x>33.5+radius||
-    eye.z<12.5-radius||eye.z>55.5+radius)return
+  if(Math.abs(eye.y)>=radius||eye.x< -47.3-radius||eye.x>32.2+radius||
+    eye.z<9.5-radius||eye.z>55.5+radius)return
   const a=Math.floor(eye.x*2),b=Math.floor(eye.z*2)
   if(a!==lastX||b!==lastZ){
    populate(a,b)
