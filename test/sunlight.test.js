@@ -57,3 +57,17 @@ test('nearly full Moon rises in the southeast with a real half-degree diameter',
  assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-6)
  assert.ok(radius>.004&&radius<.0046)
 })
+
+test('February uses the shorter day and both visible intervals of the moon at Hanbom',()=>{
+ const winter=true
+ assert.ok(sunlight(440,winter).altitude<0&&sunlight(460,winter).altitude>0)
+ assert.ok(Math.abs(sunlight(770,winter).altitude-36.70879)<.0001)
+ assert.ok(sunlight(1075,winter).altitude>0&&sunlight(1080,winter).altitude<0)
+ assert.ok(moonlight(360,winter).y>0&&moonlight(450,winter).y<0)
+ assert.ok(moonlight(1040,winter).y<0&&moonlight(1045,winter).y>0)
+ for(let m=360;m<=1260;m+=5){
+  const {x,y,z,radius}=moonlight(m,winter)
+  assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-8&&radius>.004&&radius<.005)
+  assert.ok(sunlight(m,winter).altitude<sunlight(m).altitude)
+ }
+})

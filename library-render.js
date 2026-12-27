@@ -113,8 +113,8 @@ export function libraryRenderer(group,field,low){
  const local=new T.Vector3(),axis=new T.Vector3(0,1,0)
  let last=-1
  return (renderer,cam,pos,eye,[minutes,solar],outdoorSun)=>{
-  if(last!==minutes){
-   last=minutes
+  if(last!==solar){
+   last=solar
    const day=T.MathUtils.smoothstep(solar.altitude,-7,18)
    sky.value=day
    ceiling.color.copy(night).lerp(noon,day)

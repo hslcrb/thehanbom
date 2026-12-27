@@ -112,6 +112,9 @@
 #daylight{position:fixed;z-index:3;top:80px;right:3%;width:min(320px,94vw);border:1px solid #fff3;padding:14px;background:#0b2021ed;border-radius:19px;box-shadow:0 8px 25px #0002}
 #daylight label,#daylight div{display:flex;gap:9px;align-items:center;justify-content:space-between}
 #daylight label{font-size:11px;color:#e7ede8}
+#daylight{max-height:calc(100dvh - 95px);overflow:auto}
+#dates{margin-top:10px}
+#dates button{min-height:32px}
 #sun-time{font-size:17px;color:#cef791}
 #minute{width:100%;accent-color:#cef791;cursor:pointer;margin:12px 0}
 #daylight button{font-size:12px;padding:6px 0;flex:1;white-space:nowrap}

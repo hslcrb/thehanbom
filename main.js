@@ -105,6 +105,7 @@ async function start(){
  if(!low)scene.environment=sky
  scene.environmentIntensity=.58
  scene.fog=new T.FogExp2(0xafbec4,.00065)
+ const winter={value:0}
  scene.userData.night={value:0}
  const layer=scene.userData.lesson=windowView(renderer,low)
  const setSky=horizon(scene)
@@ -127,6 +128,7 @@ async function start(){
  function lighting(minute,position){
   setDial(minute)
   moment=[minute,position]
+  winter.value=position.winter?1:0
   const {x,y,z,altitude}=position
   const phase=twilight(altitude)
   const {night,blue,dark,direct}=phase
@@ -144,7 +146,7 @@ async function start(){
   if(!low)scene.environment=evening?sunset:sky
   // Match each panorama's bright side to the local solar bearing.
   const angle=.64-Math.atan2(z,x)
-  setSky(sky,sunset,angle,direction,glow,phase,moonlight(minute))
+  setSky(sky,sunset,angle,direction,glow,phase,moonlight(minute,position.winter))
   scene.environmentIntensity=(.58-.26*glow)*(1-.92*blue)
   scene.fog.color.copy(dayHaze).lerp(warmHaze,glow).lerp(twilightHaze,blue).lerp(nightHaze,dark)
   hemi.color.copy(daySky).lerp(coolSky,blue)
@@ -229,7 +231,7 @@ async function start(){
  const viaduct=streetside(scene,height,low)
  const lamps=lamplight(scene,height,viaduct)
  place(model,school)
- const updateTurf=sportsTurf(scene,school,height,low)
+ const updateTurf=sportsTurf(scene,school,height,low,winter)
  buildings.push(viaduct,corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
  const updateParking=parking(model.scene,low)
  const updateRail=railway(scene,height,low)
@@ -289,7 +291,7 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>fortressClear(x,z)||streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||starfieldClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>fortressClear(x,z)||streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||starfieldClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z),winter)
 
   if(!reading.active&&!room.active&&!hoops.active&&!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
   loadingCity=false

@@ -6,7 +6,7 @@ import {landscape,schoolPlantingBlocked} from '../landscape.js'
 
 const school={x:-55,y:1.7,z:95}
 
-function sample(t,avoid) {
+function sample(t,avoid,winter) {
   const scene=new Scene()
   t.mock.method(TextureLoader.prototype,'load',file=>{
     const bytes=readFileSync(new URL('../public'+file,import.meta.url))
@@ -17,7 +17,7 @@ function sample(t,avoid) {
   })
   // Isolate the explicit school rows from WorldCover cells.
   t.mock.method(globalThis,'fetch',async()=>new Response(new Uint8Array(524288)))
-  const tick=landscape(scene,()=>0,[],avoid)
+  const tick=landscape(scene,()=>0,[],avoid,winter)
   tick(school,1)
   return {scene,tick}
 }
@@ -239,4 +239,25 @@ test('front beds and clipped crowns leave the classroom aisle, stairs and portic
   assert.equal(scene.getObjectByName('본관 낮은 관목'),undefined)
   tick(school,3)
   assert.deepEqual(beds.instanceMatrix.array,scene.getObjectByName('본관 낮은 관목').instanceMatrix.array)
+})
+
+test('winter exposes the same branches, keeps staked pines and restores the May canopy without moving',t=>{
+  const winter={value:0},{scene,tick}=sample(t,undefined,winter)
+  const near=()=>scene.children.filter(m=>m.name==='나무 근경'&&m.material.map.name==='/tree-bark.webp')
+  const may=near().flatMap(m=>[...m.instanceMatrix.array])
+  const locations=meshes=>meshes.flatMap(m=>Array.from({length:m.count},(_,i)=>
+    m.instanceMatrix.array.slice(i*16+12,i*16+15).join('/'))).sort()
+  const initial=locations(near())
+  const conifers=scene.children.filter(m=>m.name==='남측 지주목').length
+  winter.value=1
+  tick(school,2)
+  const bare=scene.children.filter(m=>m.name==='겨울 나뭇가지')
+  assert.ok(bare.length>0&&bare.every(m=>m.castShadow&&m.receiveShadow))
+  assert.ok(bare[0].geometry.index.count>near()[0].geometry.index.count)
+  assert.deepEqual(locations([...near(),...bare]),initial)
+  assert.equal(scene.children.filter(m=>m.name==='남측 지주목').length,conifers)
+  winter.value=0
+  tick(school,3)
+  assert.deepEqual(near().flatMap(m=>[...m.instanceMatrix.array]),may)
+  assert.equal(scene.getObjectByName('겨울 나뭇가지'),undefined)
 })

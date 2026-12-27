@@ -221,7 +221,7 @@ export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby,la
   }
   if(cam.position.distanceToSquared(world.origin)>65*65){layer.hide();return}
   world.update(dt,moment,sun,lights,closed)
-  world.exterior(layer,cam,moment[0],lights)
+  world.exterior(layer,cam,[moment[0],moment[1].winter].join('/'),lights)
  }
  return {enter,observe,leave,move,update,key,viewFromYard,render:cam=>world?.render(cam),manual,start,
   get exterior(){return exterior},

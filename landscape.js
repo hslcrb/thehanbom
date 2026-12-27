@@ -148,6 +148,7 @@ function treePrototype(wind,variant,shared) {
   const trunk=[new T.Vector3(0,-.06,0),new T.Vector3(-.006,.26,.006),
     new T.Vector3(.013,.385,.008),new T.Vector3(.016,.515,-.018),
     new T.Vector3(-.007,.635,-.008),new T.Vector3(.024,.755,.023)]
+  const shoots=[]
   const radii=[.026,.021,.017,.013,.009,.003]
   for(let i=1;i<trunk.length;i++)limb(trunk[i-1],trunk[i],radii[i-1],radii[i],i<3?8:5)
   for(let i=0;i<8;i++){
@@ -160,11 +161,31 @@ function treePrototype(wind,variant,shared) {
     limb(start,joint,.013-i*.0008,.007-i*.0004,5)
     limb(joint,end,.007,.0025,3)
     limb(joint,fork,.006,.002,3)
+    shoots.push([end,angle+.26],[fork,angle-.92])
     crown(end,angle+.26)
     crown(fork,angle-.92)
   }
   crown(trunk[5],1.3)
   crown(trunk[5],4.4)
+  // Leafless silhouettes behind the school shelter in February. Carry
+  // the same forks out to finer, rising shoots and taper each terminal.
+  // This prototype is built once, and only when the winter date is used.
+  if(variant==='bare'){
+    const bud=rng(228)
+    function twig(a,angle,length,r,n){
+      const spread=length*(.34+.56*bud())
+      const b=a.clone().add(new T.Vector3(spread*Math.cos(angle),
+        length*(.48+.5*bud()),spread*Math.sin(angle)))
+      limb(a,b,r,r*(n?.65:.16),3)
+      if(n){
+        twig(b,angle+bud()-.36,length*.67,r*.68,n-1)
+        twig(b,angle-1.6+bud()*.7,length*(.49+.26*bud()),r*.55,n-1)
+      }
+    }
+    shoots.push([trunk[5],2.13],[trunk[5],-1.31])
+    for(const [a,t] of shoots)twig(a,t,.104+bud()*.04,.0024,2)
+    return [mergeGeometries(wood),...shared[0].slice(1)]
+  }
   const bark=texture('/tree-bark.webp')
   bark.wrapT=T.RepeatWrapping
   const canopy=new T.MeshLambertMaterial({map:texture('/leaf-cluster.webp'),
@@ -303,7 +324,8 @@ function southPath(height){
 const SIZE=320
 const key=(i,j)=>i*128+j
 
-export function landscape(scene,height,data,avoid=()=>false){
+export function landscape(scene,height,data,avoid=()=>false,winter={value:0}){
+  let bare
   const wind={value:0}
   const prototype=treePrototype(wind)
   const pines=treePrototype(wind,'pine',prototype)
@@ -451,7 +473,7 @@ export function landscape(scene,height,data,avoid=()=>false){
     tile.meshes.push(mesh)
   }
   function build(tile,p,level) {
-    const near=[],far=[],staked=[],low=[],crowns=[],border=[]
+    const near=[],far=[],staked=[],low=[],crowns=[],border=[],deciduous=[]
     const showFront=level===2&&path.position.distanceTo(p)<155
     for(const tree of tile.trees){
       if(tree.kind==='trimmed'||tree.kind==='border'){
@@ -464,8 +486,14 @@ export function landscape(scene,height,data,avoid=()=>false){
       }else if(level===2 && Math.hypot(tree.x-p.x,tree.z-p.z,tree.y-p.y)<125){
         if(tree.kind==='pine')staked.push(tree)
         else if(tree.kind==='hedge')low.push(tree)
+        else if(winter.value&&tree.h>3.4&&tree.tint<.85)deciduous.push(tree)
         else near.push(tree)
       }else if(tree.kind!=='hedge'&&(level>0||tree.tint<.56))far.push(tree)
+    }
+    tile.winter=winter.value
+    if(deciduous.length){
+      bare??=treePrototype(wind,'bare',prototype)
+      batch(tile,bare[0],bare[1],deciduous,bare[2],'겨울 나뭇가지')
     }
     for(const [geometry,material,depth] of prototype)batch(tile,geometry,material,near,depth)
     for(const [geometry,material,depth] of pines)batch(tile,geometry,material,staked,depth,'남측 지주목')
@@ -491,7 +519,7 @@ export function landscape(scene,height,data,avoid=()=>false){
         if(d>1760)continue
         const id=key(i,j),tile=active.get(id)
         const level=d<360 ? 2 : d<850 ? 1 : 0
-        if(!tile || tile.mask!==mask || tile.level!==level ||
+        if(!tile || tile.mask!==mask || tile.level!==level || level===2&&tile.winter!==winter.value ||
             level===2&&Math.hypot(tile.lastX-p.x,tile.lastZ-p.z,tile.lastY-p.y)>22){
           jobs.push({d,id,i,j,level,tile})
         }
