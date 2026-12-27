@@ -134,13 +134,13 @@ function treePrototype(wind,variant,shared) {
     limb(fork,new T.Vector3(.009,.94,-.008),.008,.003,5)
     for(let i=0;i<3;i++){
       const a=i*Math.PI*2/3
-      limb(new T.Vector3(.168*Math.cos(a),-.03,.168*Math.sin(a)),new T.Vector3(0,.235,0),.0055,.0045,5)
+      limb(new T.Vector3(.168*Math.cos(a),-.03,.168*Math.sin(a)),new T.Vector3(0,.21,0),.0055,.0045,5)
     }
     for(let i=0;i<12;i++){
       const a=2.4*i,h=.49+.033*i,r=.31-i*.014
       const tip=new T.Vector3(Math.cos(a)*r,h+.079,Math.sin(a)*r)
       limb(new T.Vector3(.01,h,-.008),tip,.0058,.0025,4)
-      for(let k=-2;k<=2;k++)spray(tip,a+k*.77,.27+random()*.71,.17+random()*.118)
+      for(let k=-2;k<=2;k++)spray(tip,a+k*.77,.27+random()*.71,.128+random()*.081)
     }
     crown(new T.Vector3(-.026,.84,.014),2)
     return [wood,leaves].map((parts,i)=>[mergeGeometries(parts),...shared[i].slice(1)])
@@ -188,13 +188,16 @@ const southTrees=[
   // Pavement trees are outside the fence, before the bus shelter.
   [-28.6,65.1,6.8,1.09],[-13.7,65.2,7.4,1.15],[2.9,65.1,7.2,1.06],[17,65,6.8,1.12]
 ]
+// See docs/shade.md. At this assumed distance the two groups of sparse
+// crowns frame the view of the post office and the KEPCO stairwell.
 const supported=[
-  [-20.1,58.8,6.4,.83],[-16.8,58.7,7.15,.91],[-13.3,58.9,6.96,.9],
-  [24.6,58.8,7.9,.93],[28.4,58.9,8.6,.88],[31.9,58.65,7.7,.85]
+  [-17.45,58.8,10.55,.68],[-14.65,58.7,9.93,.65],[-10.9,58.9,10.3,.69],
+  [17.85,58.8,10.82,.54],[19,59.5,10.49,.57],[20.4,58.65,10.89,.51],
+  [22.3,58.94,9.84,.56],[23.5,59.86,9.27,.59]
 ]
 const hedgeLines=[
-  [-39.2,-23.1,58.72],[-22.3,-12.1,60.14],[-11.2,9.9,58.58],
-  [11.4,21.7,58.82],[23.2,32.5,60.4],[32.9,35.7,58.99]
+  [-39.2,-23.1,58.72],[-22.3,-12.1,60.14],[-11.2,-5.7,58.58],
+  [4,9.9,58.58],[11.4,16.1,58.82],[23.2,32.5,60.4],[32.9,35.7,58.99]
 ]
 // The brick aisle behind the stands occupies b=3..7. Keep the approach to
 // both staircases, the portico and four condenser units free of planting.
@@ -206,20 +209,29 @@ const frontBeds=[[6.78,11.68],[13.8,25.36],[27.45,32.27]]
 const cos=Math.cos(school.angle),sin=Math.sin(school.angle)
 const world=(a,b)=>[school.x+a*cos+b*sin,school.z-a*sin+b*cos]
 export function schoolPlantingBlocked(x,z){
-  if(x< -90||x>31||z<63||z>145)return false
+  if(x< -90||x>31||z<60||z>145)return false
   const [a,b]=local(x,z)
+  if(Math.abs(a-39.51)<1.18&&Math.abs(b+.17)<.54)return true
   if(b>.55&&b<3){
     if(Math.abs(b-1.13)<.49&&frontBeds.some(([l,r])=>Math.abs(a)>l&&Math.abs(a)<r))return true
     return frontTrees.some(([u,v])=>Math.abs(a-u)<.84&&b>1.56&&b<v+.38)
   }
   if(a>60)return Math.hypot(a-74.87,b-65.86)<.44||(Math.abs(a-61.47)<.62&&b>56.63&&b<62.54)
   if(b<57.2||b>66)return false
+  if(a>=36&&a<49.94&&Math.abs(b-63.14)<.26)return true
   for(const [left,right,line] of hedgeLines){
     if(a>left-.25&&a<right+.25&&Math.abs(b-line)<.66)return true
   }
   for(const [u,v,h,w] of supported)if((a-u)**2+(b-v)**2<(.164*h*w)**2)return true
   for(const [u,v] of southTrees)if((a-u)**2+(b-v)**2<.44**2)return true
   return false
+}
+
+// The two low mounds end before the grate and the fence. Heights are
+// approximate, projected from the view across the field.
+function mound(a,b){
+  const margin=Math.max(Math.min(a+19,-9.3-a),Math.min(a-16.1,25-a))
+  return .38*Math.max(0,Math.min(1,margin/1.8,1-Math.abs(b-58.96)/1.65))
 }
 
 // Mottled soil, a grass margin and alternating panels of the inset metal
@@ -264,7 +276,7 @@ function southPath(height){
       const [z,h,light]=rows[j],x=i-40
       const fade=Math.min(1,i*.6,(76-i)*.6)
       const d=j>=2&&j<=5?(random()-.5)*.37:0
-      xyz.push(x,(h+(j>2&&j<6?random()*.055:0))*fade-.006,z+d)
+      xyz.push(x,(h+mound(x,z+d)+(j>2&&j<6?random()*.055:0))*fade-.006,z+d)
       uv.push(i/8,(z-55.43)/7.65)
       const f=light*(.84+.3*random())
       colors.push(f,f,f)
@@ -330,6 +342,10 @@ export function landscape(scene,height,data,avoid=()=>false){
       plant(...world(a,b+(shrubRandom()-.5)*.26),h,1.33,'hedge')
     }
   }
+  // Short, discontinuous planting along the parking side of the railing.
+  for(let a=36.16;a<49.7;a+=.52){
+    if(shrubRandom()>.17)plant(...world(a,63.14),.24+shrubRandom()*.15,1.76,'hedge')
+  }
   // Tree row opposite the east wall, ending before the shop entrance.
   for(let i=0;i<=8;i++){
     const x=62,b=-7+i*6.45
@@ -368,13 +384,18 @@ export function landscape(scene,height,data,avoid=()=>false){
     plant(...world(a+offset,b-(offset===0 ? .12 : .43)),.56+.16*beds(),1.05,'border')
   }
 
+  plant(...world(39.51,-.12),2.65,.86,'trimmed')
+
   function populate(i,j,id) {
     const rand=rng(id*24571+123)
     const trees=[],trim=rng(311)
     function add(x,z,h,width=1,kind='tree'){
       if(avoid(x,z))return
       const front=kind==='trimmed'||kind==='border',roll=front?trim:rand
-      const base=front ? campusLift(...local(x,z)) : kind==='hedge' ? .057 : -.18
+      let base=-.18
+      if(front)base=Math.max(.126,campusLift(...local(x,z)))
+      if(kind==='hedge')base=.057
+      if(kind==='pine')base=.08+mound(...local(x,z))
       trees.push({x,z,y:height(x,z)+base,h,width,kind,angle:roll()*Math.PI*2,tint:roll()})
     }
     for(const entry of streets.get(id)||[])add(...entry)
