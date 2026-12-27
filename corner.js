@@ -71,12 +71,14 @@ export function corner(scene,height,low=false){
  const panel=[],trim=[],glass=[]
  function add(batch,g,c,x,y,z){
   const color=new T.Color(c),p=g.attributes.position
-  const data=new Float32Array(p.count*3)
+  const size=batch===glass?4:3
+  const data=new Float32Array(p.count*size)
   for(let i=0;i<p.count;i++){
-   const value=(batch===glass&&p.getY(i)<0) ? .69 : 1
-   data.set([color.r*value,color.g*value,color.b*value],i*3)
+   const value=batch===glass&&p.getY(i)<0 ? .61 : 1
+   data.set([color.r*value,color.g*value,color.b*value],i*size)
+   if(batch===glass)data[i*size+3]=y<3.3&&x>2.6 ? .42 : .94
   }
-  g.setAttribute('color',new T.BufferAttribute(data,3))
+  g.setAttribute('color',new T.BufferAttribute(data,size))
   batch.push(g.translate(x,y,z))
  }
  function box(batch,c,x,y,z,w,h,d){
@@ -98,9 +100,16 @@ export function corner(scene,height,low=false){
  const frame=0x252732,slate=0x555762,steel=0x989da1
  const split=8.63,right=width-split
  // The east section steps down under an open rectangular roof frame.
- box(panel,slate,split/2,5.7,-depth/2,split,11.6,depth)
+ // The shop windows open onto a shallow display area behind the glazing.
+ box(panel,slate,width/2,1.65,-3.85,width,3.5,4.3)
+ box(trim,0x525254,width/2,.035,-.855,width,.066,1.79)
+ box(trim,0x21292c,7.19,1.69,-1.62,1.35,3.2,.05)
+ for(const [x,w] of [[1.365,2.73],[6.52,.10],[7.88,.16],[12.24,.32]]){
+  box(panel,slate,x,1.65,-.85,w,3.5,1.7)
+ }
+ box(panel,slate,split/2,7.44,-depth/2,split,8.12,depth)
  box(panel,0xbfbfbc,5.65,7.56,.019,5.94,7.88,.055)
- box(panel,slate,split+right/2,4.61,-depth/2,right,9.42,depth)
+ box(panel,slate,split+right/2,6.35,-depth/2,right,5.94,depth)
  for(const [x,w,y] of [[split/2,split,roof],[split+right/2,right,9.42]]){
   box(trim,frame,x,y-.05,-3,w+.06,.10,6.05)
   box(trim,0x878781,x,y-.02,-3,w-.32,.06,5.69)
@@ -114,23 +123,34 @@ export function corner(scene,height,low=false){
  // office windows the short opening panes sit *below* the fixed panes.
  function windowBay(x,y,w,h,n,tint,divide,offset=0){
   const z=offset+.045
-  box(trim,frame,x,y,z,w+.09,h+.09,.09)
+  if(y<3.3&&x>2.6){
+   for(const sign of [-1,1]){
+    box(trim,frame,x+sign*w/2,y,z,.073,h+.075,.16)
+    box(trim,frame,x,y+sign*h/2,z,w,.073,.16)
+   }
+  }else box(trim,frame,x,y,z,w+.09,h+.09,.09)
   const pitch=w/n
   for(let i=0;i<n;i++){
    const a=x-w/2+pitch*(i+.5)
    const edge=y-h/2
-   box(glass,tint,a,y,z+.051,pitch-.055,h-.045,.025)
+   const pane=new T.PlaneGeometry(pitch-.045,h-.035)
+   const tone=new T.Color(tint).multiplyScalar(1+.07*Math.sin(a*31+y))
+   add(glass,pane,tone,a,y,z+.047)
+   if(y>5&&n===4&&!i){
+    box(trim,steel,x,y-h/2-.043,z+.087,w,.032,.115)
+    box(trim,frame,x,y+h/2-.04,z+.114,w,.058,.088)
+   }
    if(divide){
     box(trim,frame,a,edge+divide,z+.071,pitch,.077,.041)
    }
    if(i)box(trim,frame,a-pitch/2,y,z+.074,.045,h,.04)
   }
  }
- for(const y of [6.17,9.67])windowBay(5.23,y,3.68,1.57,4,0x7ca8a9,.46,.052)
- windowBay(1.47,7.05,1.49,6.25,1,0x276eb2,0)
+ for(const y of [6.17,9.67])windowBay(5.23,y,3.68,1.57,4,0x91c2c2,.46,.052)
+ windowBay(1.47,7.05,1.49,6.25,1,0x418bce,0)
  for(const y of [5.15,6.45,7.04,8.3])box(trim,frame,1.47,y,.112,1.53,.045,.035)
  box(trim,frame,1.47,6.745,.112,.042,.59,.035)
- windowBay(10.49,5.99,3.29,3.22,5,0x427ba6,0)
+ windowBay(10.49,5.99,3.29,3.22,5,0x5089b3,0)
  windowBay(1.56,1.68,1.86,3.12,2,0x1b3456,2.22)
  windowBay(4.63,1.68,3.65,3.03,2,0x427178,2.16)
  windowBay(7.17,1.68,1.16,3.03,1,0x29444c,2.16)
@@ -147,12 +167,53 @@ export function corner(scene,height,low=false){
  }
  box(trim,0x404048,7.5,4.03,.34,9.91,1.01,.62)
  box(trim,frame,7.5,3.49,.35,9.94,.094,.73)
+ for(const y of [3.59,4.52])box(trim,0x797c82,7.5,y,.665,9.91,.035,.043)
  // Projecting enamel colour strips wrap the shallow side returns.
  for(const [i,c] of [0xf8722e,0x018262,0xe33735].entries()){
   const y=4.28-i*.225
   for(const x of [4.19,10.81]){
    for(const dx of [-.687,.687])box(trim,c,x+dx,y,.694,1.336,.122,.094)
    box(trim,c,x<6?2.52:12.48,y,.37,.075,.122,.57)
+  }
+ }
+ // Side return of the blue ribbon window and the white/green window film.
+ function side(x,y,z,w,h,c){
+  add(trim,new T.PlaneGeometry(w,h).rotateY(Math.PI/2),c,x,y,z)
+ }
+ side(width+.01,5.99,-1.02,2.04,3.31,frame)
+ for(let i=0;i<3;i++){
+  add(glass,new T.PlaneGeometry(.65,3.22).rotateY(Math.PI/2),0x355578,width+.033,5.99,-.34-i*.68)
+ }
+ side(width+.01,1.74,-3,5.26,3.4,frame)
+ for(let i=0;i<3;i++)for(const top of [false,true]){
+  side(width+.018,top?2.95:1.26,-1.27-i*1.74,1.65,top?.87:2.31,i===2?0x22735c:0xe1e6df)
+ }
+ // Rear downpipes and the dark slots on the school-facing wall.
+ for(const x of [.25,6.74,12.08]){
+  const h=x>9?9.2:11.4
+  box(trim,steel,x,h/2,-depth-.05,.075,h,.075)
+  box(trim,0x858889,x,h-.11,-depth-.09,.2,.23,.12)
+ }
+ for(const y of [6.17,9.67]){
+  box(trim,frame,-.025,y,-4.48,.07,1.35,.86)
+  add(glass,new T.PlaneGeometry(.77,1.26).rotateY(-Math.PI/2),0x344356,-.072,y,-4.48)
+ }
+ // The white privacy strip masks the base of the display windows. Through
+ // the upper part, suggest shelving without placing or labelling real stock.
+ for(const [x,w] of [[4.63,3.65],[10,4.05]]){
+  box(trim,0xdeddd3,x,.67,-.02,w,1.05,.04)
+  box(trim,0x819298,x,1.24,-.02,w,.036,.04)
+  box(trim,0x343839,x,1.69,-1.64,w,3,.08)
+  box(trim,0xd5e2df,x,2.9,-.64,w-.22,.054,.25)
+  for(let j=0;j<3;j++){
+   const y=1.18+j*.32
+   box(trim,0xb6b5a9,x,y,-1.04,w-.22,.044,.42)
+   for(let i=0;i<14;i++){
+    const variant=Math.floor((Math.sin(117*i+34*j+x)+1)*4999)
+    const c=[0xcebe89,0x769e94,0x975447,0xc4c1b2,0x805e3d][variant%5]
+    const h=.14+.11*(variant%7)/6
+    add(trim,new T.PlaneGeometry((w-.4)/14-.022,h),c,x+(i-6.5)*(w-.4)/14,y+.025+h/2,-.94)
+   }
   }
  }
  // The blue kiosk and the three shade umbrellas are visible from the gate.
@@ -174,9 +235,32 @@ export function corner(scene,height,low=false){
   mesh.name=name
   mesh.castShadow=mesh.receiveShadow=true
   group.add(mesh)
+  return mesh
  }
  finish(panel,'Granite',{map:granite(),roughness:.78})
- finish(glass,'Glass',{metalness:low ? .08 : .55,roughness:.23,envMapIntensity:1.6})
+ const panes=finish(glass,'Glass',{transparent:true,depthWrite:false,
+  metalness:low?.06:.18,roughness:.22,envMapIntensity:1.2})
+ panes.castShadow=false
+ // Share the live panorama with the sky dome in both quality modes.
+ const sky=scene.children.find(o=>o.material?.uniforms?.skyMap&&o.material.uniforms.duskMap)
+ if(sky){
+  panes.material.onBeforeCompile=s=>{
+   Object.assign(s.uniforms,sky.material.uniforms)
+   s.fragmentShader='uniform sampler2D skyMap,duskMap; uniform float spin,glow;\n'+s.fragmentShader
+   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+    vec2 skyUv=equirectUv(ray)+vec2(spin,0.);
+    vec3 clouds=textureLod(skyMap,skyUv,1.6).rgb;
+    if(glow>0.)clouds=mix(clouds,textureLod(duskMap,skyUv+vec2(.054,0.),1.6).rgb,glow);
+    float grazing=1.-abs(dot(normalize(vViewPosition),normal));
+    vec3 tint=mix(vec3(.23,.31,.36),diffuseColor.rgb,.65);
+    outgoingLight+=tint*clouds*(.72+grazing)*smoothstep(-.18,.06,ray.y);
+    outgoingLight+=diffuseColor.rgb*(.24-.15*glow);
+    diffuseColor.a=mix(diffuseColor.a,1.,grazing*grazing);
+    #include <opaque_fragment>
+   `)
+  }
+ }
  finish(trim,'Metalwork',{roughness:.57,metalness:.14})
  group.add(captions())
  for(const mesh of group.children)mesh.position.set(west,0,front)

@@ -58,3 +58,26 @@ test('corner facade retains its registered height and area estimate in both rend
  }
  assert.deepEqual(labels,['7-ELEVEN','ATM','7-ELEVEN','ATM'])
 })
+
+test('shopfront transmits light over recessed displays, with glass wrapping onto the east wall',t=>{
+ const prior=globalThis.document
+ globalThis.document={createElement:()=>({getContext:()=>({fillText(){}})})}
+ t.after(()=>{if(prior)globalThis.document=prior;else delete globalThis.document})
+ for(const low of [true,false]){
+  const model=corner(new Scene(),()=>0,low)
+  const panes=model.getObjectByName('Glass')
+  assert.ok(panes.material.transparent)
+  assert.equal(panes.material.depthWrite,false)
+  const {position,color,normal}=panes.geometry.attributes
+  assert.equal(color.itemSize,4)
+  const indices=Array.from({length:position.count},(_,i)=>i)
+  assert.ok(indices.some(i=>position.getY(i)<3.3&&color.getW(i)<.6))
+  assert.ok(indices.some(i=>normal.getX(i)>.9&&position.getX(i)>12.4))
+  const trim=model.getObjectByName('Metalwork').geometry.attributes.position
+  let behind=0
+  for(let i=0;i<trim.count;i++){
+   if(trim.getY(i)>1&&trim.getY(i)<2.2&&trim.getZ(i)<-.8&&trim.getZ(i)>-1.3)behind++
+  }
+  assert.ok(behind>300)
+ }
+})
