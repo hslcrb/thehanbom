@@ -238,20 +238,35 @@ for i in range(-2,3):
 def disk(mat,x,y,z,r,depth):
  b.ops.mesh.primitive_cylinder_add(vertices=48,radius=r,depth=depth,location=(x,-y,z),rotation=(math.pi/2,0,0))
  b.context.object.data.materials.append(b.data.materials[mat])
-# South plaque. Two ordinary Hangul syllables approximate the small lettering.
-# The larger east roundel belongs to webtoon.build().
+# The shield is distinct from the round mark on the east stair. The 2026
+# sports photograph resolves its outline and a raised blossom. Approximate
+# the flower with a radial pattern, leaving the tiny lettering unmarked.
+def plaque():
+ outline=[(0,.80),(-.21,.774),(-.39,.7),(-.62,.672),(-.62,-.04),(-.603,-.21),
+          (-.54,-.37),(-.43,-.53),(-.27,-.671),(-.076,-.772),(0,-.8)]
+ outline.extend([(-x,z) for x,z in outline[-2:0:-1]])
+ def vertex(p,d,k=1):
+  u,h=p
+  return (25.67+k*u,-d,18.88+k*h)
+ def face(material,pts):
+  n=len(V)
+  V.extend(pts);F.append(tuple(range(n,n+len(pts))))
+  M.append(list(palette).index(material));UV.extend([(0,0)]*len(pts))
+ # Projecting dark return, wine-coloured rim and recessed pale field.
+ for p,q in zip(outline,outline[1:]+outline[:1]):
+  face('Metal',[vertex(p,.35),vertex(q,.35),vertex(q,.534),vertex(p,.534)])
+  face('Red',[vertex(p,.534),vertex(q,.534),vertex(q,.534,.874),vertex(p,.534,.874)])
+  face('Pole',[vertex(p,.534,.874),vertex(q,.534,.874),vertex(q,.49,.874),vertex(p,.49,.874)])
+  face('White',[vertex((0,0),.49),vertex(p,.49,.874),vertex(q,.49,.874)])
+ for i in range(6):
+  a=math.pi*i/3
+  x=25.67+.255*math.sin(a);z=18.979+lift+.255*math.cos(a)
+  disk('Red',x,.539,z,.143,.098)
+  disk('White',x,.59,z,.06,.01)
+ disk('Red',25.67,.566,18.979+lift,.158,.15)
+ disk('Gold',25.67,.649,18.979+lift,.063,.026)
+plaque()
 sign_face=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
-disk('Red',25.67,.415,18.92+lift,.747,.133)
-disk('White',25.67,.480,18.92+lift,.678,.034)
-for i,glyph in enumerate('한봄'):
- mark=b.data.curves.new('Roundel','FONT')
- mark.body=glyph;mark.align_x='CENTER';mark.align_y='CENTER'
- mark.font=sign_face;mark.size=1.65;mark.extrude=.018;mark.bevel_depth=.004
- label=b.data.objects.new('Hanbom letter',mark);b.context.collection.objects.link(label)
- label.location=(25.67,-.519,19.211+lift-.582*i)
- label.rotation_euler.x=math.pi/2
- label.data.materials.append(b.data.materials['Red'])
- b.context.view_layer.objects.active=label;label.select_set(True);b.ops.object.convert(target='MESH')
 font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=3.78;font.extrude=.087
 font.font=sign_face
 obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(31.52,-.44,18.45+lift);obj.rotation_euler.x=math.pi/2
