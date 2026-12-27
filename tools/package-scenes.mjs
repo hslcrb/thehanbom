@@ -12,13 +12,13 @@ const bundles = {
     'tools/render_scene.py', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
     ...docs(['bays','goalposts','portico','court','east','corner','station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water']),
-    ...views(['aerial','north','front'])
+    ...views(['aerial','front'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88']),
     'tools/render_scene.py',
     ...docs(['streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade','traffic','farmland','corner']),
-    ...views(['east-wing','entrance','east-walk','corner','school-fields','tapdong-farm']),
+    ...views(['north','east-wing','entrance','east-walk','corner','school-fields','tapdong-farm']),
     ...views(['paldal-view','rear','clock','court-floor','chilbo','sirubong','court']),
     ...views(['driving','station','hall','paldalmun','haenggung','bigbird','gwanggyo']),
     ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop','hwaseo','jidong','bus','bus-cabin','gwonseon','gwonseon-gate','health-center','gyeongbu'])
