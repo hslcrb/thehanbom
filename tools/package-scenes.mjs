@@ -8,10 +8,10 @@ const docs = names => names.map(n => 'docs/'+n+'.md')
 const published = (dir,pattern) => readdirSync(dir).filter(file=>pattern.test(file)).sort().map(file=>dir+'/'+file)
 const bundles = {
   'hanbom-blender': [
-    ...models(['Hanbom','Bus88','Palace','Paldalmun','Station']),
+    ...models(['Hanbom','Palace','Paldalmun']),
     'tools/render_scene.py', 'tools/evening.py', 'tools/fit_court.py', 'tiles-camera.json', 'fence-camera.json', 'tools/fit_southwest.py', 'southwest-camera.json', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_stage.py', 'tools/stage_profile.py', 'stage-camera.json', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['night','night-drive','night-station','night-windows','frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','bus','streets','trees','water'])
+    ...docs(['night','night-drive','night-station','night-windows','frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','crossings','driving','football','palace','paldal','streets','trees','water'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Stadium','Vehicle']),
@@ -19,8 +19,9 @@ const bundles = {
     ...docs(['night','night-stadium','night-water','streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','stadium','vehicle','gwonseon','tracks','parcels','facade','traffic','farmland','corner'])
   ],
   'line-one-blender': [
-    ...models(['Commuter','HwaseoStop']),
-    'tools/commuter.py','tools/commuter_scene.py','tools/verify_departure.py','tools/departure.mjs','tools/hwaseo_stop.py','tools/station.py','tools/render_scene.py',
+    ...models(['Commuter','HwaseoStop','Station','Bus88']),
+    'tools/bus.py','tools/bus_signs.py','bus-route.json','bus-line.js','bus.js','docs/bus.md',
+    'tools/commuter.py','tools/commuter_scene.py','tools/verify_departure.py','tools/evening.py','tools/departure.mjs','tools/hwaseo_stop.py','tools/station.py','tools/render_scene.py',
     'tools/line_one.py','tools/tracks.py','line-one.json','line-one.js','station.js','hwaseo-stop.js',
     'catenary.js','rail-bridges.js','train-motion.js','commuter.js','train-displays.js','train.js',
     ...docs(['line-one','commuter','hwaseo-stop','station','catenary','rail-bridges','tracks']),
