@@ -148,17 +148,22 @@ def enclosure():
     box('RoomReveal',0,D-.063,2.157,2*bay,.057,.077)
     box('RoomTrim',0,D-.048,2.177,2*bay,.151,.099)
     for x,s in ((-3.76,-1),(3.64,1)):
-        box('RoomReveal',x,D+.035,0,1.24,.037,2.2)
-        box('RoomTrim',x,D-.025,.003,1.24,.166,.009)
+        box('RoomTrim',x,D,.003,1.24,.25,.009)
         for i in (-1,1):
-            box('RoomTrim',x+i*.609,D-.025,0,.049,.148,2.21)
-        box('RoomPlaster',x,D-.034,.023,1.15,.055,2.145)
+            box('RoomTrim',x+i*.609,D+.05,0,.049,.124,2.21)
+        finish('Corridor wall')
+        # The recessed pull, the vertical vision panel and the door travel together.
+        # The leaf slides on the classroom side, clear of both jambs and switches.
+        box('RoomPlaster',x,D-.079,.012,1.216,.048,2.153)
         q = x+s*.377
-        box('RoomAluminium',q,D-.067,1.21,.175,.024,.728)
-        box('RoomFrost',q,D-.081,1.222,.152,.013,.703)
-        box('RoomAluminium',q+s*.052,D-.066,.857,.05,.018,.158)
-        box('RoomVent',q+s*.052,D-.079,.874,.032,.01,.128)
-        box('RoomRail',q+s*.052,D-.085,1.05,.026,.026,.026)
+        for face in (-1,1):
+            y = D-.079+face*.024
+            box('RoomAluminium',q,y,1.21,.175,.024,.728)
+            box('RoomFrost',q,y+face*.014,1.222,.152,.013,.703)
+            box('RoomAluminium',q+s*.052,y,.857,.05,.018,.158)
+            box('RoomVent',q+s*.052,y+face*.01,.874,.032,.008,.128)
+            box('RoomRail',q+s*.052,y+face*.013,1.05,.026,.015,.026)
+        finish('ClassDoorWest' if s<0 else 'ClassDoorEast')
     for x in (-2.865,2.79):
         box('RoomSwitch',x,D-.01,1.214,.138,.025,.138)
         for j in range(3):
