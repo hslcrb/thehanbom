@@ -9,7 +9,7 @@ import {flattenLakes} from '../water.js'
 import {buildLine,busTrip,routeSignals} from '../bus-line.js'
 import {roadNetwork} from '../drive-network.js'
 import {streets} from '../streets.js'
-import {landmarkCollision,replaced,local} from '../places.js'
+import {landmarkCollision,replaced,local,school} from '../places.js'
 import {stationBlocked,stationFootprint} from '../station.js'
 import {cityHallFootprint} from '../cityhall.js'
 
@@ -76,7 +76,7 @@ test('doors interlock, every platform is served, signals release and the final s
  assert.equal(trip.bus.s,line.stops[2].s)
 })
 
-import {alight,placeBus,inBusPath,busService} from '../bus.js'
+import {alight,placeBus,inBusPath,busService,platformViewHeight,exteriorDistance} from '../bus.js'
 import {Texture} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -220,4 +220,36 @@ test('88 camera clears the actual span on approach, under the deck and on exit',
  frame(0)
  const cabin=new Vector3(-.095,1.91,-2.32).applyQuaternion(asset.scene.quaternion).add(asset.scene.position)
  assert.ok(cam.position.distanceTo(cabin)<1e-6)
+})
+
+test('the camera sightline clears both actual shelter roofs at stop 02084',async()=>{
+ const src=readFileSync('public/campus.glb')
+ const loader=new GLTFLoader().register(()=>({name:'Node textures',loadTexture:async()=>new Texture()}))
+ const {scene}=await loader.parseAsync(src.buffer.slice(src.byteOffset,src.byteOffset+src.length),'')
+ scene.position.set(school.x,0,school.z)
+ scene.rotation.y=school.angle
+ scene.updateMatrixWorld()
+ const origin=new Vector3(),step=new Vector3(),ray=new Raycaster()
+ const p=busTrip(line,2).bus
+ origin.set(p.x,1.274,p.z)
+ function count(angle,range,y){
+  step.set(Math.sin(angle)*range,y-origin.y,Math.cos(angle)*range)
+  ray.far=step.length()
+  ray.set(origin,step.normalize())
+  return ray.intersectObject(scene).length
+ }
+ const at=p.yaw+2.22
+ assert.equal(exteriorDistance(p,at,13.7,landmarkCollision),13.7)
+ const wall=(x,z)=>landmarkCollision(x,z)||Math.hypot(x-p.x,z-p.z)>10
+ const clipped=exteriorDistance(p,at,13.7,wall)
+ assert.ok(clipped>9&&clipped<=10.1)
+ assert.ok(count(at,6,1.494+6*Math.tan(.19))>0,'the former view intersected the shelter')
+ for(const range of [6,13.7,22])for(const turn of [2.22,1.68,1.31,1.9,-2.52,-2.36]){
+  const angle=p.yaw+turn
+  const y=platformViewHeight(p,angle,range,.024,1.494+range*Math.tan(.19))
+  assert.equal(count(angle,range,y),0,turn+' '+range)
+  assert.ok(y<range*1.5+2)
+ }
+ assert.equal(platformViewHeight(p,p.yaw+Math.PI,13.7,.024,4),4)
+ assert.equal(platformViewHeight(p,at,13.7,.024,39),39)
 })

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {buildLine,busTrip,platforms} from './bus-line.js'
-import {landing} from './places.js'
+import {landing,local,school} from './places.js'
 import {underpassCameraHeight} from './streetside.js'
 
 const $=id=>document.getElementById(id)
@@ -45,6 +45,44 @@ export function inBusPath(bus,x,z,ahead=0){
  const dx=x-bus.x,dz=z-bus.z,c=Math.cos(bus.yaw),s=Math.sin(bus.yaw)
  const forward=-dx*s-dz*c
  return Math.abs(dx*c-dz*s)<1.53&&forward> -5.78&&forward<5.78+ahead
+}
+
+// Check the whole camera arm. The near end passes under the new canopies
+// before the first building probe, even if the camera itself is outside.
+// Ease in over the metre around each roof so the bus stays in view on exit.
+const canopies=[[20,79.35,3.51,1.3,2.96],[29.9,65.13,3.51,1.3,2.96],
+                [42.74,64.19,3.51,.88,2.64]]
+export function exteriorDistance(p,yaw,desired,blocked){
+ const u=Math.sin(yaw),v=Math.cos(yaw)
+ for(let i=6;i<desired;i+=.65){
+  const x=p.x+u*i,z=p.z+v*i
+  if(!blocked(x,z))continue
+  // These covered seats and stands block pedestrians at ground level.
+  // The vertical clearance calculation handles them for the outside view.
+  const [a,b]=local(x,z)
+  if(canopies.some(([cx,cz,w,d])=>Math.abs(a-cx)<w+.2&&Math.abs(b-cz)<d+.1))continue
+  return Math.max(6,i-.63)
+ }
+ return desired
+}
+
+export function platformViewHeight(p,yaw,dist,base,wanted){
+ if(Math.abs(p.x+10)>60||Math.abs(p.z-135)>52)return wanted
+ const [a,b]=local(p.x,p.z)
+ const u=Math.sin(yaw-school.angle),v=Math.cos(yaw-school.angle)
+ const target=base+1.25
+ let slope=(wanted-target)/dist
+ for(const [x,z,w,d,h] of canopies){
+  const dx=a-x,dz=b-z
+  if(Math.abs(dx)>w+dist+1.5||Math.abs(dz)>d+dist+1.5)continue
+  for(let t=1.5;t<=dist+1.25;t+=.2){
+   const gap=Math.max(Math.abs(dx+u*t)-w,Math.abs(dz+v*t)-d,t-dist,0)
+   if(gap>=1.25)continue
+   const clearance=h+1.02-1.25-3.9*T.MathUtils.smoothstep(gap,0,1.25)
+   slope=Math.max(slope,clearance/t)
+  }
+ }
+ return Math.max(wanted,target+slope*dist)
 }
 
 export function busService(scene,loader,height,blocked,drop,loadJSON){
@@ -175,13 +213,11 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
    cam.rotation.set(pitch+model.rotation.x,yaw,model.rotation.z,'YXZ')
   }else{
    const desired=range*Math.max(1,Math.min(1.45,.87/cam.aspect))
-   let dist=desired
-   for(let i=6;i<desired;i+=.65)if(blocked(p.x+Math.sin(yaw)*i,p.z+Math.cos(yaw)*i)){
-    dist=Math.max(6,i-.63);break
-   }
+   const dist=exteriorDistance(p,yaw,desired,blocked)
    const x=p.x+Math.sin(yaw)*dist,z=p.z+Math.cos(yaw)*dist
    const wanted=Math.max(height(x,z)+1,model.position.y+1.47+dist*Math.tan(pitch))
-   cam.position.set(x,underpassCameraHeight(height,p.x,p.z,x,z,wanted),z)
+   const clear=platformViewHeight(p,yaw,dist,model.position.y,wanted)
+   cam.position.set(x,underpassCameraHeight(height,p.x,p.z,x,z,clear),z)
    look.set(p.x,model.position.y+1.25,p.z)
    cam.lookAt(look)
   }
