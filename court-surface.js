@@ -1,3 +1,4 @@
+import layout from './court-layout.json' with {type:'json'}
 // Interlocking polymer court modules. Keep the Blender atlas on vertical faces
 // and once the seams become subpixel. All top surfaces share one metric grid
 // in school coordinates, including the cross-court practice area at the north.
@@ -37,7 +38,7 @@ const finish=/* glsl */`
  float footprintCourt=max(spanCourt.x,spanCourt.y);
  float nearCourt=1.-smoothstep(.062,.164,footprintCourt);
  if(courtPoint.z>.98&&nearCourt>0.){
-  vec2 deck=pCourt-vec2(16.2,10.9);
+  vec2 deck=pCourt-vec2(${layout.x-layout.edge},${layout.top});
   vec2 modules=deck/.31;
   vec2 id=floor(modules);
   float tint=courtRand(id);
@@ -56,11 +57,11 @@ const finish=/* glsl */`
     (1.-smoothstep(vec2(.026),vec2(.139),spanCourt));
   trim*=min(vec2(1.),.012/margin);
   float jointLight=max(trim.x,trim.y);
-  float heel=length(vec2(pCourt.x-24.,abs(pCourt.y-34.)-11.7));
-  float practice=length(pCourt-vec2(29.78,14.95));
+  float heel=length(vec2(pCourt.x-${layout.x},abs(pCourt.y-${layout.z})-${layout.rimOffset-.72}));
+  float practice=length(pCourt-vec2(${layout.practiceX},${layout.practiceZ}));
   float lane=1.-smoothstep(.62,3.8,min(heel,practice));
   float weather=courtNoise(pCourt*.83);
-  float perimeter=min(min(deck.x,15.6-deck.x),min(deck.y,38.1-deck.y));
+  float perimeter=min(min(deck.x,${(layout.edge*2).toFixed(2)}-deck.x),min(deck.y,${(layout.bottom-layout.top).toFixed(2)}-deck.y));
   float grit=(1.-smoothstep(.0,.61,perimeter))*(.33+.67*weather);
   float wear=lane*(.35+.65*weather);
   float pits=0.;

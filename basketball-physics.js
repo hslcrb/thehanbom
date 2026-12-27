@@ -1,7 +1,10 @@
 // Metres in the school frame, x east, z south, y above the campus datum.
 // tools/basketball.py sets the rim tube centre, not its top, to 3.157 m.
 const hoop=(x,z)=>Object.freeze({x,y:3.157,z})
-const north=hoop(24,21.58),south=hoop(24,46.42),east=hoop(29.78,14.95)
+import layout from './court-layout.json' with {type:'json'}
+const {x:mid,z:center,posts,fenceX,edge,side,baseline,rimOffset,cartOffset}=layout
+const north=hoop(mid,center-rimOffset),south=hoop(mid,center+rimOffset)
+const east=hoop(layout.practiceX,layout.practiceZ)
 // Unit vector from each basket to its board in school coordinates.
 const frames=[
  {ring:north,dx:0,dz:-1},
@@ -19,15 +22,15 @@ const pressure=.5*1.2*Math.PI*radius**2/.62
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
 
 export const shotStations=Object.freeze([
- [24,25.84,north,1,'북쪽 자유투'],
- [21.85,23.95,north,2,'북쪽 근거리'],
- [30.88,22.59,north,3,'동쪽 코너 3점'],
- [24,42.16,south,1,'남쪽 자유투'],
- [27.78,43.47,south,2,'남쪽 중거리'],
- [17.12,45.41,south,3,'서쪽 코너 3점'],
- [24,34,north,3,'하프라인'],
- [25.52,14.95,east,1,'연습대 자유투'],
- [22.6,12.5,east,3,'연습대 외곽']
+ [mid,north.z+4.26,north,1,'북쪽 자유투'],
+ [mid-2.15,north.z+2.37,north,2,'북쪽 근거리'],
+ [mid+5.17,north.z+4.65,north,3,'동쪽 코너 3점'],
+ [mid,south.z-4.26,south,1,'남쪽 자유투'],
+ [mid+3.78,south.z-2.95,south,2,'남쪽 중거리'],
+ [mid-5.17,south.z-4.65,south,3,'서쪽 코너 3점'],
+ [mid,center,north,3,'하프라인'],
+ [east.x-4.26,east.z,east,1,'연습대 자유투'],
+ [east.x-7.18,east.z-2.45,east,3,'연습대 외곽']
 ].map(([x,z,hoop,points,label])=>Object.freeze({
  x,z,hoop,points,label,distance:Math.hypot(hoop.x-x,hoop.z-z)
 })))
@@ -139,19 +142,20 @@ function bar(b,x,y,z,ex,ey,ez,r){
 }
 
 function fixture(b){
- if(b.x>32.74&&b.x<33.26&&b.z>=10.73&&b.z<=50.2&&b.y<4.81){
-  const i=b.z<14.45 ? -1 : clamp(Math.round((b.z-18)/4),0,8)
-  const post=i<0 ? 10.9 : 18+4*i
-  const r=i>=0&&i<8&&b.y<1.803 ? .098 : .067
-  if(bar(b,33,.054,post,33,4.665,post,r)||
-     push(b,33,clamp(b.y,.113,4.62),clamp(b.z,10.9,52.5),radius+.0042,.26,.45))return 'fence'
+ if(Math.abs(b.x-fenceX)<.26&&b.z>=posts[0]-.2&&b.z<=posts.at(-1)+.2&&b.y<5.13){
+  for(const post of posts){
+   if(Math.abs(b.z-post)>.25)continue
+   const r=post<posts.at(-1)&&b.y<1.85 ? .098 : .067
+   if(bar(b,fenceX,.054,post,fenceX,5,post,r))return 'fence'
+  }
+  if(push(b,fenceX,clamp(b.y,.113,4.85),clamp(b.z,posts[0],posts.at(-1)),radius+.0042,.26,.45))return 'fence'
  }
  if(b.y>4.22)return null
  for(const frame of frames){
   const {ring,dx,dz}=frame
   const ax=b.x-ring.x,az=b.z-ring.z
   const x=ax*dz-az*dx,z=ax*dx+az*dz
-  if(Math.abs(x)>1.05||z<-.37||z>3.38)continue
+  if(Math.abs(x)>1.05||z<-.37||z>cartOffset-rimOffset+1)continue
   // Local +z always points through the board toward the counterweight.
   const p={x,y:b.y,z,vx:b.vx*dz-b.vz*dx,vy:b.vy,vz:b.vx*dx+b.vz*dz,
    wx:b.wx*dz-b.wz*dx,wy:b.wy,wz:b.wx*dx+b.wz*dz}
@@ -164,7 +168,7 @@ function fixture(b){
  return null
 }
 
-function basketContact(b,{front=.38,base=2.06}){
+function basketContact(b,{front=.38,base=cartOffset-rimOffset}){
  if(Math.abs(b.y-rimY)<radius+wireRadius){
   // Project onto the nearest point of the *circle*. This also handles
   // impacts on the inside, underside and upper edge of the hollow rim.
@@ -183,48 +187,54 @@ function basketContact(b,{front=.38,base=2.06}){
  if(base===null){
   // Cantilever arms run east to the fence. No cart under this basket.
   const x=b.x>0 ? .79 : -.79
+  const arm=fenceX-east.x
   const postRadius=b.y<1.91 ? .088 : .059
-  if(bar(b,x,3.02,.41,x,3.02,3.18,.035)||
-     bar(b,x,3.99,.41,x,3.99,3.18,.035)||
-     bar(b,x,3.02,.41,x,3.99,3.18,.027)||
-     bar(b,x,.054,3.18,x,4.62,3.18,postRadius)||
-     bar(b,-.79,3.26,.42,.79,3.26,.42,.036)||
-     bar(b,0,3.22,.42,0,3.99,3.18,.032))return 'base'
+  if(bar(b,x,3.02,.41,x,3.02,arm,.035)||
+     bar(b,x,3.99,.41,x,3.99,arm,.035)||
+     bar(b,x,3.02,.41,x,3.99,arm,.027)||
+     bar(b,x,.054,arm,x,4.85,arm,postRadius)||
+     bar(b,-.79,3.26,.41,.79,3.26,.41,.036)||
+     bar(b,0,3.22,.41,0,3.99,arm,.032))return 'base'
  }else if(b.z>front){
   const t=clamp((b.y-.23)/1.71,0,1)
+  // Inclined shield, rear weight box, paired rails and centre post.
+  const s=Math.sign(b.x)||1
   if(box(b,0,.23,base-.72+.25*t,1.13*(1-.41*t),1.71,.23,.32)||
-     box(b,0,.22,base,1.19,.30,1.67,.54))return 'base'
-  const x=b.x>0 ? .28 : -.28
-  if(bar(b,x,.46,base+.28,x,3.28,base-.36,.082)||
-     bar(b,x,.46,base+.78,x,2.31,base-.14,.044)||
-     bar(b,x,3.28,base-.36,x,3.28,front+.06,.073)||
-     bar(b,x,3.07,base-.34,x,3.22,front+.08,.034)||
-     bar(b,x,3.24,base-.32,x*2.23,3.78,front+.064,.026))return 'base'
+     box(b,0,.34,base+.46,1.07,.45,.55,.54)||
+     box(b,s*.53,.23,base,.11,.13,1.67,.54)||
+     bar(b,0,.38,base-.43,0,3.28,base-.43,.062)||
+     bar(b,0,.31,base+.05,0,2.42,base-.20,.04)||
+     bar(b,0,2.42,base-.20,0,2.59,base-.43,.04)||
+     bar(b,0,3.28,base-.43,0,3.28,front+.06,.073)||
+     bar(b,s*.045,3.30,base-.436,s*.795,4.022,front+.071,.023))return 'base'
  }
  return null
 }
 
 // Tile heights including the painted keys. Ignore individual stripes.
 function ground(x,z){
- const dx=Math.abs(x-24),dz=Math.abs(z-34)
- if(z<19){
-  const depth=Math.abs(z-14.95),key=Math.abs(x-28.46)
+ const dx=Math.abs(x-mid),dz=Math.abs(z-center)
+ if(z<layout.joint){
+  const depth=Math.abs(z-east.z),key=Math.abs(x-(mid+side-2.9))
   if(key<=2.885&&depth<=2.08)return .118
-  if(key<=2.9&&depth<=2.45)return .113
-  if(dx<=7.36&&depth<=3.61)return floor
-  if(dx<=7.8&&depth<=4.05)return .102
-  if(dx<=7.93&&Math.abs(z-14.86)<=4.14)return .084
+  if(key<=2.9&&depth<=2.45)return .116
+  if(dx<=side&&depth<=layout.practiceEnd)return floor
+  if(dx<=edge&&z>=layout.top)return .102
+ }else if(z<=layout.bottom&&dx<=edge){
+  const length=baseline-rimOffset+4.22
+  const key=Math.abs(dz-(baseline-length/2))
+  if(dx<=2.08&&key<=(length-.03)/2)return .118
+  if(dx<=2.45&&key<=length/2)return .116
+  if(dx>=layout.corner&&dx<=side&&dz<=baseline&&
+     dz>=rimOffset-Math.sqrt(layout.arc**2-layout.corner**2))return .111
+  return floor
  }
- if(dx<=2.08&&Math.abs(dz-11.1)<=2.885)return .118
- if(dx<=2.45&&Math.abs(dz-11.1)<=2.9)return .113
- if(dx<=7.36&&dz<=14)return floor
- if(dx<=7.8&&dz<=15)return .102
- if(dx<=7.93&&dz<=15.18)return .084
- if(x>=33.495)return .093
- return .01
+ if(dx<=edge+.13&&z>=layout.top-.18&&z<=layout.bottom+.18)return .084
+ if(x>=32.505)return .093
+ return .078
 }
 
-const escaped=b=>b.x<15.7||b.x>33.4||b.z<10.5||b.z>49.5
+const escaped=b=>b.x<mid-edge-.5||b.x>fenceX+.4||b.z<layout.top-.4||b.z>layout.bottom+.5
 const point=b=>({x:b.x,y:b.y,z:b.z})
 export function previewShot(station=shotStations[0],settings={}){
  const b=release(station,settings)

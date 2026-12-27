@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {PerspectiveCamera,Vector3} from 'three'
 import fence from '../fence-camera.json' with {type:'json'}
+import apron from '../apron-camera.json' with {type:'json'}
 import tiles from '../tiles-camera.json' with {type:'json'}
 import {local,school,spots,campusLift} from '../places.js'
 
 for(const [slug,data,median,worst,checks] of [
- ['fence',fence,2.90,4.15,[27.94,44.91,57.72,28.15]],
- ['tiles',tiles,37.26,79.22,[92.11,75.99]]
+ ['fence',fence,.98,3.61,[2.18,19.63,6.52,3.14]],
+ ['tiles',tiles,9.99,26.96,[60.82,15.97]],
+ ['apron',apron,2.92,8.90,[73.03,50.01]]
 ])test(slug+' projects the published marks from the actual walking pose',()=>{
  const [,,[x,z,h,yaw,tilt],,vfov,aspect]=spots.find(s=>s[1]===slug)
  const cam=new PerspectiveCamera(vfov,aspect,.16,24000)

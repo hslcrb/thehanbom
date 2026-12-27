@@ -11,7 +11,7 @@ test('school GLB and simulation agree on painted floor, clear bore and tube cent
  const {scene}=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')
  scene.updateMatrixWorld()
  const down=(x,z)=>new Raycaster(new Vector3(x,5,z),new Vector3(0,-1,0)).intersectObject(scene)
- for(const z of [30,14.95]){
+ for(const z of [30,court.east.z]){
   const tile=down(20,z).find(({object})=>object.material.name==='SportBlue')
   assert.ok(Math.abs(tile.point.y-court.floor)<.001)
  }
@@ -111,7 +111,7 @@ test('low shots rebound from the padded stanchion and eastern fence',()=>{
  const g=basketballPractice(2)
  g.shoot({yaw:-Math.PI/2,elevation:.22,speed:9})
  g.update(.32)
- assert.ok(g.fence&&g.ball.vx<0&&g.ball.x<33-court.radius)
+ assert.ok(g.fence&&g.ball.vx<0&&g.ball.x<31-court.radius)
  g.update(1)
  assert.equal(g.result.reason,'fence')
  g.reset(0)

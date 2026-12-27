@@ -189,7 +189,7 @@ test('both south-facing flights reach the stage and leave the rear brick path op
  }
  assert.ok(blocked(-7.83,6.67),'flag pole')
  assert.ok(blocked(0,11.32),'front wall')
- assert.ok(blocked(24,19.52)&&blocked(24,48.48),'hoop bases')
+ assert.ok(blocked(24.9,26.34)&&blocked(24.9,48.46),'hoop bases')
  assert.equal(campusLift(-3.4,51.18),.56)
  assert.equal(campusLift(-3.4,46.5),0)
 })

@@ -22,9 +22,9 @@ test('the main and side courts share the local projection, including the transve
  assert.deepEqual(materials,new Set(surfaces))
  scene.updateMatrixWorld(true)
  for(const [x,z,name] of [
-  [18,12,'SportBlue'],[28.46,14.95,'SportKey'],[28.46,12.65,'SportRust'],
-  [16.45,16,'SportEdge'],[20,19.04,'SportEdge'],[18,33,'SportBlue'],
-  [24,22.3,'SportKey'],[24,45.7,'SportKey'],[26.3,22.3,'SportRust'],[30,48.5,'SportEdge']
+  [21,14,'SportBlue'],[27.55,18.8,'SportKey'],[27.55,16.5,'SportRust'],
+  [19.2,16,'SportEdge'],[20,24.34,'SportEdge'],[21,33,'SportBlue'],
+  [24.9,29.8,'SportKey'],[24.9,45,'SportKey'],[27.2,29.8,'SportRust'],[30,47,'SportEdge']
  ]){
   const hit=new Raycaster(new Vector3(x,1,z),new Vector3(0,-1,0),0,1).intersectObjects(slabs)[0]
   assert.equal(hit?.object.material.name,name,'floor at '+x+', '+z)

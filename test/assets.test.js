@@ -150,8 +150,8 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    assert.equal(rear.object.material.name,'Ivory')
    assert.ok(rear.distance>2&&rear.distance<2.2)
   }
-  for(const z of [19.52,48.48]){
-   const stand=hit(24,1.98,z,0,-1,0)
+  for(const z of [26.34-.46,48.46+.46]){
+   const stand=hit(24.9,1.98,z,0,-1,0)
    assert.ok(stand.point.y>.25)
   }
   for(const a of [-5.3,5.3]){

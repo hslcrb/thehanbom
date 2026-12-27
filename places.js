@@ -8,6 +8,8 @@ import profile from './school-profile.json' with {type:'json'}
 import sashes from './sashes-camera.json' with {type:'json'}
 import southwest from './southwest-camera.json' with {type:'json'}
 import fence from './fence-camera.json' with {type:'json'}
+import layout from './court-layout.json' with {type:'json'}
+import apron from './apron-camera.json' with {type:'json'}
 import tiles from './tiles-camera.json' with {type:'json'}
 import stage from './stage-camera.json' with {type:'json'}
 import portal from './gate-camera.json' with {type:'json'}
@@ -94,7 +96,7 @@ export const spots=[
  ['칠보산 동쪽 전경','chilbo',[-3345,-76,45,-1.054,-.067],null,32],
  ['권선로 상가','rear',rearView,null,58],
  ['본관 시계와 현관','clock',campusView(3.6,26.7,1.73,.137,.277),null,52],
- ['농구 코트 안쪽','court-floor',campusView(17.2,31.2,1.73,-.655,.073),null,57],
+ ['농구 코트 안쪽','court-floor',campusView(20.03,36.25,1.73,-.62,.073),null,57],
  ['운동장에서 본 현관','field',campusView(...field.pose),null,field.pose[5],16/9],
  ['관람석 벽돌길','brick-walk',campusView(-22.9,5.13,1.73,-1.545,.032),null,67],
  ['단상 옆 계단','steps',campusView(-7.25,5.26,1.73,-2.075,-.107),null,70],
@@ -126,7 +128,8 @@ export const spots=[
  ...passageViews(campusView),
  ...starfieldViews,
  ...libraryViews,
- ...frontageViews
+ ...frontageViews,
+ ['연습 코트 옆 잔디길','apron',campusView(...apron.pose),null,apron.pose[5],900/506]
 ]
 
 export function replaced([h,x,z]){
@@ -245,7 +248,7 @@ function frontBlocked(a,b){
  if(x>6.29&&x<6.74&&b>7.06&&b<=11.6)return true
  if(x<4.34&&b>10.92&&b<11.88)return true
  if(x>3.86&&x<4.34&&b>9.87&&b<11.73)return true
- if(x>8.89&&x<(a<0?37.62:32.45)&&b>7.21&&b<11.1)return true
+ if(x>8.89&&x<(a<0?37.62:32.45)&&b>7.21&&b<(a<0?11.1:10.01))return true
  if(x>6.45&&x<6.98&&b>6.98&&b<7.81)return true
  if(b>7.53&&b<8.05&&x>(a<0?37.32:32.12)&&x<(a<0?38.92:33.7))return true
  if(Math.abs(x-3.95)<.61&&b<2.06)return true
@@ -289,8 +292,9 @@ export function landmarkCollision(x,z){
  annexBlocked(a,b)||gateBlocked(a,b)||
  (Math.abs(b-63.2)<.98&&Math.abs(Math.abs(a-55.5)-4.5)<.98)||
  (Math.abs(b-63.2)<.56&&a>=-55&&a<=62.22&&(a<52.93||a>58.07))||
- (Math.abs(a-33)<.33&&b>=10.9&&b<=52.5)||
- (Math.abs(a-24)<.85&&Math.abs(Math.abs(b-34)-14.48)<1.05)
+ (Math.abs(a-layout.fenceX)<.33&&b>=layout.posts[0]-.2&&b<=layout.posts.at(-1)+.2)||
+ (a>layout.fenceX&&a<layout.fenceX+.72&&layout.posts.some((v,i)=>i%2===0&&Math.abs(v-b)<.27))||
+ (Math.abs(a-layout.x)<.85&&Math.abs(Math.abs(b-layout.z)-layout.cartOffset)<1.05)
 }
 
 export function step(x,z,dx,dz,blocked){

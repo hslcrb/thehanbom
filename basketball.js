@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {basketballPractice,basketballCourt,shotGuide,shotStations,previewShot} from './basketball-physics.js'
+import layout from './court-layout.json' with {type:'json'}
 import {basketballBall} from './basketball-ball.js'
 
 const {clamp,degToRad,radToDeg,smoothstep}=T.MathUtils
@@ -267,7 +268,7 @@ export function courtGame(campus,low){
   }
   const h=Math.max(0,ball.position.y-.23)
   shadow.position.set(ball.position.x,.144,ball.position.z)
-  shadow.visible=ball.position.x>16.2&&ball.position.x<31.8&&ball.position.z<49&&ball.position.z>10.9
+  shadow.visible=Math.abs(ball.position.x-layout.x)<layout.edge&&ball.position.z<layout.bottom&&ball.position.z>layout.top
   shadow.scale.setScalar(.41+.48*h)
   shadow.material.uniforms.alpha.value=.5/(1+2.6*h)
   pitch=T.MathUtils.damp(pitch,aim,flight<.4?12:7,dt)

@@ -298,7 +298,7 @@ async function start(){
  select.add(new Option('장소 이동',-1))
  const classroomIds=[...indoorViews,...hallViews].map(([,slug])=>spots.findIndex(s=>s[1]===slug))
  const mallIds=starfieldViews.map(v=>spots.indexOf(v)),readingIds=libraryViews.map(v=>spots.indexOf(v))
- const groups=[['한봄고등학교',[0,...classroomIds,...frontageViews.map(v=>spots.indexOf(v)),20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['스타필드 수원',[...mallIds,...readingIds]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
+ const groups=[['한봄고등학교',[0,...classroomIds,...frontageViews.map(v=>spots.indexOf(v)),20,9,43,47,41,44,45,19,10,67,68,spots.findIndex(s=>s[1]==='apron'),42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['스타필드 수원',[...mallIds,...readingIds]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
