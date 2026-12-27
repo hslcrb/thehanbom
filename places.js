@@ -87,10 +87,13 @@ export function landmarkCollision(x,z){
  const hall=hallX> -69.98&&hallX< -50.94&&b>12.83&&b<53.9
  const annex=a> -49.29&&a< -40.35&&b>40.62&&b<54.78
  const lockers=hallX> -51.14&&hallX< -48.62&&b>15.1&&b<41.8
+ const parkingColumn=[43.2,47.3,51.38].some(x=>Math.abs(x-a)<.43)&&
+   [42.2,47.38,52.54].some(z=>Math.abs(z-b)<.45)
+ const eastWing=a>37.5&&a<=52.5&&b>8&&b<53.24&&(b<41.24||a<42.38||parkingColumn)
  const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
  return hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
  (Math.abs(a)<6&&b<4&&b>0)||
- (a>37.5&&a<53&&b>8&&b<54)||
+ eastWing||
  (Math.abs(b-63.2)<.48&&a>=-55&&a<=55&&(a<40||a>47))||
  (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
  (Math.abs(b-65.55)<.23&&Math.abs((a-29.9)/3.25-Math.round((a-29.9)/3.25))<.072&&Math.abs(a-29.9)<3.49)||

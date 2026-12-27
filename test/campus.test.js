@@ -44,3 +44,8 @@ test('school stop roof stays off the driving lane and the entrance stays walkabl
  assert.equal(blocked(33,63.2),true,'new fence')
  for(let a=23;a<47;a+=.1)assert.equal(blocked(a,67.5),false)
 })
+
+test('the south bays of the east wing open to the gate between parking columns',()=>{
+ for(let b=42;b<63;b+=.1)assert.equal(blocked(45,b),false,b)
+ for(const p of [[43.2,52.54],[47.3,47.38],[51.38,42.2],[45,39],[39,52]])assert.equal(blocked(...p),true)
+})

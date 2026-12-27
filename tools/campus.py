@@ -362,7 +362,26 @@ for i in range(21):
   F.extend([(n+3,n+2,n+1,n),(n+4,n+5,n+6,n+7)])
   M.extend([list(palette).index('Canvas')]*2);UV.extend([(0,0)]*8)
 box('Panel',45,31,3.4,14,44,4.6)
-box('Recess',45,31,0,9,44,3.4)
+# The last three bays are an open undercroft visible from the gate.
+box('Recess',45,25,0,9,32,3.4)
+box('Panel',40.1,47,.035,4.15,12,3.36)
+box('Metal',40.1,53.04,.22,3.67,.073,2.8)
+for x in [38.95,40.14,41.33]:
+ box('Glass',x,53.11,1,.99,.095,1.76)
+ box('Foil',x,53.18,2.31,.98,.046,.077)
+for x in (43.2,47.3,51.38):
+ for y in (42.2,47.38,52.54):
+  box('Stone',x,y,.018,.48,.52,3.38)
+  box('Dark',x,y,.04,.51,.55,1.04)
+  for i in range(3):
+   box('Gold',x,y+.284,.17+i*.323,.49,.031,.14)
+   for n in range(len(V)-8,len(V)):
+    a,v,h=V[n];V[n]=(a,v,h+(a-x)*.39)
+  box('Frame',x,y,2.98,.65,.66,.4)
+for x in (45.25,49.34):
+ box('White',x,47,.024,.079,11.52,.014)
+ box('White',x,56.43,.024,.079,3.75,.014)
+for y in [42.1,47.38,52.5]:box('Panel',46.9,y,3.07,9.96,.45,.32)
 box('Panel',38,5,4,6,10,3)
 box('Red',45,20,8,14,22,4.55)
 box('Red',45,42,8,14,22,3.45)
@@ -393,8 +412,19 @@ for j in range(11):
  box('Glass',37.88,y,4.35,.24,3.78 if j<6 else 1.14,1.8)
  if j in (1,2,3,4,6,7):box('Glass',37.88,y,8.47,.24,3.57,1.95)
  for z in (4.35,8.47):box('Frame',37.72,y,z,.09,.061,1.91)
-for x in (40,43,46,49):
- for z in (4.55,8.5):box('Glass',x,53.15,z,2.35,.11,1.85)
+# Street-facing elevation. Metal mullions, concrete sills and shades.
+for level,xs in enumerate([(39.27,41.4,43.53,45.66,47.79,49.92),(40,42.25,44.5)]):
+ for i,x in enumerate(xs):
+  z=4.55+level*4.01
+  w=1.12 if i in (0,5) else 1.41
+  box('Metal',x,53.041,z,w+.13,.157,1.92)
+  for j in (-1,1):
+   box('Curtain' if (j+i)%4==0 else 'Glass',x+j*w*.255,53.148,z+.071,w*.47,.069,1.78)
+  box('Foil',x,53.188,z+1.47,w+.055,.053,.078)
+  box('Frame',x,53.14,z-.06,w+.28,.37,.081)
+for x in [38.5,50.77]:rod('Stainless',(x,53.18,3.4),(x,53.18,11.94),.052)
+box('Metal',45,53.06,3.31,14.12,.33,.111)
+for i in range(20):box('Dusty',46.76+i*.26,53.069,8.05,.054,.07,3.37)
 for j in range(7):
  y=37+j*2
  box('Frame',45,y,11.56,1.3,1.4,1.1)
