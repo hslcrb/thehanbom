@@ -1,3 +1,4 @@
+import {stationView,stationWalkView,stationHallView} from './station.js'
 // Coordinates on the Suwon grid: metres east and south of 126.97 E, 37.26 N.
 export const school={x:-55,z:68,angle:.16}
 export const palace={x:3870,z:-2428,angle:0}
@@ -17,7 +18,7 @@ function campusView(a,b,alt,yaw,pitch){
 // name, permalink, camera pose (X,Z,height above ground,yaw,pitch), map pin
 export const spots=[
  ['한봄고등학교','hanbom',[-76,146,23,-.26,-.195],[-55,68]],
- ['수원역','station',[2920,-500,144,1.1,-.54],[2665,-620]],
+ ['수원역','station',stationView,[2665,-623]],
  ['화성행궁','haenggung',[4030,-2374,76,1.23,-.44],[3820,-2460]],
  ['팔달문','paldalmun',[4164,-1890,22,.245,-.22],[4148,-1954]],
  ['수원시청','city-hall',[5220,-155,150,.05,-.56],[5200,-380]],
@@ -32,7 +33,9 @@ export const spots=[
  ['경기장 잔디 구장','pitch',[stadium.x,stadium.z,1.73,1.49,.09]],
  ['신대호수','sindae',[9150,-2600,56,-.2,-.26],[9190,-2850]],
  ['원천호수 산책로','boardwalk',[8153,-1818,1.73,.63,-.08]],
- ['신풍루','sinpungnu',[3960,-2427,1.73,1.51,.13]]
+ ['신풍루','sinpungnu',[3960,-2427,1.73,1.51,.13]],
+ ['수원역 광장','station-plaza',stationWalkView],
+ ['수원역 대합실','station-hall',stationHallView]
 ]
 
 export function replaced([h,x,z]){

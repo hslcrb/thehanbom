@@ -1,3 +1,4 @@
+import {station,stationFootprint,stationClear,stationBlocked,stationLift} from './station.js'
 import {motoring} from './motoring.js'
 import {horizon} from './horizon.js'
 import {football} from './football.js'
@@ -78,6 +79,7 @@ async function start(){
  // destinations reuses the same decoded scenes.
  const buildings=[]
  const venues=[
+  {site:station,file:'station'},
   {site:gate,file:'paldal'},
   {site:stadium,file:'stadium'},
   {site:palace,file:'palace'}
@@ -116,7 +118,7 @@ async function start(){
  place(model,school)
  const roads=streets()
  terrain(scene,height,roads.shader,prefix)
- const blocked=(x,z)=>landmarkCollision(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
   const [usage,raw]=await Promise.all([fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),fetchAsset('/suwon.json').then(r=>r.json())])
@@ -125,18 +127,18 @@ async function start(){
   if(labels.length!==raw.length)throw new Error('OSM usage index is out of sync')
   const types=new Map()
   raw.forEach((path,i)=>{if(path[0]>0)types.set(path,labels[i])})
-  const data=raw.filter(item=>!replaced(item))
+  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item))
   roads.index(data)
   auto.index(raw)
   stream=city(scene,height,data.filter(p=>!palaceFootprint(p)),types)
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,9,10,11,12]],['수원시',[8,3,2,16,1,4,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,9,10,11,12]],['수원시',[8,3,2,16,1,17,18,4,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -145,7 +147,7 @@ async function start(){
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
  const game=football(scene,height)
- const auto=motoring(scene,loader,height,blocked,file=>fetchAsset(file).then(r=>r.json()))
+ const auto=motoring(scene,loader,height,(x,z)=>blocked(x,z)||stationLift(x,z)>0,file=>fetchAsset(file).then(r=>r.json()))
  let field='campus',lastScore=0
  function showMatch(playing){
   document.body.classList.toggle('playing',playing)
@@ -343,7 +345,7 @@ async function start(){
   if(!auto.active){
    const [lateral,forward]=local(p.x,p.z)
    const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
-   p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z):0)
+   p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z):0)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }
   // Preserve depth precision on the high overview without clipping at ground level.

@@ -1,3 +1,4 @@
+import {station,stationLocal} from './station.js'
 import {gate,stadium,school,palace} from './places.js'
 import * as T from 'three'
 const clamp=T.MathUtils.clamp
@@ -18,6 +19,15 @@ export function elevation(data){
    const r=Math.hypot((i%513)*40-5120-site.x,Math.floor(i/513)*40-10240-site.z)
    if(r<edge)grid[i]=T.MathUtils.lerp(base,grid[i],T.MathUtils.smoothstep(r,radius,edge))
   }
+ }
+ // One level datum for the concourse, forecourt and rail platforms.
+ const platform=sample(station.x,station.z)
+ for(let i=0;i<grid.length;i++){
+  const x=(i%513)*40-5120,z=Math.floor(i/513)*40-10240
+  if(Math.abs(x-station.x)>420||Math.abs(z-station.z)>420)continue
+  const [u,v]=stationLocal(x,z)
+  const edge=Math.max(-222-u,u-136,-138-v,v-96,0)
+  if(edge<86)grid[i]=T.MathUtils.lerp(platform,grid[i],T.MathUtils.smoothstep(edge,41,86))
  }
  const palaceBase=sample(palace.x,palace.z)
  for(let i=0;i<grid.length;i++){
