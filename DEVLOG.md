@@ -88,3 +88,11 @@ for model in Hanbom Palace Paldalmun Stadium; do
   blender -b "tools/$model.blend" -t 4 --python-exit-code 1 -P tools/render_scene.py
 done
 ```
+
+## 13 · 원경과 실행 화면
+
+![창문과 외장재를 조정한 한봄고 정면](docs/views/front.jpg)
+
+WebGL 실행 화면에서 하늘 파노라마의 원래 지평선이 수원 지형과 맞닿아 이중 능선처럼 보였다. 새 셰이더는 지평선 근처에서 하늘을 안개 색으로 혼합한다. 시가지에서는 높이 25m 이상으로 모델링된 건물을 주변 건물보다 최대 2.6km 더 먼 곳까지 표시한다. 같은 구역에 가까워지면 원경용 건물을 일반 건물과 함께 다시 그리고 이전 메시를 해제한다. 25m는 표시 기준이며 실측을 의미하지 않는다.
+
+[학교와 수원 주요 지점의 웹 실행 화면](README.md)은 Chromium의 WebGL 2 소프트웨어 렌더링에서 촬영했다. 학교·경기장의 재생성 결과를 GLB와 바이트 단위로 대조했고, 네 Blender 파일을 별도 폴더에 복사해 카메라, 조명, 이미지 내장을 확인했다. 노을과 구름, 식생은 연출된 요소다.
