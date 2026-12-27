@@ -91,7 +91,7 @@ export const spots=[
  ['편의점 동쪽 횡단보도','signal',campusView(85.29,80.6,1.73,.203,.134),null,59],
  ['보관대 안쪽','rack',campusView(45.79,66.62,1.73,.534,-.264),null,57],
  ['삼거리 위에서 본 한봄고','southwest',campusView(...southwest.pose),null,southwest.pose[5],700/455],
- ['카페 동쪽 출입구','cafe',campusView(94.9,31.24,1.73,2.589,.163),null,62]
+ ['카페 동쪽 출입구','cafe',campusView(95.12,32.65,1.73,2.382,.22),null,62]
 ]
 
 export function replaced([h,x,z]){
@@ -247,7 +247,7 @@ export function landmarkCollision(x,z){
  const westDoors=Math.abs(a+41.13)<1.96&&b>0&&b<1.56
  if(frontageBlocked(a,b))return true
  if(a>79.24&&a<88.78&&b>34.88&&b<53.97)return true
- if(a>88.4&&a<89.96&&b>35.52&&b<42.24)return true
+ if(a>88.4&&a<89.96&&b>37.908&&b<42.24)return true
  if(Math.abs(a-84.23)<1&&Math.abs(b-57.137)<.26)return true
  return westDoors||net||hall||annex||lockers||shade||mainBlocked(a,b)||
  frontBlocked(a,b)||

@@ -85,6 +85,12 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
   assert.equal(hit(40.87,2,65.02,0,-1,0).object.material.name,'Cabinet')
   assert.equal(hit(43.18,5.92,65,0,0,-1).object.material.name,'Livery')
   assert.equal(hit(47.5,2,65.7,0,0,-1).object.material.name,'Stainless')
+  // The service door and the glazed awning must remain separate bays.
+  const eastDoor=hit(92,1.62,36.93,-1,0,0)
+  assert.equal(eastDoor.object.material.name,'Smoke')
+  assert.ok(eastDoor.distance>3&&eastDoor.distance<3.5)
+  assert.equal(hit(89.24,1.82,40.12,0,1,0).object.material.name,'Teal')
+  assert.equal(hit(84.1,3.22,56,0,0,-1).object.material.name,'Silicate')
   // Ten front grilles between the roof headhouses. The number refers to
   // the reconstruction only, as the school photo hides the back of the roof.
   for(const [mid,n] of [[-25.4,2],[-15.3,3],[10.8,3],[21.1,2]]){

@@ -267,3 +267,18 @@ test('the southwest view keeps the street checks separate from the 16 campus lan
  assert.equal(fit.at(-1).toFixed(2),'16.36')
  assert.deepEqual(view.checks.map(error).map(n=>n.toFixed(2)),['19.53','36.01'])
 })
+
+test('the café encloses its address pin, with both east walkways open at street level',()=>{
+ const x=(126.9703525-126.97)*88700,z=(37.26-37.2591179)*111000
+ assert.equal(landmarkCollision(x,z),true)
+ for(const [a,b] of [[88.66,36.71],[89.62,39.67],[81.65,58.97],[86.81,58.97]])assert.ok(blocked(a,b))
+ for(let b=32;b<62;b+=.12)for(const a of [77.1,91,94.14]){
+  assert.equal(blocked(a,b),false)
+  const p=position(a,b)
+  assert.equal(schoolPlantingBlocked(p.x,p.z),false)
+ }
+ for(const b of [29.83,38.64,47.35,56.01]){
+  const p=position(97.312,b)
+  assert.ok(schoolPlantingBlocked(p.x,p.z))
+ }
+})

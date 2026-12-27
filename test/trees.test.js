@@ -29,16 +29,20 @@ test('Hanbom keeps its gate clear and instances the bark and crown together',t=>
   assert.equal(wood.material.map.name,'/tree-bark.webp')
   assert.equal(leaves.material.map.name,'/leaf-cluster.webp')
   assert.equal(wood.count,31)
-  assert.equal(eastWood.count,24)
+  assert.equal(eastWood.count,28)
   assert.deepEqual(eastWood.instanceMatrix.array,eastLeaves.instanceMatrix.array)
   for(let j=0;j<18;j++){
     const a=eastWood.instanceMatrix.array
     const x=a[16*j+12]+55,z=a[16*j+14]-68
     assert.ok(x*.987-z*.159>61.5&&x*.159+z*.987<47)
   }
-  for(let j=18;j<24;j++){
+  for(let j=18;j<eastWood.count;j++){
     const a=eastWood.instanceMatrix.array
     assert.ok(schoolPlantingBlocked(a[16*j+12],a[16*j+14]))
+    if(j>=24){
+      const x=a[16*j+12]+55,z=a[16*j+14]-68
+      assert.ok(Math.abs(x*Math.cos(.16)-z*Math.sin(.16)-97.312)<.01)
+    }
   }
   assert.deepEqual(wood.instanceMatrix.array,leaves.instanceMatrix.array)
   for(let i=0;i<wood.count;i++){

@@ -81,6 +81,20 @@ def build(box,rod,arc,V,F,M,UV,palette):
     box('Verdigris',88.464,36.892,.193,.18,3.183,5.127)
     for i in range(20):
         box('Foil',88.567,36.888,2.57+.132*i,.031,3.153,.018)
+    # Vertical green sign to the right of the curved vestibule. Reorient
+    # the planar letters so their fronts point east and the text reads north.
+    def east(text,x,b,h,w,t,mat):
+        first=len(V)
+        lettering(text,0,0,h,w,t,mat,V,F,M,UV,palette)
+        for k in range(first,len(V)):
+            u,v,z=V[k]
+            V[k]=(x-v,u-b,z)
+    box('Pole',88.613,36.9,4.72,.107,2.97,.44)
+    east('CAFE IN WECA',88.671,36.9,4.94,2.814,.249,'Ivory')
+    for i,word in enumerate(('ROASTING','BRUNCH','PASTA','1:1 CLASS')):
+        east(word,88.593,36.87,3.47-.208*i,1.119,.13,'Ivory')
+    box('Rack',88.71,36.88,4.231,.353,.26,.092)
+    box('Ivory',88.826,36.88,4.198,.086,.185,.034)
     box('Dark',88.587,37.14,.111,.08,1.833,2.36)
     box('Smoke',88.636,37.14,.129,.055,1.677,2.265)
     box('GateSteel',88.71,37.57,.858,.102,.052,.77)
@@ -96,20 +110,50 @@ def build(box,rod,arc,V,F,M,UV,palette):
         box('Frame',88.463,y,5.86,.153,1.511,2.257)
         box('LabPane',88.557,y,5.949,.081,1.417,2.08)
         box('Frame',88.611,y,6.724,.056,1.429,.07)
-    for y in (35.85,37.36,38.87,40.38,41.89):
-        box('GateSteel',89.017,y,.05,1.122,.108,2.94)
+    # Sliding entrance underneath the awning. Leave the recessed cafe
+    # door in view at the northern end of the awning.
+    for y in (38.52,41.89):
+        box('GateSteel',89.034,y,.05,1.122,.108,2.94)
         box('Glass',89.049,y,.194,1.057,.125,2.654)
         box('Frost',89.049,y,.192,1.057,.135,.773)
-    for j in range(4):
-        y=36.605+j*1.51
-        box('Glass',89.552,y,.153,.092,1.401,2.722)
-        box('Frost',89.608,y,.145,.035,1.398,.845)
-        box('Stainless',89.611,y,2.381,.061,1.398,.036)
-    arc('Teal',89.18,38.87,2.968,1.765,6.186,.371)
-    for y in (35.79,38.87,41.94):
+    for j in range(3):
+        y=39.081+j*1.123
+        box('Glass',89.552,y,.153,.092,1.041,2.722)
+        box('Frost',89.608,y,.145,.035,1.063,.845)
+        box('Blue',89.65,y,.147,.049,1.078,.307)
+        box('Stainless',89.611,y,2.381,.061,1.094,.036)
+    for y in (40.09,40.25):
+        rod('GateSteel',(89.77,y,.982),(89.77,y,1.664),.024)
+        for z in (.998,1.645):
+            rod('Zinc',(89.58,y,z),(89.77,y,z),.016)
+    for b in (36.251,37.997):
+        box('Rack',88.689,b,.133,.111,.061,2.349)
+    box('Zinc',88.743,37.136,.056,.824,1.961,.073)
+    box('GateSteel',88.856,38.178,.071,.445,.394,1.526)
+    box('Teal',89.084,38.178,.249,.018,.351,1.248)
+    for k in range(6):
+        box('Gold',89.103,38.178,.637+k*.12,.018,.258,.024)
+    arc('Teal',89.18,40.2,2.968,1.765,3.515,.371)
+    for y in (38.47,40.2,41.94):
         arc('Foil',89.18,y,3.003,1.785,.064,.371)
-    for y in (36.18,37.41,39.41,41.47):
-        box('Metal',89.697,y,.08,.061,.054,2.916)
+    for y in (38.498,39.636,40.704,41.91):
+        box('GateSteel',89.62,y,.08,.107,.074,2.916)
+    box('Zinc',89.637,40.17,2.832,.271,3.53,.136)
+    for y in (41.979,49.58):
+        rod('Rack',(88.718,y,.112),(88.718,y,9.451),.064)
+        for z in (1.32,4.78,7.33):
+            box('Zinc',88.623,y,z,.244,.172,.054)
+    # Shallow pavement with tree grates and longitudinal guidance blocks.
+    box('Interlock',96.067,42.76,-.12,5.911,32,.22)
+    box('Tactile',94.14,42.76,.101,.291,32,.012)
+    for k in range(4):
+        box('Gold',94.04+k*.067,42.76,.112,.034,32,.005)
+    for y in (29.83,38.64,47.35,56.01):
+        box('Rack',97.312,y,.101,1.074,1.219,.021)
+        for j in range(10):
+            box('Zinc',96.861+.101*j,y,.122,.031,1.153,.015)
+    for i in range(32):
+        box('PierPale',98.992,27.26+i,-.094,.175,.993,.197)
     # Parking apron and white bay edges. Footprints are estimates.
     for x in (80.36,82.94,85.52,88.1):
         box('Ivory',x,58.73,.032,.083,4.85,.007)

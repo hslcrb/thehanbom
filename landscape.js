@@ -179,6 +179,7 @@ function treePrototype(wind,variant,shared) {
 // Local coordinates in the Blender school frame. The line of crowns, the
 // lower bushes and the gaps between groups are estimates from the views
 // across the court and the May 2019 stage photographs. See docs/trees.md.
+const cafeTrees=[29.83,38.64,47.35,56.01]
 const southTrees=[
   [-37.4,60.8,7.3,1.19],[-32.8,61.1,8.4,1.34],[-27.3,60.5,9.6,1.21],
   [-22.7,61.6,8.1,1.25],[-16.3,61.75,7.6,1.16],[-10.4,61.2,8.9,1.13],
@@ -209,13 +210,14 @@ const frontBeds=[[6.78,11.68],[13.8,25.36],[27.45,32.27]]
 const cos=Math.cos(school.angle),sin=Math.sin(school.angle)
 const world=(a,b)=>[school.x+a*cos+b*sin,school.z-a*sin+b*cos]
 export function schoolPlantingBlocked(x,z){
-  if(x< -90||x>31||z<60||z>145)return false
+  if(x< -90||x>53||z<60||z>145)return false
   const [a,b]=local(x,z)
   if(Math.abs(a-39.51)<1.18&&Math.abs(b+.17)<.54)return true
   if(b>.55&&b<3){
     if(Math.abs(b-1.13)<.49&&frontBeds.some(([l,r])=>Math.abs(a)>l&&Math.abs(a)<r))return true
     return frontTrees.some(([u,v])=>Math.abs(a-u)<.84&&b>1.56&&b<v+.38)
   }
+  if(a>96.8&&a<97.83)return cafeTrees.some(y=>Math.hypot(a-97.312,b-y)<.43)
   if(a>60)return Math.hypot(a-74.87,b-63.14)<.44||(Math.abs(a-61.47)<.62&&b>56.63&&b<62.54)
   if(b<57.2||b>66)return false
   if(a>=36&&a<49.94&&Math.abs(b-63.14)<.26)return true
@@ -356,6 +358,7 @@ export function landscape(scene,height,data,avoid=()=>false){
   for(const [a,b,h,w] of [[61.42,58.76,5.7,.87],[74.87,63.14,8.53,.96],
                           [61.47,57.25,1.54,1.26],[61.47,59.72,1.74,1.18],
                           [61.47,60.86,1.34,1.24],[61.47,62,1.29,1.17]])plant(...world(a,b),h,w)
+  for(const [i,y] of cafeTrees.entries())plant(...world(97.312,y),8.41+.73*Math.sin(i*7),.944)
   for(const path of data){
     const k=path[0]
     if(k!=='g'&&!(k<=-11))continue
