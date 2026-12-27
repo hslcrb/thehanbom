@@ -9,7 +9,7 @@ const published = (dir,pattern) => readdirSync(dir).filter(file=>pattern.test(fi
 const bundles = {
   'hanbom-blender': [
     ...models(['Hanbom','Stadium','Palace','Paldalmun','Station','Vehicle']),
-    'tools/render_scene.py', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/bays.py', 'tools/school_profile.py',
+    'tools/render_scene.py', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
     ...docs(['bays','goalposts','portico','court','east','corner','station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water'])
   ],
