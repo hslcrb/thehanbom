@@ -1,3 +1,4 @@
+import {reliefHaze} from './ridges.js'
 import {facade} from './facade.js'
 import {gwonseonLocal,gwonseon} from './gwonseon.js'
 import {roofTint,roofDetail} from './roofs.js'
@@ -69,7 +70,7 @@ export function terrain(scene,height,shader,prefix){
   const map=new T.TextureLoader().load(prefix+'map'+i+j+'.webp')
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   const ground=new T.Mesh(geom,new T.MeshLambertMaterial({map}))
-  ground.material.onBeforeCompile=shader;ground.position.set(x,0,z);ground.receiveShadow=true;scene.add(ground)
+  ground.material.onBeforeCompile=s=>{shader(s);reliefHaze(s)};ground.position.set(x,0,z);ground.receiveShadow=true;scene.add(ground)
  }
 }
 // Cache the mapped lane edges in 40 m cells. Only low-rise houses in the
