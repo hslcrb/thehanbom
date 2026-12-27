@@ -40,3 +40,17 @@ def courses(key,nx,ny,brick):
 
 courses('rampart',11,15,False)
 courses('battlement',18,33,True)
+
+rng=np.random.default_rng(1796)
+# Packed decomposed granite, sparse aggregate and warm worn paths.
+dust=field(.51)*.114+field(3)*.038+field(18)*.052+field(47)*.047
+base=np.array([175,144,108])
+grit=(1+dust[:,:,None])*base
+for _ in range(1650):
+    i,j=rng.integers(0,n,2)
+    r=rng.uniform(.69,3.02)
+    u,v=np.ogrid[-4:5,-4:5]
+    cover=np.clip(r-np.sqrt((u*.78)**2+(v*1.14)**2),0,1)
+    spots=(i+u)%n,(j+v)%n
+    grit[spots]*=(1+cover*(rng.uniform(-.41,.33)-.055*u))[:,:,None]
+Image.fromarray(np.clip(grit,0,255).astype('uint8')).save('public/tread.webp',quality=87)
