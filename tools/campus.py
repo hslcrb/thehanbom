@@ -119,14 +119,59 @@ def disk(mat,x,y,z,r,depth):
  b.context.object.data.materials.append(b.data.materials[mat])
 disk('Metal',0,.59,11,.64,.21);disk('White',0,.72,11,.59,.07)
 box('Dark',0,.78,11,.055,.04,.57);box('Dark',.2,.78,11,.44,.04,.055)
-disk('Red',25.8,.54,18.93,.79,.2);disk('White',25.8,.68,18.93,.59,.08)
-for i in range(8):
- a=i*math.pi/4
- disk('Red',25.8+.34*math.sin(a),.74,18.93+.34*math.cos(a),.11,.06)
+# Use a maroon shield outline and petals in relief, not a flat disk.
+profile=[(-.695,.72),(-.36,.69),(0,.77),(.36,.69),(.695,.72),(.64,-.15),(.5,-.45),(.23,-.67),(0,-.8),(-.23,-.67),(-.5,-.45),(-.64,-.15)]
+for layer,(scale,mat) in enumerate([(1,'Red'),(.882,'White'),(.785,'Red')]):
+ for i,(x,z) in enumerate(profile):
+  a,h=profile[(i+1)%len(profile)]
+  n=len(V)
+  V.extend([(25.8+u*scale,-.61-layer*.01,18.94+v*scale) for u,v in [(0,0),(a,h),(x,z)]])
+  F.append((n,n+1,n+2));M.append(list(palette).index(mat));UV.extend([(0,0)]*3)
+for i in range(6):
+ a=i*math.pi/3
+ disk('White',25.8+.245*math.sin(a),.652,19.03+.245*math.cos(a),.104,.051)
+disk('Gold',25.8,.65,19.03,.094,.06)
 font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=2.4;font.extrude=.04
 font.font=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
 obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(32.6,-.62,18.36);obj.rotation_euler.x=math.pi/2
 obj.data.materials.append(b.data.materials['Red']);b.context.view_layer.objects.active=obj;obj.select_set(True);b.ops.object.convert(target='MESH')
+# On the north elevation the name appears in light lettering on the red
+# parapet. The two glazed vertical strips sit in a dark, recessed wall.
+for side in (-1,1):
+ box('Red',side*36,-19.22,18.16,20.15,.36,1.88)
+ for col in (-1,1):
+  box('Glass',side*21+col*1.91,-11.88,1.04,1.23,.31,15.8)
+  for j in range(15):box('Metal',side*21+col*1.91,-12.09,1.35+1.04*j,1.31,.08,.085)
+ box('Metal',side*21,-11.44,0,9.76,.68,19.5)
+ box('Red',side*12,-11.34,18.16,8.22,.67,1.88)
+box('White',0,-15,.1,16,8.5,19.38)
+box('Red',0,-19.35,17.96,16,.43,1.61)
+box('Glass',0,-19.6,.19,7.25,.29,18.81)
+for k in range(-3,4):box('Frame',k*1.14,-19.79,.16,.072,.064,18.95)
+for k in range(11):box('Metal',0,-19.77,.49+k*1.75,7.34,.11,.072)
+for side in (-1,1):
+ box('White',side*3.74,-19.75,.08,.45,.51,19.32)
+ for k in range(3):box('Frame',side*36,-19.7,20.18+.28*k,20.19,.039,.042)
+ for k in range(11):box('Frame',side*36-10+k*2,-19.7,19.97,.049,.049,.79)
+rear=obj.copy()
+rear.data=obj.data.copy();rear.name='North lettering'
+rear.data.materials[0]=b.data.materials['White']
+rear.location=(35.1,19.52,18.55);rear.rotation_euler.z=math.pi
+b.context.collection.objects.link(rear)
+# Side windows below the parapet wrap toward the red stair tower.
+for side in (-1,1):
+ box('White',side*46.09,-12.3,0,.18,13.3,18.18)
+ box('Red',side*46.14,-12.3,17.7,.19,13.5,1.7)
+ box('Glass',side*46.22,-12.43,.12,.15,1.31,17.63)
+ for k in range(5):
+  for y in [-14.77,-17.41]:
+   box('Glass',side*46.27,y,k*3.64+1,.16,2.35,1.7)
+   for w in (-1,0,1):box('Frame',side*46.38,y+w*.58,k*3.64+1,.047,.048,1.73)
+   box('Frame',side*46.38,y,k*3.64+2.22,.065,2.4,.058)
+ for k in range(15):box('Metal',side*46.35,-12.43,1.15+k*1.08,.06,1.4,.065)
+ for k in range(11):box('Frame',side*46,-19+k*2,19.38,.06,.06,.78)
+ for k in range(3):box('Frame',side*46,-9,19.53+.28*k,.05,20,.04)
+
 def arc(mat,x,y,h,w,d,rise,along=False):
  for i in range(16):
   a=i/8-1;c=(i+1)/8-1
@@ -195,6 +240,26 @@ for j in range(3):
  for y in (49,52):box('Glass',-38.9,y,1+j*3.5,.2,1.7,2)
 # East wing. Corrugated gable over the northern span, then a recessed
 # service terrace. The ground floor is set back behind the columns.
+# Gym stair tower, lower storage doors and exposed railings.
+box('Mint',-41.3,53,0,6.65,4.49,12.14)
+box('White',-41.3,55.26,10.42,6.71,.1,1.8)
+for x in [-42.7,-39.9]:
+ box('Glass',x,55.38,10.83,.19,.08,.19)
+ for k in range(3):
+  box('Glass',x,55.31,1.02+3.3*k,1.66,.11,1.98)
+  box('Frame',x,55.42,1.02+3.3*k,.09,.09,2.06)
+for x in range(-61,-45,2):
+ box('Frame',x,55.12,13.83,.06,.072,.78)
+for k in range(3):box('Frame',-53,55.13,13.91+.28*k,16,.06,.045)
+for z in range(1,13):box('Teal',-53,55.07,z,16,.028,.032)
+for j in range(6):
+ y=22+j*4.7
+ box('Teal',-41.91,y,.01,1.13,4.61,2.87)
+ box('Green',-41.28,y,.07,.12,4.43,2.75)
+ box('Glass',-41.19,y,1.16,.075,1.79,1.23)
+ for h in range(4):box('Metal',-41.13,y,1.17+h*.37,.041,1.86,.04)
+ box('Stainless',-41.21,y+1.57,.96,.14,.053,.29)
+box('Green',-41.55,33.75,2.87,1.96,28.46,.24)
 box('Panel',45,31,3.4,14,44,4.6)
 box('Recess',45,31,0,9,44,3.4)
 box('Panel',38,5,4,6,10,3)

@@ -140,7 +140,7 @@ async function start(){
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,9,10,11,12]],['수원시',[8,3,2,16,1,17,18,4,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,9,19,10,11,12]],['수원시',[8,3,2,16,1,17,18,4,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))

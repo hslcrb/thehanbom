@@ -35,7 +35,8 @@ export const spots=[
  ['원천호수 산책로','boardwalk',[8153,-1818,1.73,.63,-.08]],
  ['신풍루','sinpungnu',[3960,-2427,1.73,1.51,.13]],
  ['수원역 광장','station-plaza',stationWalkView],
- ['수원역 대합실','station-hall',stationHallView]
+ ['수원역 대합실','station-hall',stationHallView],
+ ['본관 북측','north',campusView(14,-102,16,Math.PI-.145,-.064)]
 ]
 
 export function replaced([h,x,z]){
@@ -71,7 +72,7 @@ export function landmarkCollision(x,z){
  if(Math.abs(x+55)>110||Math.abs(z-68)>110)return false
  const [a,b]=local(x,z)
  return (Math.abs(a)<47&&b<.6&&b>-20)||
- (Math.abs(a)<6&&b<4&&b>0)||(a< -42&&a>-64&&b>14&&b<56)||
+ (Math.abs(a)<6&&b<4&&b>0)||(a> -42&&a< -37.7&&b>46&&b<55.3)||(a< -42&&a>-64&&b>14&&b<56)||
  (a>37.5&&a<53&&b>8&&b<54)||
  (Math.abs(b-58)<.44&&a>=-55&&a<=55&&(a<40||a>47))||
  (Math.abs(a-33)<.33&&b>=18&&b<=50)||(Math.abs(a)<39&&Math.abs(a)>6&&b>7&&b<11)
