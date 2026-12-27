@@ -1,3 +1,4 @@
+import {landscape} from './landscape.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {city,elevation,terrain} from './city.js'
@@ -16,8 +17,8 @@ async function start(){
  const height=elevation(new Int16Array(buf)),base=height(-55,68)
  sky.colorSpace=T.SRGBColorSpace;sky.mapping=T.EquirectangularReflectionMapping
  scene.background=scene.environment=sky;scene.environmentIntensity=.58
- scene.fog=new T.FogExp2(0xdddeda,.00065)
- const sun=new T.DirectionalLight(0xffe4bf,2.25),hemi=new T.HemisphereLight(0xd8eaff,0xffdeb2,.72)
+ scene.fog=new T.FogExp2(0xafbec4,.00065)
+ const sun=new T.DirectionalLight(0xffe4bf,3.1),hemi=new T.HemisphereLight(0xd8eaff,0xffdeb2,.72)
  scene.add(sun,hemi,sun.target)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
  Object.assign(sun.shadow.camera,{left:-105,right:105,top:105,bottom:-105,near:1,far:500})
@@ -30,8 +31,8 @@ async function start(){
   if(o.material.name==='Grass')o.material.color.set(0x82ae64)
  })
  terrain(scene,height)
- let stream=()=>{}
- fetch('/suwon.json').then(r=>r.json()).then(data=>{stream=city(scene,height,data)})
+ let stream=()=>{},trees=()=>{}
+ fetch('/suwon.json').then(r=>r.json()).then(data=>{stream=city(scene,height,data);trees=landscape(scene,height,data)})
  const spots=[['한봄고등학교',-55,68],['수원역',2560,-708],['화성행궁',3826,-2575],['팔달문',4135,-1960],['수원시청',5117,-324],['만석공원',2469,-4585],['수원월드컵경기장',5896,-3043],['광교호수공원',8039,-1818],['수원 전경',4800,0]]
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
@@ -45,7 +46,7 @@ async function start(){
  function jump(i){
   const [name,x,z]=spots[i];mode(false)
   p.set(x+(i?0:25),0,z+(i===8?3600:i?220:78))
-  yaw=i?0:.31;alt=i===8?7200:i?184:26;pitch=i===8?-1.09:i?-.68:-.22
+  yaw=i?0:.31;alt=i===8?7200:i?184:19;pitch=i===8?-1.09:i?-.68:-.15
   $('#place').textContent=name;select.value=-1
  }
  jump(0)
@@ -64,9 +65,9 @@ async function start(){
  }
  $('#light').onclick=e=>{
   evening=!evening;e.currentTarget.textContent=evening?'◐　노을':'☀　오후'
-  sun.color.set(evening?0xff9955:0xffe4bf);sun.intensity=evening?1.55:2.25
+  sun.color.set(evening?0xff9955:0xffe4bf);sun.intensity=evening?1.8:3.1
   scene.backgroundIntensity=evening?.45:1;scene.environmentIntensity=evening?.28:.58
-  scene.fog.color.set(evening?0xe7a588:0xdddeda);hemi.intensity=evening?.38:.72
+  scene.fog.color.set(evening?0xe7a588:0xafbec4);hemi.intensity=evening?.38:.72
  }
  window.onkeydown=e=>{if(!e.target.matches('select')&&!$('dialog[open]')){keys.add(e.code);if(e.code==='KeyH')jump(0)}}
  window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
@@ -105,7 +106,7 @@ async function start(){
   cam.rotation.set(pitch,yaw,0,'YXZ')
   scene.fog.density=.00065/(1+alt/470)
   sun.target.position.set(p.x,p.y-alt,p.z);sun.position.copy(sun.target.position).add(new T.Vector3(98,evening?42:140,88))
-  stream(p,Math.min(3800,1300+alt))
+  trees(p);stream(p,Math.min(3800,1300+alt))
   $('#coords').textContent=(37.26-p.z/111000).toFixed(5)+'° N   '+(126.97+p.x/88700).toFixed(5)+'° E'
   $('output').textContent='지상 '+Math.round(alt)+' m'
   $('#map').style.backgroundPosition='calc(50% - '+((p.x-5120)/12.8)+'px) calc(50% - '+p.z/12.8+'px)'

@@ -53,9 +53,9 @@ box('Metal',0,3.05,.36,8.8,.24,18)
 for i in range(7):
  for j in range(9):box('Glass',1.2*(i-3),3.2,.4+j*1.95,1.14,.12,1.87)
 box('Dark',0,3.34,14,10,.2,2.65)
-font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=1.32;font.extrude=.04
+font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=2.24;font.extrude=.04
 font.font=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
-obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(0,-3.48,14.74);obj.rotation_euler.x=math.pi/2
+obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(0,-3.48,14.55);obj.rotation_euler.x=math.pi/2
 obj.data.materials.append(b.data.materials['Gold']);b.context.view_layer.objects.active=obj;obj.select_set(True);b.ops.object.convert(target='MESH')
 box('Metal',0,5,3.95,14,6,.36)
 for x in (-6,6):box('Stone',x,7,0,.5,.5,4)
