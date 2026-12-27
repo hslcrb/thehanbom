@@ -46,3 +46,11 @@ Geofabrik South Korea 261226 자료에서 한봄고 부지(302048376), 본관과
 - Contains modified Copernicus Sentinel data (2026). [Sentinel-2 L2A 52SCG 2026-05-31 TCI](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/52/S/CG/2026/5/S2B_52SCG_20260531_0_L2A/TCI.tif) → `/tmp/suwon.tif`. Earth Search가 보고한 전체 타일의 운량은 약 0.007%다.
 - © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [WorldCover 10m v200](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [N36E126 Map](https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N36E126_Map.tif) → `/tmp/land.tif`. 토지 분류를 색상 혼합에 사용했다.
 - 앞서 생성한 suwon.json과 두 TIFF를 준비하고 rasterio, numpy, Pillow로 `python tools/atlas.py`를 실행한다. OSM 파생 지도는 ODbL 1.0이다. osmium과 shapely로 `python tools/outline.py`를 실행하면 [수원시 경계](https://www.openstreetmap.org/relation/2409182) 전체가 변환 영역 안에 있는지 검사하고 지도 윤곽을 만든다. 24개 경계 선분을 결합했다. 첫 좌표 기준 시내 건물 37,081동, 도로·보행로 15,409구간이다. 경계 포함 검사는 개별 시설의 누락이나 오차를 검증하지 않는다.
+
+## 09 · 문루와 경기장, 수변 산책로
+
+- [팔달문](docs/paldal.md) 주변의 일반 건물 17개를 걸러내고 전용 모델을 놓았다. 홍예 중앙을 걸어서 지날 수 있다. 회전교차로의 차량 통행과 실제 출입 통제는 반영하지 않았다.
+- [빅버드](docs/stadium.md)는 경기장 지붕 두 곳의 지도 형상을 교체했다. 경기장 전체 조망 외에 잔디에서 관중석을 볼 수 있는 시점이 있다.
+- [수원 호수](docs/water.md) 여섯 곳의 수위와 외곽선을 맞추고, 물에 들어가지 않으면서 산책교 위를 걸을 수 있도록 했다.
+- [Poly Haven Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) CC0 하늘을 추가했다. 노을 모드의 광원과 색은 연출이며 특정 날짜의 실제 기상은 아니다.
+- 지도에 시 경계와 지점을 표시했다. 카메라 버튼으로 UI를 제외한 장면을 로컬에 저장한다. 지점마다 주소 조각이 있어 같은 시점으로 다시 들어올 수 있다.
