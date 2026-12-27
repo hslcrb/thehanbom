@@ -38,3 +38,11 @@ Geofabrik South Korea 261226 자료에서 한봄고 부지(302048376), 본관과
 
 ## 07 · 사진과 비슷한 시점으로 이동
 장소 목록에 본관 정면, 농구장, 체육관, 교문을 추가했다. 사진에서 보이는 지붕선과 건물 간격을 현장에서 비교할 수 있도록 고도와 방향을 지정했다. 운동장 남쪽 울타리와 농구장 펜스, 관람석 일부에 보행 제한을 적용했다. 현관 계단에서는 시선 높이도 변한다.
+
+## 08 · 위성 영상과 행정 경계
+
+이전 지형은 고도만으로 평지와 산을 칠해서 서수원 농경지와 시가지가 비슷하게 보였다. 이제 같은 위치의 Sentinel-2 RGB를 10m 격자로 투영한다. 토지 피복에 따라 색을 조절하고 OSM 도로와 수계를 겹친다. 위성 자료로 건물 외벽이나 현재 공사 상황을 판별할 수는 없다.
+
+- Contains modified Copernicus Sentinel data (2026). [Sentinel-2 L2A 52SCG 2026-05-31 TCI](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/52/S/CG/2026/5/S2B_52SCG_20260531_0_L2A/TCI.tif) → `/tmp/suwon.tif`. Earth Search가 보고한 전체 타일의 운량은 약 0.007%다.
+- © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [WorldCover 10m v200](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [N36E126 Map](https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N36E126_Map.tif) → `/tmp/land.tif`. 토지 분류를 색상 혼합에 사용했다.
+- 앞서 생성한 suwon.json과 두 TIFF를 준비하고 rasterio, numpy, Pillow로 `python tools/atlas.py`를 실행한다. OSM 파생 지도는 ODbL 1.0이다. osmium과 shapely로 `python tools/outline.py`를 실행하면 [수원시 경계](https://www.openstreetmap.org/relation/2409182) 전체가 변환 영역 안에 있는지 검사하고 지도 윤곽을 만든다. 24개 경계 선분을 결합했다. 첫 좌표 기준 시내 건물 37,081동, 도로·보행로 15,409구간이다. 경계 포함 검사는 개별 시설의 누락이나 오차를 검증하지 않는다.
