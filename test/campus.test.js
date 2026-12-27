@@ -45,10 +45,21 @@ test('school stop roof stays off the driving lane and the entrance stays walkabl
  for(let b=55;b<80;b+=.1)assert.equal(blocked(55.5,b),false,'gate at '+b)
  assert.equal(blocked(27.7,64.8),true,'bench')
  assert.equal(blocked(29.9,65.55),true,'middle post')
- assert.equal(blocked(35.6,66.62),true,'lamp')
+ assert.equal(blocked(47.5,64.66),true,'lamp')
  assert.equal(blocked(33,63.2),true,'new fence')
  for(const a of [51,60])for(const b of [62.5,63.8])assert.equal(blocked(a,b),true,'gate pier')
  for(let a=23;a<47;a+=.1)assert.equal(blocked(a,67.5),false)
+})
+
+test('cycle stands, the opposite platform and lamp posts leave room for walking',()=>{
+ for(const p of [[39.5,63.87],[44.2,64.35],[40.87,65.02],[48.66,64.78],[20,78.93],
+   [19.7,79.62],[89.92,75.13],[91.68,62.37]])assert.ok(blocked(...p),p.join())
+ for(const p of [[35.6,66.62],[22.07,78.5],[47,64.48],[45.79,66.62],[70.68,65.9]]){
+  assert.ok(!blocked(...p),p.join())
+ }
+ for(let a=23;a<97;a+=.11)for(const d of [-5,5]){
+  assert.equal(blocked(a,73.02-.04466*(a+5.71)+d),false,a)
+ }
 })
 
 test('the covered aisle and east footpath stay open the length of the bays',()=>{
@@ -231,9 +242,9 @@ test('the west door has clearance under its curved visor and a solid entrance',(
 
 test('the gate forecourt has a walking line past the cars and the shop planting',()=>{
  for(const [a,b] of [[41,60.6],[48.4,59.6],[65.89,61.87],[72.37,62.27],
-                    [61.45,58.5],[61.19,63.86],[62.46,65.79],[70.68,65.9]]){
+                    [61.45,58.5],[61.19,63.86],[62.46,64.15],[70.68,63.65]]){
   assert.equal(blocked(a,b),true,a+','+b)
  }
- for(let a=55.5;a<74;a+=.1)assert.equal(blocked(a,64.75),false,a)
+ for(let a=55.5;a<74;a+=.1)assert.equal(blocked(a,64.56),false,a)
  for(let b=58;b<65;b+=.1)assert.equal(blocked(62.95,b),false,b)
 })

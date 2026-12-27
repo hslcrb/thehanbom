@@ -3,7 +3,7 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import east_wing, basketball, portico, goalposts, gatehouse, field_shelter, webtoon
+import east_wing, basketball, portico, goalposts, gatehouse, field_shelter, webtoon, frontage, bus_shelter
 from school_profile import elevation, bay, lift
 from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -62,11 +62,13 @@ palette.update(portico.colors)
 palette.update(gatehouse.colors)
 palette.update(field_shelter.colors)
 palette.update(webtoon.colors)
+palette.update(frontage.colors)
 finishes=east_wing.finishes(texture)
 finishes.update(basketball.finishes(texture))
 finishes.update(portico.finishes(texture))
 finishes.update(gatehouse.finishes(texture))
 finishes.update(field_shelter.finishes(texture))
+finishes.update(frontage.finishes(texture))
 finishes.update(Rose=surface,Siding=surface)
 finishes.update(dict(Grass=turf,Red=surface,Panel=surface,White=surface,Dusty=surface))
 for name,c in palette.items():
@@ -408,40 +410,8 @@ UV[-20:-16]=[(0,0),(1,0),(1,1),(0,1)]
 basketball.court(box,rod,circle,V,F,M,UV,palette)
 goalposts.build(rod)
 gatehouse.build(box,rod,V,F,M,UV,palette)
-# Dark curved shelter adjacent to the OSM 02085 bus stop, with a shallow seat.
-# The published site photo predates the red cladding on the east wing.
-arc('Metal',29.9,65.13,2.49,2.51,6.88,.23,True)
-for x in (26.65,29.90,33.15):
- for b0 in (64.34,65.55):
-  box('Metal',x,b0,.045,.099,.1,2.5)
-  box('Foil',x,b0,.02,.152,.164,.28)
- rod('Stainless',(x,64.34,2.12),(x,65.03,2.63),.047)
- box('Foil',x,65.12,2.4,.134,2.34,.094)
- arc('Stainless',x,65.13,2.568,2.53,.073,.23,True)
-box('Dark',29.9,66.36,2.47,6.95,.085,.186)
-for x in [27.44,29.79,32.141]:
- box('Frame',x,65.71,2.42,1.21,.193,.046)
-for x in [27.69,30.2,32.71]:
- box('Metal',x,64.81,.017,.121,.48,.42)
- rod('Stainless',(x,64.58,.36),(x,64.45,.91),.045)
-for z in [.43,.645,.792]:
- box('Wood',30.2,64.86 if z==.43 else 64.52,z,5.45,.49 if z==.43 else .075,.12)
-# Green municipal plaque and brushed metal notice-board frame.
-for x in [27.2,32.3]:
- box('Foil',x,64.37,1.06,1.01,.108,1.13)
- box('Frame',x,64.44,1.12,.9,.04,1.01)
- box('Teal',x,64.47,1.97,.9,.03,.161)
- for i in range(7):box('Metal',x,64.47,1.22+i*.1,.74,.03,.018)
-# Roadside lamp with a curved arm on the western side of the gate.
-rod('Stainless',(35.6,66.62,.03),(35.6,66.62,5.47),.071,10)
-rod('Metal',(35.6,66.62,.04),(35.6,66.62,.73),.119,10)
-for i in range(11):
- def bend(k):
-  a=(k/11)*math.pi
-  return 35.12+.48*math.cos(a),66.62,5.26+.36*math.sin(a)
- rod('Metal',bend(i),bend(i+1),.025,6)
-rod('Metal',(34.64,66.62,5.26),(34.64,66.62,5.08),.02)
-rod('Ivory',(34.64,66.62,5.08),(34.64,66.62,4.84),.137,12)
+bus_shelter.build(box,rod,arc,V,F,M,UV,palette)
+frontage.build(box,rod,arc,V,F,M,UV,palette)
 for x in range(-36,37,12):
  if -11<x<5:continue
  for a in (-1,1):box('Metal',x+a,55,0,.1,.5,.48)

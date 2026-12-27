@@ -216,7 +216,7 @@ export function schoolPlantingBlocked(x,z){
     if(Math.abs(b-1.13)<.49&&frontBeds.some(([l,r])=>Math.abs(a)>l&&Math.abs(a)<r))return true
     return frontTrees.some(([u,v])=>Math.abs(a-u)<.84&&b>1.56&&b<v+.38)
   }
-  if(a>60)return Math.hypot(a-74.87,b-65.86)<.44||(Math.abs(a-61.47)<.62&&b>56.63&&b<62.54)
+  if(a>60)return Math.hypot(a-74.87,b-63.14)<.44||(Math.abs(a-61.47)<.62&&b>56.63&&b<62.54)
   if(b<57.2||b>66)return false
   if(a>=36&&a<49.94&&Math.abs(b-63.14)<.26)return true
   for(const [left,right,line] of hedgeLines){
@@ -353,7 +353,7 @@ export function landscape(scene,height,data,avoid=()=>false){
     plant(-55+x*.987+(b+1.1)*.159,68-x*.159+(b+1.1)*.987,2.26+.53*Math.cos(i*7),1.56)
   }
   // Behind the east pier, a narrow bed follows the fence towards the shop.
-  for(const [a,b,h,w] of [[61.42,58.76,5.7,.87],[74.87,65.86,8.53,.96],
+  for(const [a,b,h,w] of [[61.42,58.76,5.7,.87],[74.87,63.14,8.53,.96],
                           [61.47,57.25,1.54,1.26],[61.47,59.72,1.74,1.18],
                           [61.47,60.86,1.34,1.24],[61.47,62,1.29,1.17]])plant(...world(a,b),h,w)
   for(const path of data){

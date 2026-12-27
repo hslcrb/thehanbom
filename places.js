@@ -84,7 +84,11 @@ export const spots=[
  ['교문 표찰','gate-sign',campusView(58.73,65.93,1.73,-.57,-.008),null,51],
  ['본관 단상에서 본 그늘막','shade',campusView(stage.pose[0],stage.pose[1],stage.pose[2]-.8,...stage.pose.slice(3)),null,stage.pose[5],16/9],
  ['그늘막 목재 무대','deck',campusView(-2.3,53,1.73,-.045,.12),null,77],
- ['웹툰창작체험관 앞','webtoon',campusView(48.22,-.74,1.62,Math.PI/2,-.033),null,42]
+ ['웹툰창작체험관 앞','webtoon',campusView(48.22,-.74,1.62,Math.PI/2,-.033),null,42],
+ ['교문 옆 자전거 보관대','cycle',campusView(38.8,73.7,1.73,-.502,.098),null,48],
+ ['운동장 앞 횡단보도','crossing',campusView(-19.18,81.52,1.73,-.56,.066),null,61],
+ ['편의점 동쪽 횡단보도','signal',campusView(81.21,78.15,1.73,-.127,.102),null,64],
+ ['보관대 안쪽','rack',campusView(45.79,66.62,1.73,.534,-.264),null,57]
 ]
 
 export function replaced([h,x,z]){
@@ -128,9 +132,29 @@ function gateBlocked(a,b){
  if(b<55.7||b>66.5||a<38||a>75)return false
  if(parkBlocked(gateParking,a,b))return true
  if(a>60.77&&a<62.25&&b>56&&b<63.42)return true
- if(Math.hypot(a-61.19,b-63.86)<.627||Math.hypot(a-70.68,b-65.9)<.35)return true
- return Math.hypot(a-60.94,b-65.21)<.263||
-   (Math.abs(b-65.79)<.26&&[62.46,65.65,68.55].some(x=>Math.abs(a-x)<.26))
+ if(Math.hypot(a-61.19,b-63.86)<.627||Math.hypot(a-70.68,b-63.65)<.35)return true
+ return Math.abs(b-66.94+.04466*a)<.26&&[60.94,62.46,65.65,68.55].some(x=>Math.abs(a-x)<.26)
+}
+
+function shelter(a,b){
+ return (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
+  (Math.abs(b-65.55)<.23&&[26.65,29.9,33.15].some(u=>Math.abs(a-u)<.234))
+}
+function frontageBlocked(a,b){
+ if(b<61.8||b>81||a< -21||a>96)return false
+ if(shelter(a,b)||shelter(49.9-a,144.48-b))return true
+ if(schoolSignals.some(([u,v])=>Math.hypot(a-u,b-v)<.4))return true
+ if(a>39.19&&a<46.29&&b>63.42&&b<64.61)return true
+ if(Math.abs(a-40.87)<.62&&Math.abs(b-65.02)<.52)return true
+ if(Math.abs(a-44.61)<.46&&Math.abs(b-64.69)<.37)return true
+ const road=73.02-(a+5.71)*(a< -5.71?.0528:.04466)
+ if(Math.abs(Math.abs(b-road)-5.98)<.36){
+  const lamps=b<road?[-20,47.5]:[-10,83.25]
+  if(lamps.some(x=>Math.abs(a-x)<.36))return true
+ }
+ if(Math.abs(Math.abs(b-road)-5.81)>.262)return false
+ const posts=b<road?[48.66,49.32]:[84.6,86.65,89.01,92.12,94.6]
+ return posts.some(x=>Math.abs(a-x)<.262)
 }
 
 function mainBlocked(a,b){
@@ -216,15 +240,12 @@ export function landmarkCollision(x,z){
  const depth=Math.max(-35-a,a-7),across=Math.abs(b-35)
  const net=depth>-.25&&depth<1.53&&across<1.81&&(across>1.3||depth>.53)
  const westDoors=Math.abs(a+41.13)<1.96&&b>0&&b<1.56
- if(a>88&&a<93&&schoolSignals.some(([u,v])=>Math.hypot(a-u,b-v)<.4))return true
+ if(frontageBlocked(a,b))return true
  return westDoors||net||hall||annex||lockers||shade||mainBlocked(a,b)||
  frontBlocked(a,b)||
  annexBlocked(a,b)||gateBlocked(a,b)||
  (Math.abs(b-63.2)<.98&&Math.abs(Math.abs(a-55.5)-4.5)<.98)||
  (Math.abs(b-63.2)<.56&&a>=-55&&a<=62.22&&(a<52.93||a>58.07))||
- (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
- (Math.abs(b-65.55)<.23&&Math.abs((a-29.9)/3.25-Math.round((a-29.9)/3.25))<.072&&Math.abs(a-29.9)<3.49)||
- (Math.hypot(a-35.6,b-66.62)<.24)||
  (Math.abs(a-33)<.33&&b>=18&&b<=50)||
  (Math.abs(a-24)<.85&&Math.abs(Math.abs(b-34)-14.48)<1.05)
 }

@@ -75,6 +75,16 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    assert.equal(pivot.position.x,0)
    assert.ok(pivot.position.z>.74)
   }
+  // Separate bicycle canopy and two bus platforms. Cast into the final
+  // delivered mesh, through the spaces where the lamps and racks stand.
+  for(const [a,b] of [[29,65.22],[20.7,79.4],[43.55,64.14]]){
+   const roof=hit(a,1.73,b,0,1,0)
+   assert.ok(roof.point.y>2.22&&roof.point.y<2.91,'roof above head '+a)
+  }
+  assert.equal(hit(37.4,2,64.4,0,-1,0).object.material.name,'Interlock')
+  assert.equal(hit(40.87,2,65.02,0,-1,0).object.material.name,'Cabinet')
+  assert.equal(hit(43.18,5.92,65,0,0,-1).object.material.name,'Livery')
+  assert.equal(hit(47.5,2,65.7,0,0,-1).object.material.name,'Stainless')
   // Ten front grilles between the roof headhouses. The number refers to
   // the reconstruction only, as the school photo hides the back of the roof.
   for(const [mid,n] of [[-25.4,2],[-15.3,3],[10.8,3],[21.1,2]]){
