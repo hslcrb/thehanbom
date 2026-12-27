@@ -1,3 +1,4 @@
+import {cityHallView,cityHallWalkView} from './cityhall.js'
 import reference from './school-camera.json' with {type:'json'}
 import {stationView,stationWalkView,stationHallView} from './station.js'
 // Coordinates on the Suwon grid: metres east and south of 126.97 E, 37.26 N.
@@ -22,7 +23,7 @@ export const spots=[
  ['수원역','station',stationView,[2665,-623]],
  ['화성행궁','haenggung',[4030,-2374,76,1.23,-.44],[3820,-2460]],
  ['팔달문','paldalmun',[4164,-1890,22,.245,-.22],[4148,-1954]],
- ['수원시청','city-hall',[5220,-155,150,.05,-.56],[5200,-380]],
+ ['수원시청','city-hall',cityHallView,[5206,-381]],
  ['만석공원','manseok',[2760,-4168,38,.15,-.22],[2700,-4420]],
  ['수원월드컵경기장','bigbird',[stadium.x+168,stadium.z+221,155,.65,-.46],[stadium.x,stadium.z]],
  ['광교호수공원','gwanggyo',[8300,-1750,55,.14,-.22],[8270,-2040]],
@@ -38,7 +39,8 @@ export const spots=[
  ['수원역 광장','station-plaza',stationWalkView],
  ['수원역 대합실','station-hall',stationHallView],
  ['본관 북측','north',campusView(14,-102,16,Math.PI-.145,-.064)],
- ['한봄고 항공 시점','aerial',campusView(...reference.pose),null,reference.pose[5]]
+ ['한봄고 항공 시점','aerial',campusView(...reference.pose),null,reference.pose[5]],
+ ['수원시청 정문','city-hall-gate',cityHallWalkView]
 ]
 
 export function replaced([h,x,z]){

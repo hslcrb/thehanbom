@@ -1,3 +1,4 @@
+import {cityHall} from './cityhall.js'
 import {station,stationLocal} from './station.js'
 import {gate,stadium,school,palace} from './places.js'
 import * as T from 'three'
@@ -13,7 +14,7 @@ export function elevation(data){
   if(fu+fv<=1)return grid[i]*(1-fu-fv)+grid[i+1]*fu+grid[i+513]*fv
   return grid[i+514]*(fu+fv-1)+grid[i+513]*(1-fu)+grid[i+1]*(1-fv)
  }
- for(const [site,radius,edge] of [[school,142,225],[gate,85,130],[stadium,195,270]]){
+ for(const [site,radius,edge] of [[school,142,225],[cityHall,150,208],[gate,85,130],[stadium,195,270]]){
   const base=sample(site.x,site.z)
   for(let i=0;i<grid.length;i++){
    const r=Math.hypot((i%513)*40-5120-site.x,Math.floor(i/513)*40-10240-site.z)

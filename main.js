@@ -1,3 +1,4 @@
+import {cityHall,cityHallFootprint,cityHallClear,cityHallBlocked} from './cityhall.js'
 import {referencePanel} from './photos.js'
 import {sunlightPanel} from './sunlight.js'
 import {streetscape} from './crossings.js'
@@ -99,6 +100,7 @@ async function start(){
  const buildings=[]
  const venues=[
   {site:station,file:'station'},
+  {site:cityHall,file:'cityhall'},
   {site:gate,file:'paldal'},
   {site:stadium,file:'stadium'},
   {site:palace,file:'palace'}
@@ -138,7 +140,7 @@ async function start(){
  const roads=streets()
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
- const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
   const [usage,raw]=await Promise.all([fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),fetchAsset('/suwon.json').then(r=>r.json())])
@@ -147,18 +149,18 @@ async function start(){
   if(labels.length!==raw.length)throw new Error('OSM usage index is out of sync')
   const types=new Map()
   raw.forEach((path,i)=>{if(path[0]>0)types.set(path,labels[i])})
-  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item))
+  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!cityHallFootprint(item))
   roads.index(data)
   auto.index(raw)
   stream=city(scene,height,data.filter(p=>!palaceFootprint(p)),types)
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,19,10,11,12]],['수원시',[8,3,2,16,1,17,18,4,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,20,9,19,10,11,12]],['수원시',[8,3,2,16,1,17,18,4,21,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
