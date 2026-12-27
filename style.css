@@ -23,3 +23,49 @@
  #atlas p{font-size:11px}
  #frame{width:min(max(290px,65dvh),82vw)}
 }
+#scoreboard:not([hidden]),#actions:not([hidden]){position:fixed;z-index:2;display:flex;gap:14px;align-items:center;justify-content:center}
+#scoreboard{top:94px;left:50%;transform:translateX(-50%);background:#0b1e20de;white-space:nowrap;border:1px solid #fff4;border-radius:22px;padding:6px 6px 6px 16px;font-size:14px}
+#goals{color:#d7ffa1;font-size:19px;letter-spacing:-.03em}
+#actions{bottom:52px;right:3%}
+#swap{font-size:12px;padding:7px 10px}
+#kick{background:#cef791;color:#123228;font-size:20px;font-weight:bold;border-radius:100%;height:76px;width:76px}
+#kick:disabled{opacity:.44}
+.playing section,.playing aside,.playing footer span{display:none}
+.playing footer{justify-content:flex-end}
+.playing footer:before{content:'드래그로 조준　 ·　 스페이스 슛　 ·　 R 다시 놓기';margin-right:auto}
+@media(pointer:coarse),(max-width:750px){
+ .playing footer:before{display:none}
+ #actions{bottom:64px;right:5%}
+ #scoreboard{top:66px;font-size:12px}
+ #scoreboard:not([hidden]){gap:8px}
+ .playing #progress{top:116px}
+ #kick{width:64px;height:64px}
+ #reset{font-size:11px}
+}
+@media(max-width:410px){
+ .badge b{font-size:16px}
+ nav button{padding:8px}
+}
+@media(max-width:345px){
+ .badge{display:none}
+ header{display:flex;justify-content:space-between}
+}
+@media(min-aspect-ratio:1/1){
+ #scoreboard{left:3%;top:90px;transform:none;display:flex;flex-wrap:wrap;max-width:170px;padding:10px;border-radius:18px}
+ #scoreboard:not([hidden]){gap:6px 12px}
+ #match{flex-basis:100%;text-align:center}
+ #scoreboard[hidden]{display:none}
+}
+@media(max-height:500px){
+ #scoreboard{top:64px;font-size:12px}
+ #scoreboard:not([hidden]){width:140px}
+ #swap{font-size:11px;padding:5px 7px}
+ #goals{font-size:15px}
+ .playing footer:before{display:none}
+ .playing #progress{top:65px}
+ #actions{bottom:35px}
+}
+@media(max-width:600px){
+ .playing footer div{font-size:9px}
+ #actions{flex-direction:column;gap:7px}
+}

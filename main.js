@@ -1,3 +1,4 @@
+import {football} from './football.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {streets} from './streets.js'
@@ -131,7 +132,7 @@ async function start(){
   stream=city(scene,height,data.filter(p=>!palaceFootprint(p)),types)
   trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
-  if(walking&&blocked(p.x,p.z))land()
+  if(!game.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
@@ -144,7 +145,44 @@ async function start(){
  }
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
+ const game=football(scene,height)
+ let field='campus',lastScore=0
+ function showMatch(playing){
+  document.body.classList.toggle('playing',playing)
+  $('#scoreboard').hidden=$('#actions').hidden=!playing
+  $('#play').classList.toggle('on',playing)
+  $('#play').setAttribute('aria-pressed',String(playing))
+  $('#walk').classList.toggle('on',!playing&&walking)
+  $('#walk').setAttribute('aria-pressed',String(!playing&&walking))
+  if(!playing)game.end()
+ }
+ function resetPlayer([x,z,angle,tilt]){
+  p.set(x,height(x,z)+1.73,z)
+  yaw=angle;pitch=tilt;alt=1.73
+ }
+ function play(site){
+  field=site
+  const campus=site==='campus'
+  mode(true)
+  resetPlayer(game.start(field))
+  showMatch(true)
+  $('#match').textContent=$('#place').textContent=campus?'한봄고 운동장':'수원월드컵경기장'
+  $('#goals').textContent='0 골';lastScore=0
+  $('#kick').disabled=false
+  $('#swap').textContent=campus?'빅버드로':'한봄고로'
+  history.replaceState(null,'','#football-'+site)
+ }
+ $('#play').onclick=()=>{
+  if(!game.active)play(Math.hypot(p.x-stadium.x,p.z-stadium.z)<400?'stadium':'campus')
+ }
+ $('#kick').onclick=()=>game.kick(yaw,pitch)
+ $('#reset').onclick=()=>resetPlayer(game.reset())
+ $('#swap').onclick=()=>play(field==='campus'?'stadium':'campus')
  function mode(w){
+  if(game.active){
+   showMatch(false)
+   if(location.hash.startsWith('#football-'))history.replaceState(null,'',field==='campus'?'#hanbom':'#pitch')
+  }
   walking=w;$('#walk').classList.toggle('on',w);$('#fly').classList.toggle('on',!w)
   $('#walk').setAttribute('aria-pressed',String(w));$('#fly').setAttribute('aria-pressed',String(!w))
   pitch=w?0:-.38;alt=w?1.73:40
@@ -164,11 +202,16 @@ async function start(){
   $('#place').textContent=name;select.value=-1
   history.replaceState(null,'','#'+slug)
  }
- const initial=()=>jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
+ const initial=()=>{
+  if(location.hash==='#football-campus')play('campus')
+  else if(location.hash==='#football-stadium')play('stadium')
+  else jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
+ }
  initial();window.onhashchange=initial
  select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
+  if(game.active){mode(true);return}
   if(walking)return
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
   land()
@@ -182,6 +225,14 @@ async function start(){
  $('#light').onclick=()=>lighting(!evening)
  window.onkeydown=e=>{
   if(e.target.matches('select')||$('dialog[open]'))return
+  if(game.active&&['Space','KeyR'].includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat){
+    if(e.code==='Space')game.kick(yaw,pitch)
+    else resetPlayer(game.reset())
+   }
+   return
+  }
   keys.add(e.code)
   if(e.code==='KeyH')jump(0)
   if(e.code==='KeyM')$('#map').click()
@@ -269,6 +320,15 @@ async function start(){
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
+  if(game.active&&!$('dialog[open]')){
+   game.update(dt,p)
+   $('#kick').disabled=!game.near
+   if(lastScore!==game.score){
+    lastScore=game.score
+    $('#goals').textContent=lastScore+' 골'
+    $('#goals').animate([{transform:'scale(1.5)',color:'#fff'},{transform:'scale(1)'}],{duration:480})
+   }
+  }
   compass(p,alt,yaw)
   renderer.render(scene,cam)
   requestAnimationFrame(render)
