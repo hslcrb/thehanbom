@@ -27,8 +27,8 @@ mkdirSync('dist/downloads', {recursive:true})
 const checksums = []
 for (const [name, files] of Object.entries(bundles)) {
   const entries = Object.fromEntries(files.map(path => {
-    // Blender sources and JPEGs are already compressed.
-    const level = /\.(blend|jpg)$/.test(path) ? 0 : 6
+    // Compress binary metadata and meshes too. Store JPEGs as supplied.
+    const level = /\.jpg$/.test(path) ? 0 : 6
     return [name+'/'+path,[readFileSync(path),{level}]]
   }))
   // ZIP dates are local civil times. Keep the same bytes in every time zone.
