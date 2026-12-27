@@ -45,6 +45,14 @@ const bundles = {
     ...docs(['hoops','basketball','basketball-physics','basketball-ball','court','court-surface']),
     ...['basketball','basketball-corner','basketball-east','basketball-rim'].map(n=>'docs/views/'+n+'.jpg')
   ],
+  'starfield-blender': [
+    ...models(['Starfield','Library']),
+    'tools/starfield.py','tools/library_atrium.py','tools/library_reading.py','tools/library_shelves.py',
+    'tools/library_patterns.py','tools/library_light.py','tools/verify_library.py','tools/fit_library.py',
+    'library-reading.json','library-camera.json','library-path.js','starfield.js','library.js','library-render.js',
+    ...docs(['library','library-shelves','library-reading','starfield']),
+    ...['library','library-stairs','library-detail','library-sky','starfield','starfield-night','measure-library'].map(n=>'docs/views/'+n+'.jpg')
+  ],
   'passage-blender': [
     ...models(['Passage']),
     'tools/school_passage.py','tools/school_gallery.py','tools/school_corridor.py','tools/school_stairs.py',

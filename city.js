@@ -1,3 +1,4 @@
+import {starfield,starfieldLocal} from './starfield.js'
 import {foundations} from './fortress.js'
 import {railGrade} from './line-one.js'
 import {skyline} from './skyline.js'
@@ -54,6 +55,15 @@ export function elevation(data){
   const [u,v]=stationLocal(x,z)
   const edge=Math.max(-222-u,u-136,-138-v,v-96,0)
   if(edge<86)grid[i]=T.MathUtils.lerp(platform,grid[i],T.MathUtils.smoothstep(edge,41,86))
+ }
+ // Keep the Starfield steps continuous where triangles straddle the curb.
+ const mall=sample(starfield.x,starfield.z)
+ for(let i=0;i<grid.length;i++){
+  const x=(i%513)*40-5120,z=Math.floor(i/513)*40-10240
+  if(Math.abs(x-starfield.x)>270||Math.abs(z-starfield.z)>250)continue
+  const [u,v]=starfieldLocal(x,z)
+  const edge=Math.max(Math.abs(u)-128,-65-v,v-52,0)
+  if(edge<85)grid[i]=T.MathUtils.lerp(mall,grid[i],T.MathUtils.smoothstep(edge,53,85))
  }
  railGrade(grid,sample)
  const palaceBase=sample(palace.x,palace.z)

@@ -1,3 +1,5 @@
+import {starfieldViews} from './starfield.js'
+import {libraryViews} from './library-path.js'
 import {passageViews} from './passage.js'
 import {classroomViews} from './classroom-layout.js'
 import {fortressViews} from './fortress.js'
@@ -110,7 +112,9 @@ export const spots=[
  ['본관 앞 연습 코트','tiles',campusView(...tiles.pose),null,tiles.pose[5],900/506],
  ...fortressViews,
  ...classroomViews(campusView),
- ...passageViews(campusView)
+ ...passageViews(campusView),
+ ...starfieldViews,
+ ...libraryViews
 ]
 
 export function replaced([h,x,z]){

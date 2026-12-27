@@ -1,3 +1,6 @@
+import {starfield,starfieldViews,starfieldFootprint,starfieldLift,starfieldClear,starfieldBlocked} from './starfield.js'
+import {libraryViews} from './library-path.js'
+import {library,starfieldLights} from './library.js'
 import {classroom} from './classroom.js'
 import {hallViews} from './passage.js'
 import {indoorViews} from './classroom-layout.js'
@@ -157,6 +160,7 @@ async function start(){
   {site:station,file:'station'},
   {site:hwaseoStop,file:'hwaseo-stop'},
   {site:hwaseo,file:'hwaseo'},
+  {site:starfield,file:'starfield',lights:starfieldLights},
   {site:cityHall,file:'cityhall'},
   {site:gate,file:'paldal'},
   {site:stadium,file:'stadium'},
@@ -189,7 +193,8 @@ async function start(){
    failed ||= venue.state==='error'
   }
   const status=room.pending?'본관 실내 불러오는 중…':failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
-  if(progress.textContent!==status){progress.textContent=status;progress.hidden=!status}
+  if(progress.textContent!==status)progress.textContent=status
+  if(progress.hidden===!!status)progress.hidden=!status
  }
  const campusScene=model.scene,schoolMaterials=new WeakSet()
  function place(model,origin){
@@ -236,7 +241,7 @@ async function start(){
  const updatePosts=commandPosts(scene,height,low)
  const walls=ramparts(scene,height,low),falls=hwahongWater(scene,height,low)
  let feet=0
- const blocked=(x,z,level=0)=>fortressBlocked(x,z,level)||streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||hwaseoStopBlocked(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z,level=0)=>fortressBlocked(x,z,level)||streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||starfieldBlocked(x,z)||hwaseoStopBlocked(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  const footBlocked=(x,z)=>streetsideWalkBlocked(x,z)||blocked(x,z,feet)
  const cars=traffic(scene,height,low,(x,z)=>blocked(x,z)||railwayClear(x,z))
  let stream=()=>{},trees=()=>{}
@@ -258,11 +263,11 @@ async function start(){
    const count=attributes[i]&127
    if(count)levels.set(path,count)
   })
-  const data=raw.filter(item=>!fortressFootprint(item)&&!replaced(item)&&!stationFootprint(item)&&!hwaseoStopFootprint(item)&&!cityHallFootprint(item)&&!gwonseonFootprint(item))
+  const data=raw.filter(item=>!fortressFootprint(item)&&!replaced(item)&&!stationFootprint(item)&&!starfieldFootprint(item)&&!hwaseoStopFootprint(item)&&!cityHallFootprint(item)&&!gwonseonFootprint(item))
   // Overture provides these separate footprints without a use or floor count.
   // Assign low-rise cladding and keep the OSM-only driving graph unchanged.
   for(const path of infill){
-   if(fortressFootprint(path))continue
+   if(fortressFootprint(path)||starfieldClear(path[1],path[2]))continue
    types.set(path,(path[1]+path[2])%2===0?1:6)
    data.push(path)
   }
@@ -281,15 +286,16 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>fortressClear(x,z)||streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>fortressClear(x,z)||streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||starfieldClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
-  if(!room.active&&!hoops.active&&!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
+  if(!reading.active&&!room.active&&!hoops.active&&!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
  const classroomIds=[...indoorViews,...hallViews].map(([,slug])=>spots.findIndex(s=>s[1]===slug))
- const groups=[['한봄고등학교',[0,...classroomIds,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
+ const mallIds=starfieldViews.map(v=>spots.indexOf(v)),readingIds=libraryViews.map(v=>spots.indexOf(v))
+ const groups=[['한봄고등학교',[0,...classroomIds,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['스타필드 수원',[...mallIds,...readingIds]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -315,9 +321,13 @@ async function start(){
    history.replaceState(null,'','#clock')
   },
   turn:(a,t)=>{yaw=a;pitch=t;if(lens)viewAngle()},toSchool:()=>jump(spots.findIndex(s=>s[1]==='clock'))})
+ const reading=library({loader,renderer,low,base:height(starfield.x,starfield.z),
+  turn:(a,t)=>{yaw=a;pitch=t;if(lens)viewAngle()},
+  jump:slug=>jump(spots.findIndex(s=>s[1]===slug)),exit:()=>jump(mallIds[1])})
  const lobby=classroomIds[indoorViews.length]
  function visit(){jump(lobby);room.start()}
- $('#class-go').onclick=()=>jump(nearEntry()?lobby:classroomIds[0])
+ const nearMall=()=>Math.hypot(p.x-starfield.x,p.z-starfield.z)<257
+ $('#class-go').onclick=()=>jump(nearMall()?readingIds[0]:nearEntry()?lobby:classroomIds[0])
  function nearEntry(){
   if(!walking)return false
   const [x,z]=local(p.x,p.z)
@@ -376,6 +386,7 @@ async function start(){
  }
  $('#basketball').onclick=()=>{if(!hoops.active)practice()}
  function mode(w){
+  reading.leave()
   room.leave()
   feet=0
   tour.stop()
@@ -419,10 +430,12 @@ async function start(){
  function jump(i){
   const [name,slug,[x,z,h,angle,tilt]]=spots[i]
   const indoor=classroomIds.includes(i)
-  mode(indoor||h<2||slug==='suwon-platform'||slug==='hwaseo-platform'||slug==='hwahong-bridge')
+  const books=readingIds.includes(i)
+  mode(books||indoor||h<2||slug==='suwon-platform'||slug==='hwaseo-platform'||slug==='hwahong-bridge')
   if(spots[i][4])viewAngle(spots[i][4],spots[i][5])
   p.set(x,height(x,z)+h,z)
-  if(indoor)room.enter(slug)
+  if(books)reading.enter(slug)
+  else if(indoor)room.enter(slug)
   else if(walking&&footBlocked(p.x,p.z))land()
   yaw=angle;alt=walking&&h>=2?1.73:h;pitch=tilt
   $('#place').textContent=name;select.value=-1
@@ -472,7 +485,7 @@ async function start(){
  }
  initial();window.onhashchange=initial
  select.onchange=()=>{if(select.value==='-3')visit();else if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
- $('#fly').onclick=()=>room.active?jump(0):mode(false)
+ $('#fly').onclick=()=>reading.active?jump(mallIds[0]):room.active?jump(0):mode(false)
  $('#walk').onclick=()=>{
   if(room.active){room.manual();return}
   if(hoops.active||train.active||bus.active||game.active||auto.active){mode(true);return}
@@ -494,7 +507,7 @@ async function start(){
    if(!e.repeat)tour.toggle()
    return
   }
-  if(room.key(e)||hoops.key(e))return
+  if(reading.key(e)||room.key(e)||hoops.key(e))return
   if(train.active&&['Space','KeyC'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)(e.code==='Space'?train.togglePause():train.switchView())
@@ -568,6 +581,7 @@ async function start(){
  const walkBlocked=(x,z)=>footBlocked(x,z)||bus.blocks(x,z)||cars.blocks(x,z)
  function move(side,fwd){
   if(!side&&!fwd)return
+  if(reading.active){reading.move(side*.65,fwd*.65,yaw);return}
   if(room.active){room.move(side*.54,fwd*.54,yaw);return}
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)
   const z=clamp(p.z-side*Math.sin(yaw)-fwd*Math.cos(yaw),-10230,10230)
@@ -584,14 +598,19 @@ async function start(){
  }
  const clock=new T.Clock(),key=(a,b)=>Number(keys.has(a)||keys.has(b))
  $('#shot').onclick=()=>{
-  renderer.render(scene,cam)
+  if(reading.active)reading.render(cam,moment,sun)
+  else renderer.render(scene,cam)
   if(room.active)room.render(cam)
   const photo=document.createElement('canvas')
   photo.width=canvas.width;photo.height=canvas.height
   const ctx=photo.getContext('2d')
-  ctx.drawImage(canvas,0,0);ctx.fillStyle='#0009';ctx.fillRect(0,photo.height-28,photo.width,28)
-  ctx.fillStyle='white';ctx.font='11px sans-serif'
-  ctx.fillText('© OpenStreetMap contributors · Overture · Q. Shi et al. · Copernicus Sentinel (2026) · ESA WorldCover (2021) · twin.thehanbom.rhee.life',10,photo.height-10,photo.width-20)
+  ctx.drawImage(canvas,0,0)
+  // Only the standalone atrium has no map or city data in the image.
+  if(!reading.active){
+   ctx.fillStyle='#0009';ctx.fillRect(0,photo.height-28,photo.width,28)
+   ctx.fillStyle='white';ctx.font='11px sans-serif'
+   ctx.fillText('© OpenStreetMap contributors · Overture · Q. Shi et al. · Copernicus Sentinel (2026) · ESA WorldCover (2021) · twin.thehanbom.rhee.life',10,photo.height-10,photo.width-20)
+  }
   const link=document.createElement('a')
   link.download='수원-'+$('#place').textContent+'.jpg'
   link.href=photo.toDataURL('image/jpeg',.94);link.click()
@@ -629,6 +648,18 @@ async function start(){
    move(side*speed/length,fwd*speed/length)
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
   }
+  // The enclosed library fills the viewport. Do not redraw the entire city behind it.
+  if(reading.active){
+   alt=reading.update(p)
+   cam.rotation.set(pitch,yaw,0,'YXZ')
+   $('#class-go').hidden=true
+   progress.hidden=!reading.pending
+   if(reading.pending)progress.textContent='별마당도서관 불러오는 중…'
+   compass(p,alt,yaw)
+   reading.render(cam,moment,sun)
+   requestAnimationFrame(render)
+   return
+  }
   if(room.active){
    room.update(paused?0:dt,p,moment,sun)
    alt=p.y-campusScene.position.y
@@ -637,7 +668,7 @@ async function start(){
    const [lateral,forward]=local(p.x,p.z)
    const stair=walking?campusLift(lateral,forward):0
    feet=walking?fortressLift(p.x,p.z,feet,height):0
-   p.y=height(p.x,p.z)+alt+stair+feet+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z)+hwaseoStopLift(p.x,p.z):0)
+   p.y=height(p.x,p.z)+alt+stair+feet+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z)+hwaseoStopLift(p.x,p.z)+starfieldLift(p.x,p.z):0)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }
   // Preserve depth precision on the high overview without clipping at ground level.
@@ -659,9 +690,9 @@ async function start(){
   updateWire(p.x,p.z,alt)
   updateVenues()
   $('#class-go').hidden=room.active||game.active||hoops.active||tour.active||auto.active||train.active||bus.active||
-   p.distanceTo(campusScene.position)>112
+   !nearMall()&&p.distanceTo(campusScene.position)>112
   if(!$('#class-go').hidden){
-   const label=nearEntry()?'본관 입장':'교실로'
+   const label=nearMall()?'도서관 입장':nearEntry()?'본관 입장':'교실로'
    if($('#class-go').textContent!==label)$('#class-go').textContent=label
   }
   updatePosts(p);walls(p);falls(p,clock.elapsedTime,scene.userData.night)

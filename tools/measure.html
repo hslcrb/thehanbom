@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>한봄고 사진과 모델 비교 · 수원 3D</title>
+<link rel="icon" href="data:,"><title>한봄고와 수원 사진 비교 · 수원 3D</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#102928;color:#f8fff5;font:16px/1.55 system-ui,sans-serif;letter-spacing:-.03em;word-break:keep-all}
@@ -54,7 +54,7 @@ footer{border-top:1px solid #ffffff30;margin-top:26px;padding:20px 0 30px;color:
 <body>
 <nav><span>한봄　/　SUWON 3D</span><a href="/references/">사진 자료실로 돌아가기</a></nav>
 <main>
-<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#fence">농구장 펜스</a><a href="#tiles">연습 코트</a><a href="#school-shelf">로비 선반</a><a href="#class-board">교실 칠판</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a></div></div>
+<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#fence">농구장 펜스</a><a href="#tiles">연습 코트</a><a href="#school-shelf">로비 선반</a><a href="#class-board">교실 칠판</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a><a href="#library">별마당도서관</a></div></div>
 <article>
 <section>
 <figure><div id="frame"><img id="render" alt=""><svg id="overlay" aria-hidden="true"></svg></div></figure>
@@ -114,7 +114,7 @@ function draw(){
  const all=[...marks,...checks]
  const img=el('render')
  img.src=slug+'.jpg'
- img.alt=slug==='school-shelf'?'동쪽 선반과 회색 문을 바라본 게임 화면':slug==='class-board'?'한봄고 교실에서 칠판과 TV를 바라본 게임 화면':
+ img.alt=slug==='library'?'스타필드 수원 6층에서 별마당도서관의 계단과 발코니 서가를 내려다본 게임 화면':slug==='school-shelf'?'동쪽 선반과 회색 문을 바라본 게임 화면':slug==='class-board'?'한봄고 교실에서 칠판과 TV를 바라본 게임 화면':
   slug==='fence'?'동관 옆 보행로에서 펜스와 농구대, 본관을 바라본 게임 화면':
   slug==='tiles'?'본관 앞 연습 코트에서 이동식 골대와 그늘막을 바라본 게임 화면':
   slug==='floor'?'체육관 무대와 배구 코트 끝선이 함께 보이는 게임 화면':
@@ -126,7 +126,8 @@ function draw(){
  el('max').textContent=frame.max.toFixed(2)+' px'
  el('photo').href=frame.url
  el('visit').href=frame.visit
- el('hint').textContent=slug==='school-shelf'?
+ el('hint').textContent=slug==='library'?
+  '사진 원문에서 큰 푸른 구체가 왼쪽 위에 보이는 정면 전경을 찾으세요. 시점 보정에 쓴 서가 12곳의 오차 중앙값은 9.23픽셀, 계단 6곳은 14.96픽셀입니다. 별도로 비교한 구형등 5개의 위치와 높이는 사진에서 추정했습니다.':slug==='school-shelf'?
   '2021년 로비 글의 세 번째 사진에서 선반과 출입구 16곳으로 시점을 맞췄습니다. 따로 표시한 여섯 곳 중 천장등은 사진과 약 '+Math.round(checks[5].error)+'픽셀 차이 납니다. 선반 깊이와 천장 높이는 추정했습니다.':
   slug==='class-board'?
   '2026년 8월 토익 고사장 사진에서 칠판과 표찰, 칠판등으로 시점을 맞췄습니다. 뒤쪽 통로에서 바라본 구도입니다. 별도로 비교한 TV와 교탁, 디지털 시계 다섯 지점의 차이는 최대 '+Math.max(...checks.map(p=>p.error)).toFixed(1)+'픽셀입니다. 실제 층과 책상 배치는 확인되지 않았습니다.':
@@ -144,6 +145,11 @@ function draw(){
  svg.setAttribute('viewBox','0 0 '+width+' '+height)
  svg.innerHTML=all.map(({u,v,r,s})=>`<g><line x1="${u}" y1="${v}" x2="${r}" y2="${s}" stroke="white" stroke-width="1.4"/><circle cx="${r}" cy="${s}" r="5.6" fill="none" stroke="#ffb246" stroke-width="2.8"/><circle cx="${u}" cy="${v}" r="3.8" stroke="#213126" fill="#d7ffa1"/><circle class="mark" cx="${u}" cy="${v}" r="12"/></g>`).join('')
  all.forEach(({label,error},i)=>{
+  if(slug==='library'&&(i===0||i===6)){
+   const label=document.createElement('small')
+   label.textContent=i===0?'계단 6곳':'발코니 서가 12곳'
+   el('marks').append(label)
+  }
   if(i===marks.length){
    const heading=document.createElement('small')
    heading.textContent=slug==='stage'?'같은 사진에서 따로 비교한 3곳':'시점 보정에 쓰지 않은 검증 지점'

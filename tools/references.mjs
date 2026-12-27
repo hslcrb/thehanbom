@@ -11,6 +11,8 @@ const sections=[
  ['한봄고 체육관과 배구 서브 연습','volleyball','gym','gym'],
  ['수원역에서 화서역까지 1호선','train','suwon-platform','line-one commuter'],
  ['화서역과 2번 승강장','hwaseo-stop','hwaseo-stop hwaseo-platform','hwaseo-stop'],
+ ['스타필드 수원과 화서역 쪽 출입구','starfield','starfield starfield-entry starfield-roof','starfield'],
+ ['별마당도서관 4층부터 7층까지','library','library library-stairs library-books library-sky library-landing library-top library-seat library-detail','library library-shelves library-reading'],
  ['서호육교와 경부선 전차선','seoho-bridge','seoho-bridge','rail-bridges catenary'],
  ['수원 야경과 문화유산 조명','night-gate','paldalmun paldal-north bongsudang sinpungnu school-stop','night night-windows',true],
  ['정다운 다리와 호수 야경','night-water','jeongdaun boardwalk manseok','night-water',true],
@@ -72,7 +74,7 @@ const notes={
  parcels:'주차장의 포장과 농지, 운동장 경계를 비교했습니다. 지도에 표면 정보가 부족한 주차장에는 아스팔트를 적용했습니다.'
 }
 const sources=new Set(),viewpoints=new Set()
-const hosts=new Set(['www.heritage.go.kr','www.swcf.or.kr','www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
+const hosts=new Set(['www.starfield.co.kr','www.heritage.go.kr','www.swcf.or.kr','www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
  'www.suwonilbo.kr','www.kyeonggi.com','cnbnews.com','news-s.kr','www.joongboo.com','www.kyeongin.com',
  'www.m-i.kr','www.kns.tv','commons.wikimedia.org','brunch.co.kr','namu.wiki','shop1.phinf.naver.net','www.crowdpic.net','unsplash.com','www.gettyimagesbank.com'])
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

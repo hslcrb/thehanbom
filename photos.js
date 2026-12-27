@@ -2,6 +2,17 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ starfield:['화서역에서 바라본 스타필드 수원',blog('lucky_ducky378','224522886637'),'곡선 모서리, 밝은 수평 띠와 높은 유리창을 비교했습니다. 건물 외곽은 지도 기준이고 높이와 세부 입면은 추정했습니다.'],
+ 'starfield-entry':['스타필드 수원 입구와 불빛',blog('mojo_aegu','223335022856'),'화서역 쪽 유리문과 곡선형 벤치, 낮은 조명과 석재 마감을 참고했습니다.'],
+ 'starfield-roof':['스타필드 옥상과 외곽선',blog('thrcara-jeju','224249113342'),'옥상 가장자리와 설비를 살펴봤습니다. 천창의 중심과 설비 위치는 사진과 층별 안내도를 바탕으로 추정했습니다.'],
+ library:['별마당도서관 층별 전망',blog('whitepapi','224383895083'),'계단과 꺾인 두 층의 서가에서 기준점 18개를 골랐습니다. 설치물의 색과 무늬, 책 표지는 새로 그렸습니다.'],
+ 'library-stairs':['중앙 열람 계단과 양쪽 통로',blog('star7sss','223422494545'),'계단 아래의 간접등, 유리 난간과 중간 통로를 비교했습니다. 단수와 의자 배치는 추정했습니다.'],
+ 'library-books':['높은 서가와 독서대',blog('mansuri2','223958819434'),'각진 서가의 반복, 직사각형 열람 창과 조명이 들어온 책장을 비교했습니다. 책의 제목과 표지는 창작했습니다.'],
+ 'library-detail':['낮은 서가의 책장과 조명',blog('shbae3521','223392546850'),'진열 칸의 가로세로 비율, 조명 줄과 책등 배치를 살폈습니다. 개별 표지와 제목은 새로 그렸습니다.'],
+ 'library-sky':['천창과 매달린 구체',blog('violetnk','223339210124'),'하얀 천창의 격자와 천장에 매달린 조형물의 배치를 관찰했습니다. 표면의 줄무늬와 금속 고리는 새로 디자인했습니다.'],
+ 'library-landing':['계단 위에서 내려다본 무대',blog('whitepapi','224383895083'),'무대 앞의 진열대 네 곳과 맞은편 난간을 참고했습니다. 무대와 화면은 행사에 따라 달라집니다.'],
+ 'library-top':['7층에서 보이는 아트리움',blog('jjoyf','223524522149'),'천창 가장자리와 내려다본 열람 공간을 살펴봤습니다. 배경의 매장 내부와 표기는 연출했습니다.'],
+ 'library-seat':['열람석과 조명',blog('jjinlove1720','224088591866'),'단마다 놓인 서적과 조명, 화분을 참고했습니다. 공간 전체에 여섯 개의 착석 시점을 골랐습니다.'],
  'school-lobby':['2021년 교명 벽과 양쪽 선반',blog('gdg0310','222581001020'),'옥색 유리벽, 높은 윗창과 철제 선반을 첫 네 장에서 비교했습니다. 교표의 세부 그림과 책은 새로 그렸습니다.'],
  'school-shelf':['로비 선반과 회색 문',blog('gdg0310','222581001020'),'세 번째 사진에서 오른편 책장과 출입문을 비교합니다. 책장 칸과 나무 상자 위치를 확인해 보세요.'],
  'school-stairs':['한봄고 계단실과 목재 손잡이',blog('morning_ginger','223145465371'),'돌계단의 붉은 가장자리, 목재 난간, 창 아래의 보호봉을 참고했습니다. 단수와 계단 높이는 추정했습니다.'],
@@ -119,12 +130,13 @@ export function referencePanel(spots,jump){
   const gate=['portal','gate-sign','entrance','corner'].includes(list.value)
   const shade=['south','shade','deck'].includes(list.value)
   const southwest=['crossing','southwest'].includes(list.value)
+  const books=list.value.startsWith('library')
   const lobby=['school-shelf','school-lobby'].includes(list.value)
   const classroom=list.value.startsWith('class')
   const indoor=list.value==='gym'
   const court=['court','court-floor','tiles','fence'].includes(list.value)
-  compare.parentElement.hidden=!lobby&&!classroom&&!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
-  compare.href='/references/compare/#'+(lobby?'school-shelf':classroom?'class-board':court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
+  compare.parentElement.hidden=!books&&!lobby&&!classroom&&!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
+  compare.href='/references/compare/#'+(books?'library':lobby?'school-shelf':classroom?'class-board':court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail
