@@ -125,3 +125,36 @@
 #observed{min-height:5em;word-break:keep-all}
 #view-source{margin-top:18px;width:100%;background:#d7ffa1;color:#142622}
 #travel{max-width:55vw}
+.riding section,.riding footer span,.riding #stick{display:none}
+.riding footer:before{content:'드래그로 시점 회전　 C 차내 보기　 스페이스 일시 정지'}
+#bus-panel,#bus-tools{position:fixed;z-index:2;left:3%}
+#bus-panel{bottom:125px;width:290px;box-sizing:border-box;padding:14px 17px;background:#0a2425e8;border:1px solid #ffffff42;border-radius:20px;box-shadow:0 10px 32px #0002;color:#fff;font-variant-numeric:tabular-nums}
+.bus-top,.bus-middle,#bus-panel label{display:flex;align-items:center;gap:9px}
+.bus-top{font-size:13px;font-weight:700}
+.bus-top strong{font-size:19px;background:#00a781;padding:1px 12px;border-radius:8px;color:white;letter-spacing:-.5px}
+#bus-speed,#bus-code{margin-left:auto}
+.bus-middle{margin:12px 0 5px;font-size:12px;color:#c6d9d7}
+#bus-dest{display:block;letter-spacing:-.7px;font-size:19px;color:#d9ff99;word-break:keep-all}
+#bus-panel label{font-size:11px;color:#d3e4e3;margin-top:13px;border-top:1px solid #ffffff28;padding-top:9px}
+#bus-stop{text-overflow:ellipsis;background:none;backdrop-filter:none;border:0;border-radius:0;font-size:12px;padding:5px 0;min-width:0;flex:1}
+#bus-stop option{background:#102423}
+#bus-tools{bottom:71px;display:flex;gap:5px}
+#bus-tools button{font-size:13px;padding:10px 13px;background:#0b2424ed}
+#bus-tools #bus-exit{background:#d7ffa1;color:#112e22}
+#bus-tools #bus-exit[aria-pressed=true]{background:#ffcda4}
+@media(max-width:930px){nav button{padding-inline:14px}}
+@media(max-width:750px),(pointer:coarse){
+ .riding footer:before{display:none}
+ #bus-panel{bottom:auto;top:75px;width:min(276px,94vw);padding:11px 14px}
+ #bus-tools{bottom:52px}
+ #bus-tools button{font-size:12px;padding:10px}
+ #bus-panel label{margin-top:7px;padding-top:4px}
+ #bus-dest{font-size:16px}
+ .bus-middle{margin-top:6px}
+ .riding aside{bottom:109px}
+ .riding #map{width:76px;height:76px}
+ nav button{padding-inline:8px}
+}
+@media(max-width:510px){header{display:flex;justify-content:space-between}.badge{display:none}nav button{padding-inline:6px}}
+@media(max-width:360px){nav button{padding-inline:4px}.tools button{min-width:32px;width:32px;padding:5px}}
+@media(max-height:510px){#bus-panel{top:64px;width:223px;padding:9px}#bus-panel label{margin-top:6px;padding-top:3px}#bus-tools{bottom:40px}.riding aside{bottom:54px}.riding footer:before{display:none}}

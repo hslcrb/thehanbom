@@ -1,3 +1,4 @@
+import {busService} from './bus.js'
 import {hwaseo,hwaseoFootprint,placeTowers} from './hwaseo.js'
 import {tapdongFootprint} from './tapdong.js'
 import {cityHall,cityHallFootprint,cityHallClear,cityHallBlocked} from './cityhall.js'
@@ -176,6 +177,7 @@ async function start(){
   }
   roads.index(data)
   auto.index(raw)
+  bus.index(raw)
   const skyline=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)&&!hwaseoFootprint(p)),types,levels)
   const distant=city(scene,height,data.filter(hwaseoFootprint),types,levels)
   stream=(pos,range)=>{
@@ -185,7 +187,7 @@ async function start(){
   }
   trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
-  if(!game.active&&walking&&blocked(p.x,p.z))land()
+  if(!game.active&&!bus.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
@@ -200,6 +202,12 @@ async function start(){
  const keys=new Set(),joy=new T.Vector2()
  const game=football(scene,height)
  const auto=motoring(scene,loader,height,(x,z)=>blocked(x,z)||stationLift(x,z)>0,file=>fetchAsset(file).then(r=>r.json()))
+ const bus=busService(scene,loader,height,blocked,([x,z],angle,name)=>{
+  mode(true)
+  p.set(x,height(x,z)+1.73,z)
+  yaw=angle;pitch=.02
+  $('#place').textContent=name
+ },file=>fetchAsset(file).then(r=>r.json()))
  let field='campus',lastScore=0
  function showMatch(playing){
   document.body.classList.toggle('playing',playing)
@@ -233,6 +241,15 @@ async function start(){
  $('#reset').onclick=()=>resetPlayer(game.reset())
  $('#swap').onclick=()=>play(field==='campus'?'stadium':'campus')
  function mode(w){
+  if(bus.active){
+   const vehicle=bus.vehicle
+   if(w){
+    const dest=landing(vehicle.x+3*Math.cos(vehicle.yaw),vehicle.z-3*Math.sin(vehicle.yaw),blocked)
+    if(dest)[p.x,p.z]=dest
+   }
+   yaw=vehicle.yaw
+  }
+  bus.leave()
   if(lens)viewAngle()
   if(auto.active){
    p.x=auto.car.x;p.z=auto.car.z
@@ -270,7 +287,18 @@ async function start(){
   auto.start(p.x,p.z,yaw,tour)
  }
  $('#drive').onclick=()=>drive()
+ function board(ref){
+  mode(false)
+  bus.start(ref)
+ }
+ $('#bus').onclick=()=>{if(!bus.active&&!bus.pending)board()}
  const initial=()=>{
+  if(/^#bus(-[0-9]{5})?$/.test(location.hash)){
+   const ref=location.hash.slice(5)
+   jump(0)
+   board(ref)
+   return
+  }
   if(location.hash==='#drive'||location.hash==='#drive-tour'){
    const tour=location.hash==='#drive-tour'
    jump(0)
@@ -285,7 +313,7 @@ async function start(){
  select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
-  if(game.active||auto.active){mode(true);return}
+  if(bus.active||game.active||auto.active){mode(true);return}
   if(walking)return
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
   land()
@@ -299,6 +327,11 @@ async function start(){
  })
  window.onkeydown=e=>{
   if(e.target.matches('select,input')||$('dialog[open]'))return
+  if(bus.active&&['Space','KeyC'].includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat)(e.code==='Space'?bus.togglePause():bus.toggleView())
+   return
+  }
   if(auto.active&&['Space','KeyR','KeyT'].includes(e.code)){
    e.preventDefault()
    if(e.code==='Space')keys.add(e.code)
@@ -336,9 +369,11 @@ async function start(){
   const d=pointers.size===2?distance():0
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
   if(pointers.size===2){
-   if(auto.active&&d>0)auto.zoom(d/Math.max(1,distance()))
+   if(bus.active&&d>0)bus.zoom(d/Math.max(1,distance()))
+   else if(auto.active&&d>0)auto.zoom(d/Math.max(1,distance()))
    else if(!walking&&d>0)alt=clamp(alt*d/Math.max(1,distance()),2,9500)
   }else{
+   if(bus.active){bus.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(auto.active){auto.rotate(e.clientX-old.x,e.clientY-old.y);return}
    yaw-=(e.clientX-old.x)*.004
    pitch=clamp(pitch-(e.clientY-old.y)*.004,-1.56,1.48)
@@ -361,6 +396,7 @@ async function start(){
   else{p.x=x;p.z=z}
  }
  canvas.onwheel=e=>{
+  if(bus.active){bus.zoom(1+Math.sign(e.deltaY)*.11);return}
   if(auto.active){auto.zoom(1+Math.sign(e.deltaY)*.11);return}
   if(walking)return
   const amount=-Math.sign(e.deltaY)*Math.max(3,alt*.14)
@@ -374,29 +410,35 @@ async function start(){
   const ctx=photo.getContext('2d')
   ctx.drawImage(canvas,0,0);ctx.fillStyle='#0009';ctx.fillRect(0,photo.height-28,photo.width,28)
   ctx.fillStyle='white';ctx.font='11px sans-serif'
-  ctx.fillText('© OpenStreetMap contributors · Copernicus Sentinel (2026) · ESA WorldCover (2021) · twin.thehanbom.rhee.life',10,photo.height-10,photo.width-20)
+  ctx.fillText('© OpenStreetMap contributors · Overture · Q. Shi et al. · Copernicus Sentinel (2026) · ESA WorldCover (2021) · twin.thehanbom.rhee.life',10,photo.height-10,photo.width-20)
   const link=document.createElement('a')
   link.download='수원-'+$('#place').textContent+'.jpg'
   link.href=photo.toDataURL('image/jpeg',.94);link.click()
  }
+ let elapsed=0
  function render(){
   const dt=Math.min(.1,clock.getDelta())
   const speed=dt*(walking?2.8:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?2.65:1)
   const paused=!!$('dialog[open]')
   if(paused)keys.clear()
-  if(auto.active){
+  const stepTime=paused?0:dt*bus.pace
+  elapsed+=stepTime
+  if(bus.active){
+   const state=bus.update(stepTime,elapsed,cam,evening)
+   if(state){alt=state.alt;yaw=state.yaw}
+  }else if(auto.active){
    const side=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x
    const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
    const state=auto.drive(paused?0:dt,paused?0:fwd,paused?0:side,keys.has('Space'),cam,evening)
    alt=state.alt;yaw=state.yaw
-  }else if(!paused&&!auto.pending){
+  }else if(!paused&&!auto.pending&&!bus.pending){
    const side=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x
    const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
    const length=Math.max(1,Math.hypot(side,fwd))
    move(side*speed/length,fwd*speed/length)
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
   }
-  if(!auto.active){
+  if(!bus.active&&!auto.active){
    const [lateral,forward]=local(p.x,p.z)
    const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
    p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z):0)
@@ -410,7 +452,7 @@ async function start(){
   sun.target.position.set(tx,height(tx,tz),tz)
   sun.position.copy(sun.target.position).add(direction)
   if(alt<300)roads.update(p)
-  signals(p,clock.elapsedTime)
+  signals(p,elapsed)
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
@@ -423,14 +465,14 @@ async function start(){
     $('#goals').animate([{transform:'scale(1.5)',color:'#fff'},{transform:'scale(1)'}],{duration:480})
    }
   }
-  compass(auto.active?auto.car:p,alt,auto.active?auto.car.yaw:yaw)
+  compass(bus.active?bus.vehicle:auto.active?auto.car:p,alt,auto.active?auto.car.yaw:yaw)
   renderer.render(scene,cam)
   requestAnimationFrame(render)
  }
  render();$('#loading').remove()
  cityAssets().catch(err=>{
   console.error(err)
-  cityError=true;auto.index(null)
+  cityError=true;auto.index(null);bus.index(null)
  })
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='로딩 실패 · WebGL 2 및 네트워크를 확인하세요'})

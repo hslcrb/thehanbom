@@ -59,3 +59,47 @@ test('doors interlock, every platform is served, signals release and the final s
  trip.stop(2)
  assert.equal(trip.bus.s,line.stops[2].s)
 })
+
+import {alight,placeBus} from '../bus.js'
+import {Texture} from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+
+test('a passenger never spawns in a signpost, inside the bus or inside a building',t=>{
+ globalThis.document={createElement:()=>({getContext:()=>({})})}
+ t.after(()=>{delete globalThis.document})
+ t.mock.method(TextureLoader.prototype,'load',()=>({}))
+ const walls=streets()
+ walls.index(data.filter(p=>!replaced(p)&&!stationFootprint(p)&&!cityHallFootprint(p)).concat(load('infill')))
+ const obstacle=(x,z)=>landmarkCollision(x,z)||walls.blocked(x,z)||stationBlocked(x,z)
+ for(const stop of line.stops){
+  const bus=line.pose(stop.s)
+  const {pos:[x,z],yaw}=alight(stop,bus,obstacle)
+  assert.ok(Number.isFinite(yaw)&&!obstacle(x,z),stop.id)
+  assert.ok(Math.hypot(x-stop.x,z-stop.z)>1.1,stop.id)
+  assert.ok((x-bus.x)*Math.cos(bus.yaw)-(z-bus.z)*Math.sin(bus.yaw)>1.95,stop.id)
+ }
+})
+
+test('exported bus wheels, doors, slope and stop lights use the actual scene graph',async()=>{
+ const bytes=readFileSync('public/bus88.glb')
+ const loader=new GLTFLoader().register(()=>({name:'Node textures',loadTexture:async()=>new Texture()}))
+ const {scene}=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
+ const parts=name=>scene.getObjectByName(name)
+ const lamps=new Set()
+ scene.traverse(o=>{if(o.material?.emissive)lamps.add(o.material.name)})
+ for(const n of ['brake','beam'])assert.ok(lamps.has(n))
+ const pose={x:0,z:0,yaw:0,roll:.63,steer:.14,doors:0}
+ const height=(x,z)=>10+.02*x-.04*z
+ placeBus(scene,pose,height)
+ for(const id of ['FL','FR','RL','RR']){
+  const wheel=parts('tyre_'+id)
+  assert.equal(wheel.rotation.x,pose.roll)
+  assert.equal(wheel.rotation.y,id[0]==='F'?pose.steer:0)
+ }
+ assert.ok(Math.abs(scene.rotation.x-Math.atan(.04))<.0001)
+ assert.ok(Math.abs(scene.rotation.z-Math.atan(.02))<.0001)
+ const gap=name=>parts(name+'A').position.z-parts(name+'B').position.z
+ for(const door of ['front','rear'])assert.ok(gap(door)<.68)
+ placeBus(scene,{...pose,doors:1},height)
+ for(const door of ['front','rear'])assert.ok(gap(door)>1.7)
+})

@@ -1,0 +1,175 @@
+import * as T from 'three'
+import {buildLine,busTrip,platforms} from './bus-line.js'
+import {landing} from './places.js'
+
+const $=id=>document.getElementById(id)
+const clamp=T.MathUtils.clamp
+export function placeBus(group,bus,height){
+ const c=Math.cos(bus.yaw),s=Math.sin(bus.yaw)
+ const ground=(a,d)=>height(bus.x+c*a+s*d,bus.z-s*a+c*d)
+ const left=ground(-1,-2.7)+ground(-1,2.7),right=ground(1,-2.7)+ground(1,2.7)
+ const front=ground(-1,-2.7)+ground(1,-2.7)
+ const rear=left+right-front
+ group.position.set(bus.x,(left+right)/4+.024,bus.z)
+ group.rotation.set(Math.atan((front-rear)/10.8),bus.yaw,Math.atan((right-left)/4),'YXZ')
+ for(const id of ['FL','FR','RL','RR']){
+  const wheel=group.getObjectByName('tyre_'+id)
+  wheel.rotation.set(bus.roll,id[0]==='F'?bus.steer:0,0,'YXZ')
+ }
+ for(const name of ['front','rear'])for(const side of ['A','B']){
+  const leaf=group.getObjectByName(name+side)
+  const w=name==='front'?1.192:1.347,centre=name==='front'?4.338:-.238
+  // The two leaves move out from the body and then clear the opening.
+  leaf.position.x=1.223+.133*Math.sin(Math.min(1,bus.doors*4)*Math.PI/2)
+  leaf.position.z=-centre+(side==='A'?1:-1)*w*(.25+.49*clamp((bus.doors-.22)/.78,0,1))
+ }
+}
+
+// Stay on the platform, clear of the map's physical stop sign. Face the
+// destination when it is across the road or set back from the pavement.
+export function alight(stop,bus,blocked){
+ const s=Math.sin(bus.yaw),c=Math.cos(bus.yaw)
+ const free=(x,z)=>!blocked(x,z)&&Math.hypot(x-stop.x,z-stop.z)>1.1&&
+  (x-bus.x)*c-(z-bus.z)*s>1.95
+ const pos=landing(stop.x+1.85*s+.52*c,stop.z+1.85*c-.52*s,(x,z)=>!free(x,z))
+ if(!pos)return null
+ const target={'02084':[-55,68],'02831':[165,280],'03196':[2665,-623]}[stop.id]
+ const yaw=target?Math.atan2(pos[0]-target[0],pos[1]-target[1]):bus.yaw-Math.PI/2
+ return {pos,yaw}
+}
+
+export function busService(scene,loader,height,blocked,drop,loadJSON){
+ let resolve,prepared,model,trip,stops,active=false,pending=false,serial=0,request=false
+ let interior=false,freeze=false,rate=1,orbit=2.22,pitch=.19,range=13.7
+ const source=new Promise(r=>{resolve=r}),display=$('rider'),control=$('bus'),menu=$('bus-stop')
+ const materials={},look=new T.Vector3()
+ for(const [i,p] of platforms.entries())menu.add(new Option(p.name,i))
+ function prepare(){
+  if(!prepared)prepared=Promise.all([source,loader.loadAsync('/bus88.glb'),loadJSON('/driveways.json')])
+   .then(([paths,gltf,meta])=>{
+    const line=buildLine(paths,meta)
+    stops=line.stops
+    trip=busTrip(line)
+    model=gltf.scene
+    model.traverse(o=>{
+     if(!o.isMesh)return
+     o.castShadow=!o.material.transparent
+     o.receiveShadow=true
+     if(o.material.transparent)o.material.depthWrite=false
+     materials[o.material.name]=o.material
+    })
+    model.visible=false
+    scene.add(model)
+   }).catch(e=>{prepared=null;throw e})
+  return prepared
+ }
+ function text(id,value){const node=$(id);if(node.textContent!==value)node.textContent=value}
+ function view(inside){
+  interior=inside
+  orbit=interior?-.08:2.22
+  pitch=interior?-.07:.19
+  range=13.7
+  text('bus-view',inside?'차량 밖':'차내 보기')
+ }
+ function pause(flag){
+  freeze=flag
+  text('bus-pause',freeze?'계속':'일시 정지')
+ }
+ function seek(i){
+  trip.stop(i)
+  request=false
+  pause(false)
+  menu.value=String(i)
+  history.replaceState(null,'',i===2?'#bus':'#bus-'+stops[i].id)
+ }
+ function leave(){
+  serial++
+  if(pending)$('driveinfo').hidden=true
+  pending=false
+  if(!active)return
+  active=false
+  model.visible=false
+  display.hidden=true
+  control.classList.remove('on')
+  control.setAttribute('aria-pressed','false')
+  document.body.classList.remove('riding')
+  if(location.hash.startsWith('#bus'))history.replaceState(null,'',location.pathname)
+ }
+ async function start(ref){
+  const token=++serial
+  pending=true
+  $('driveinfo').hidden=false;text('driveinfo','88번 버스 불러오는 중…')
+  try{
+   await prepare()
+   if(token!==serial)return
+   active=true;display.hidden=false
+   $('driveinfo').hidden=true
+   $('fly').classList.remove('on');$('fly').setAttribute('aria-pressed','false')
+   control.classList.add('on');control.setAttribute('aria-pressed','true')
+   document.body.classList.add('riding')
+   const i=stops.findIndex(p=>p.id===ref)
+   seek(i<0?2:i);view(false)
+   rate=1;text('bus-rate','1×')
+  }catch(e){
+   if(token!==serial)return
+   console.error(e)
+   text('driveinfo','버스를 불러오지 못했습니다. 다시 시도하세요.')
+  }finally{if(token===serial)pending=false}
+ }
+ function getOff(){
+  const stop=stops[trip.bus.index]
+  const dest=alight(stop,trip.bus,blocked)
+  if(!dest){text('bus-status','내릴 공간을 찾지 못했습니다');return}
+  leave()
+  drop(dest.pos,dest.yaw,stop.name)
+ }
+ menu.onchange=()=>{seek(Number(menu.value));menu.blur()}
+ $('bus-view').onclick=()=>view(!interior)
+ $('bus-pause').onclick=()=>pause(!freeze)
+ $('bus-rate').onclick=()=>{rate=rate===1?3:rate===3?6:1;text('bus-rate',rate+'×')}
+ $('bus-exit').onclick=()=>{
+  if(trip.bus.state==='road')request=!request
+  else getOff()
+ }
+ function update(dt,clock,cam,evening){
+  const p=trip.advance(dt,clock)
+  if(request&&p.state!=='road'&&p.doors>.85){getOff();return}
+  model.visible=true
+  placeBus(model,p,height)
+  materials.brake.emissiveIntensity=p.braking?5:.32
+  materials.beam.emissiveIntensity=evening?1.65:.56
+  const yaw=p.yaw+orbit
+  if(interior){
+   cam.position.set(-.095,1.91,-2.32).applyQuaternion(model.quaternion).add(model.position)
+   cam.rotation.set(pitch+model.rotation.x,yaw,model.rotation.z,'YXZ')
+  }else{
+   const desired=range*Math.max(1,Math.min(1.45,.87/cam.aspect))
+   let dist=desired
+   for(let i=6;i<desired;i+=.65)if(blocked(p.x+Math.sin(yaw)*i,p.z+Math.cos(yaw)*i)){
+    dist=Math.max(6,i-.63);break
+   }
+   const x=p.x+Math.sin(yaw)*dist,z=p.z+Math.cos(yaw)*dist
+   cam.position.set(x,Math.max(height(x,z)+1,model.position.y+1.47+dist*Math.tan(pitch)),z)
+   look.set(p.x,model.position.y+1.25,p.z)
+   cam.lookAt(look)
+  }
+  const moving=p.state==='road'
+  const stop=stops[p.index+(moving?1:0)]
+  const distance=Math.max(0,Math.round(stop.s-p.s))
+  if(menu.value!==String(p.index))menu.value=String(p.index)
+  text('place','88번 · '+stop.name)
+  text('bus-status',freeze?'일시 정지':p.state==='end'?'체험 구간 종점':moving?(p.light?'신호 대기':'다음 정류장'):(p.doors>.05?'정차 중':'출발 준비'))
+  text('bus-speed',Math.round(p.speed*3.6)+' km/h')
+  text('bus-dest',stop.name)
+  text('bus-code',stop.id+(moving?' · '+distance+' m':''))
+  text('bus-exit',moving?(request?'요청 취소':'하차 요청'):'내리기')
+  $('bus-exit').setAttribute('aria-pressed',String(request))
+  return {alt:cam.position.y-height(cam.position.x,cam.position.z),yaw:cam.rotation.y}
+ }
+ return {start,leave,update,index:resolve,
+  get active(){return active},get pending(){return pending},get pace(){return active?freeze?0:rate:1},
+  get inside(){return interior},get vehicle(){return trip?.bus},
+  rotate(dx,dy){orbit-=dx*.006;pitch=clamp(pitch+dy*(interior?-.004:.004),interior?-1.1:-.03,1.25)},
+  zoom(f){range=clamp(range*f,7.25,23)},
+  togglePause:()=>pause(!freeze),toggleView:()=>view(!interior)}
+}

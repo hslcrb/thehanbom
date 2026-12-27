@@ -2,6 +2,12 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import locations from './crossings.json' with {type:'json'}
 
+import route from './bus-route.json' with {type:'json'}
+
+// Two GBIS platforms missing from the OSM stop extract.
+const extra=route.stops.filter(row=>row.length===4)
+ .map(([name,id,x,z])=>[x,z,id==='02831'?179:1800,name,id])
+
 // Local +X points from the right curb into the road. Traffic approaches from −Z.
 function fixture(kind) {
   const parts=[]
@@ -211,7 +217,7 @@ export function streetscape(scene,height,low) {
   group.name='Suwon streetscape'
   scene.add(group)
   const radius=low?158:214, cells=new Map(), labels=new Map()
-  for(const [kind,rows] of Object.entries(locations)) {
+  for(const [kind,rows] of Object.entries({...locations,stops:[...locations.stops,...extra]})) {
     for(const row of rows) {
       const id=Math.floor(row[0]/128)*1000+Math.floor(row[1]/128)
       if(!cells.has(id)) cells.set(id,[])
