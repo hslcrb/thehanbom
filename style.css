@@ -208,3 +208,74 @@
 @media(max-width:470px){nav button{font-size:12px;padding-inline:4px}nav{gap:1px}.tools button{min-width:32px;width:32px;padding:5px}}
 @media(max-width:385px){.onrail footer{font-size:9px;left:1%;right:1%}nav button{font-size:11px;padding-inline:3px}nav{padding:2px;gap:0}header{left:1%;right:1%}}
 @media(max-width:337px){nav button{padding-inline:2px}.tools button{min-width:29px;width:29px}}
+/* Hanbom practice court */
+.shooting section,.shooting aside,.shooting #stick,.shooting footer span{display:none}
+.shooting footer{justify-content:flex-end}
+.shooting footer:before{content:'드래그 조준　·　W / S 속도　·　스페이스 슛　·　C 다음 위치';margin-right:auto}
+#hoop-stats,#hoop-controls{position:fixed;z-index:1;left:3%;border:1px solid #fdfdfd4d;border-radius:20px;padding:14px 17px;color:white;background:#0d2024de;backdrop-filter:blur(14px);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+#hoop-stats{top:99px;width:284px}
+#practice button,#practice select{font-size:13px;line-height:18px;padding:7px 11px;white-space:nowrap}
+#practice select{width:126px;background:#203635;color:white}
+#hoop-stats>div,#hoop-controls>div>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#hoop-stats>div:nth-child(2){margin:10px 0}
+#hoop-score{color:#d7ffa1;font-size:20px}
+#hoop-result{border-top:1px solid #fff3;padding-top:9px;min-height:28px;color:#fdf1d4}
+#hoop-result.made{color:#d7ffa1;font-weight:bold}
+#hoop-controls{bottom:68px;display:flex;gap:19px;align-items:center}
+#hoop-controls>div{width:220px}
+#hoop-controls input{display:block;width:100%;accent-color:#d7ffa1;cursor:pointer;margin:7px 0;height:25px}
+#practice #throw{background:#ffae66;color:#1f1b14;height:74px;width:74px;font-weight:800;font-size:18px;border-radius:50%}
+#practice button[aria-pressed=true]{color:#d7ffa1;background:#29433b}
+#practice button:disabled{opacity:.5;cursor:default}
+#practice #throw:active{transform:scale(.94)}
+@media(max-width:1300px){nav button{padding-inline:16px}}
+@media(max-width:1080px){nav button{padding-inline:10px}}
+@media(max-width:950px){nav button{padding-inline:7px}.shooting footer:before{display:none}}
+@media(max-width:840px){header{display:flex;justify-content:space-between}.badge{display:none}nav button{padding-inline:6px}}
+@media(max-width:750px),(max-height:550px){
+ #hoop-stats,#hoop-controls{font-size:12px;padding:10px 12px}
+ #hoop-stats{top:69px;width:248px}
+ #hoop-stats>div:nth-child(2){margin:5px 0}
+ #hoop-controls{bottom:47px;gap:11px}
+ #hoop-controls>div{width:190px}
+ #practice button,#practice select{padding:6px 9px;font-size:12px}
+ #practice select{width:111px}
+ #practice #throw{width:65px;height:65px}
+ #hoop-score{font-size:17px}
+ #hoop-result{padding-top:6px;min-height:23px}
+}
+@media(max-width:515px){nav button{font-size:12px;padding-inline:4px}nav{gap:1px}.tools button{min-width:31px;width:31px;padding:5px}header{left:1%;right:1%}}
+@media(max-width:418px){nav button{font-size:11px;padding-inline:3px}nav{padding:2px;gap:0}.tools{gap:2px}}
+@media(max-width:375px){nav button{padding-inline:2px}.tools button{min-width:29px;width:29px}.shooting footer{font-size:9px}}
+@media(max-width:343px){nav button{font-size:10px;padding-inline:1.5px}.tools button{min-width:26px;width:26px;padding:3px}}
+@media(max-height:520px){
+ .shooting footer{font-size:9px;bottom:6px}
+ #hoop-stats{top:61px;width:224px}
+ #hoop-controls{bottom:29px}
+ #hoop-stats,#hoop-controls{padding:7px 9px;font-size:11px}
+ #hoop-controls input{margin:2px 0}
+ #hoop-controls>div{width:171px}
+ #practice button,#practice select{padding:4px 7px;font-size:11px}
+ #practice select{width:97px}
+ #practice #throw{height:57px;width:57px;font-size:15px}
+}
+@media(max-width:550px) and (min-height:521px){
+ #hoop-controls{left:50%;transform:translateX(-50%);width:max-content}
+}
+@media(max-height:550px){
+ .shooting .badge{visibility:hidden}
+ .shooting header{top:10px}
+ .shooting #hoop-stats{top:66px}
+}
+@media(max-width:590px) and (max-height:355px){
+ .shooting #hoop-stats{top:58px}
+}
+@media(max-width:500px) and (max-height:360px){
+ .shooting #hoop-stats>div:nth-child(2){margin:0}
+ .shooting #hoop-controls{bottom:24px}
+}
+#hoop-controls .speed{gap:8px}
+#practice .speed button{width:25px;height:25px;flex:none;padding:0;border-color:#ffffff4d;font-size:17px}
+#hoop-controls .speed input{min-width:0}
+@media(max-height:520px){#practice .speed button{width:21px;height:21px;font-size:15px}}
+@media(max-width:425px){.shooting #progress{top:190px;right:3%;background:#0d2024de;padding:4px 8px;border-radius:10px}.shooting footer{font-size:9px;left:1%;right:1%}}

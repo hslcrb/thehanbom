@@ -1,3 +1,5 @@
+import {basketballLink,courtGame} from './basketball.js'
+import {courtSurface} from './court-surface.js'
 import {sportsTurf} from './sports-turf.js'
 import {railService,trainView} from './train.js'
 import {railwaySample} from './line-one.js'
@@ -196,7 +198,7 @@ async function start(){
     schoolMaterials.add(o.material)
     schoolWindows(scene,o.material,low)
     if(o.material.name==='Grass')roads.turf(o.material)
-    if(group===campusScene)shade(o.material)
+    if(group===campusScene){shade(o.material);courtSurface(o.material,low)}
     if(['Interlock','Tactile','Livery','Cabinet','Rack','GateSteel','PierGrey','PierPale','Ivory','Brick','GateBrick','Stainless','Pavers'].includes(o.material.name))
      lamps.apply(o.material)
    }
@@ -267,7 +269,7 @@ async function start(){
   }
   trees=landscape(scene,height,data,(x,z)=>streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
-  if(!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
+  if(!hoops.active&&!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
@@ -281,6 +283,7 @@ async function start(){
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
  const game=football(scene,height)
+ const hoops=courtGame(campusScene,low)
  const auto=motoring(scene,loader,height,(x,z)=>blocked(x,z)||stationLift(x,z)>0||hwaseoStopLift(x,z)>0||railwayClear(x,z),file=>fetchAsset(file).then(r=>r.json()))
  const bus=busService(scene,loader,height,blocked,([x,z],angle,name)=>{
   mode(true)
@@ -321,7 +324,18 @@ async function start(){
  $('#kick').onclick=()=>game.kick(yaw,pitch)
  $('#reset').onclick=()=>resetPlayer(game.reset())
  $('#swap').onclick=()=>play(field==='campus'?'stadium':'campus')
+ function practice(i=0){
+  mode(true)
+  viewAngle(66,.85)
+  hoops.start(i)
+  $('#place').textContent='한봄고 농구장'
+  $('#walk').classList.remove('on')
+  $('#walk').setAttribute('aria-pressed','false')
+  hoops.update(0,cam)
+ }
+ $('#basketball').onclick=()=>{if(!hoops.active)practice()}
  function mode(w){
+  hoops.leave()
   if(train.active){
    const [name,,[x,z,,angle]]=spots[train.nearHwaseo?65:63]
    if(w){p.x=x;p.z=z;yaw=angle}
@@ -385,6 +399,8 @@ async function start(){
  }
  $('#train').onclick=()=>{if(!train.active&&!train.pending)ride()}
  const initial=()=>{
+  const shot=basketballLink(location.hash)
+  if(shot>=0){practice(shot);return}
   const view=trainView(location.hash)
   if(view>=0){
    jump(63);ride(view)
@@ -410,7 +426,7 @@ async function start(){
  select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
-  if(train.active||bus.active||game.active||auto.active){mode(true);return}
+  if(hoops.active||train.active||bus.active||game.active||auto.active){mode(true);return}
   if(walking)return
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
   land()
@@ -424,6 +440,7 @@ async function start(){
  })
  window.onkeydown=e=>{
   if(e.target.matches('select,input')||$('dialog[open]'))return
+  if(hoops.key(e))return
   if(train.active&&['Space','KeyC'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)(e.code==='Space'?train.togglePause():train.switchView())
@@ -475,6 +492,7 @@ async function start(){
    else if(auto.active&&d>0)auto.zoom(d/Math.max(1,distance()))
    else if(!walking&&d>0)alt=clamp(alt*d/Math.max(1,distance()),2,9500)
   }else{
+   if(hoops.active){hoops.drag(e.clientX-old.x,e.clientY-old.y);return}
    if(train.active){train.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(bus.active){bus.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(auto.active){auto.rotate(e.clientX-old.x,e.clientY-old.y);return}
@@ -528,7 +546,10 @@ async function start(){
   if(paused)keys.clear()
   const stepTime=paused?0:dt*(train.active?train.pace:bus.pace)
   elapsed+=stepTime
-  if(train.active){
+  if(hoops.active){
+   const state=hoops.update(paused?0:dt,cam)
+   alt=state.alt;yaw=state.yaw
+  }else if(train.active){
    const power=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')
    const state=train.update(paused?0:dt,power,cam)
    alt=state.alt;yaw=state.yaw
@@ -547,14 +568,14 @@ async function start(){
    move(side*speed/length,fwd*speed/length)
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
   }
-  if(!train.active&&!bus.active&&!auto.active){
+  if(!hoops.active&&!train.active&&!bus.active&&!auto.active){
    const [lateral,forward]=local(p.x,p.z)
    const stair=walking?campusLift(lateral,forward):0
    p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z)+hwaseoStopLift(p.x,p.z):0)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }
   // Preserve depth precision on the high overview without clipping at ground level.
-  const near=train.active&&alt<4?.058:alt>500?10:alt>80?1:.16
+  const near=(hoops.active||train.active&&alt<4)?.058:alt>500?10:alt>80?1:.16
   if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
   scene.fog.density=.00045/(1+alt/470)
   const tx=Math.round(p.x/4)*4,tz=Math.round(p.z/4)*4
