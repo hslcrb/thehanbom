@@ -1,10 +1,22 @@
 # 한봄고등학교에서 시작하는 수원 3D 탐방
 
-[**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [제작기와 출처](DEVLOG.md)
+[**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [88번 버스 타기](https://twin.thehanbom.rhee.life/#bus) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [제작기와 출처](DEVLOG.md)
 
 [![항공사진의 본관과 동관 모서리를 기준으로 잡은 웹 화면](docs/views/aerial.jpg)](https://twin.thehanbom.rhee.life/#aerial)
 
 학교에서 출발해 수원시를 날아다니거나 지상으로 내려가 걸을 수 있다. 위 화면은 웹 앱에서 [학교 항공사진](https://n.news.naver.com/mnews/article/666/0000107977)의 구도에 맞춘 [한봄고 항공 시점](https://twin.thehanbom.rhee.life/#aerial)을 캡처한 것이다. [본관 정면](https://twin.thehanbom.rhee.life/#front)에서 창문과 시계를 보고, [농구장](https://twin.thehanbom.rhee.life/#court)으로 내려가 체육관과 동관을 살펴볼 수 있다.
+
+## 88번을 타고 수원역까지
+
+[한봄고 건너편 02084](https://twin.thehanbom.rhee.life/#bus)에서 출발하면 [권선구청](https://twin.thehanbom.rhee.life/#bus-02831)을 거쳐 [수원역 6번 출구](https://twin.thehanbom.rhee.life/#bus-03196)까지 약 5.69km를 간다. [서부공영차고지부터 타면](https://twin.thehanbom.rhee.life/#bus-02949) 약 6.67km, 모두 16개 정류장을 지난다. 정차 순서는 경기버스정보 88번 자료를 따랐다. 도로 선택, 배차와 정차 시간은 시뮬레이션이다. [정차 순서와 차량 사진](docs/bus.md)을 참고한다.
+
+| [학교 앞 정차](https://twin.thehanbom.rhee.life/#bus) | 차내 보기 |
+|---|---|
+| ![청록색 88번 버스](docs/views/bus.jpg) | ![앞문에서 보는 탑동 거리](docs/views/bus-cabin.jpg) |
+| [권선구청 일대](https://twin.thehanbom.rhee.life/#gwonseon) | [권선구보건소](https://twin.thehanbom.rhee.life/#health-center) |
+| ![권선구청과 주차장](docs/views/gwonseon.jpg) | ![보건소 보행 시점](docs/views/health-center.jpg) |
+
+[구청 정문](https://twin.thehanbom.rhee.life/#gwonseon-gate)에서 화단 왼쪽을 따라가면 노란 현관에 닿는다. [수원역 북쪽](https://twin.thehanbom.rhee.life/#gyeongbu)에서는 [경부선 지상 선로](docs/tracks.md)를 내려다볼 수 있다.
 
 ## 수원 둘러보기
 
@@ -32,21 +44,22 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 28개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 32개 시점이 있다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 사진이 실린 페이지를 새 탭에서 열거나 해당 시점으로 이동한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
+| [버스](docs/bus.md) | C로 차 안과 밖 전환, 드래그로 시점 회전, 스페이스로 일시 정지, 1·3·6배속 선택, 하차 요청으로 다음 정류장에서 걷기 |
 | [운전](docs/driving.md) | W 가속, S 감속과 후진, A/D 조향, 스페이스 제동, T 한봄고 자동 주행, R 출발점 복귀 |
 | [축구](docs/football.md) | 시선으로 슛을 조준하고 스페이스 또는 슛 버튼을 누른다. R로 공을 다시 놓는다. 구장 변경으로 두 곳을 오간다. |
 
 ## 구현 범위
 
-수원시 경계를 포함한 20.48km × 20.48km 영역에 OpenStreetMap의 도로와 건물, 40m 간격 고도, 10m 위성 영상과 토지 피복 분류를 결합했다. 기존 OSM 윤곽 55,910개와 [보충 자료](docs/infill.md) 9,114개를 합친 광역 건물 윤곽 65,024개 중 첫 꼭짓점이 수원시 안에 있는 것은 41,672개다. 수원시 전체 건물의 공식 집계가 아니며, 전용 모델 주변의 겹치는 윤곽은 표시하지 않는다.
+수원시 경계를 포함한 20.48km × 20.48km 영역에 OpenStreetMap의 도로와 건물, 40m 간격 고도, 10m 위성 영상과 토지 피복 분류를 결합했다. 기존 OSM 윤곽 55,910개와 [보충 자료](docs/infill.md) 10,425개를 합친 광역 건물 윤곽 66,335개 중 첫 꼭짓점이 수원시 안에 있는 것은 42,496개다. 수원시 전체 건물의 공식 집계가 아니며, 전용 모델 주변의 겹치는 윤곽은 표시하지 않는다.
 
-한봄고, 학교 건너편 탑동의 공공건물 4곳, 화서역 파크푸르지오 14개 동, 수원역, 수원시청, 화성행궁, 팔달문, 수원월드컵경기장은 사진과 지도를 참고해 Blender로 만들었다. 시내 일반 건물은 지도에서 얻은 윤곽에 높이와 층수, 용도별 재질을 적용했다. 높이·층수 정보가 없는 곳은 추정했다. 사진 연도와 자료 해상도가 서로 달라 현재 상태와 다를 수 있다. 실내 탐방은 수원역 중앙 대합실에 한정된다. 플레이어가 운전하는 차량 외의 교통과 보행자는 구현하지 않았다. [도로 시설과 신호](docs/crossings.md), 날씨와 식생은 일부 추정하거나 연출했다.
+한봄고, 권선구청과 보건소, 학교 건너편 탑동의 공공건물 4곳, 화서역 파크푸르지오 14개 동, 수원역, 수원시청, 화성행궁, 팔달문, 수원월드컵경기장은 사진과 지도를 참고해 Blender로 만들었다. 시내 일반 건물은 지도에서 얻은 윤곽에 높이와 층수, 용도별 재질을 적용했다. 높이·층수 정보가 없는 곳은 추정했다. 사진 연도와 자료 해상도가 서로 달라 현재 상태와 다를 수 있다. 실내 탐방은 수원역 중앙 대합실에 한정된다. 승용차와 88번 한 대를 체험할 수 있다. 다른 교통량과 행인, 열차는 재현하지 않았다. [도로 시설과 신호](docs/crossings.md), [구역별 포장](docs/parcels.md), [창문과 커튼](docs/facade.md), [나무](docs/trees.md)와 하늘은 일부 추정하거나 연출했다.
 
 ## 개발 환경과 Blender
 
-[**한봄고·수원역 등 원본 6개와 제작기**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [**수원시청·탑동·화서역 일대 원본 3개**](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
+[**한봄고·수원역 등 원본 6개와 제작기**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [**수원시청·탑동·화서역·권선구청·88번 원본 5개**](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
 
 ZIP 안의 `tools` 폴더에서 원하는 장면을 열고 F12를 눌러 렌더링한다. 각 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다. [Blender에서 항공사진 구도 열기](DEVLOG.md#17--항공사진과-시점-대조)를 참고한다.
 
@@ -68,6 +81,8 @@ npm run dev
 | [Station.blend](tools/Station.blend) | [수원역](docs/station.md) |
 | [CityHall.blend](tools/CityHall.blend) | [수원시청과 광장](docs/cityhall.md) |
 | [Tapdong.blend](tools/Tapdong.blend) | [탑동 공공건물 4곳](docs/tapdong.md) |
+| [Gwonseon.blend](tools/Gwonseon.blend) | [권선구청과 권선구보건소](docs/gwonseon.md) |
+| [Bus88.blend](tools/Bus88.blend) | [88번 저상버스와 차내](docs/bus.md) |
 | [Hwaseo.blend](tools/Hwaseo.blend) | [화서역 파크푸르지오](docs/hwaseo.md) |
 | [Vehicle.blend](tools/Vehicle.blend) | [주행 차량](docs/vehicle.md) |
 | [Stadium.blend](tools/Stadium.blend) | [수원월드컵경기장](docs/stadium.md) |

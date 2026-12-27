@@ -194,3 +194,27 @@ Blender에서는 Hanbom.blend를 열고 오른쪽 위 아웃라이너에서 **Ae
 [Overture Maps 건물 테마와 Qian Shi 외의 동아시아 건물 자료](https://github.com/hslcrb/thehanbom/blob/main/docs/infill.md)에서 기존 지도와 겹치지 않는 윤곽 9,114개를 추가했다. OSM 관계 2409182로 경계를 만들고 첫 꼭짓점의 포함 여부를 확인하니 추가분 중 4,591개가 수원시 안에 있었다. 두 자료를 합친 광역 윤곽은 65,024개, 같은 기준으로 시 안에는 41,672개다. 필터에서 빠진 집과 촬영 시기에 따른 차이로 실제 주택 사진에 비해 집 사이가 넓게 비어 보이는 구역이 있다. 실측 자료나 공식 건물 총계로 사용할 수 없다.
 
 보충 자료는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공한다. © Overture Maps Foundation, © OpenStreetMap contributors, [Qian Shi 외 (2023)](https://doi.org/10.5281/zenodo.8174931), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 선별, 좌표 변환, 단순화와 높이 추정을 거쳤다.
+
+## 22 · 학교 건너편에서 88번 타기
+
+[경기버스정보](https://www.gbis.go.kr/gbis2014/schBus.action?gubun=busInfo&searchText=88&routeId=200000107) 노선별 정류장 목록과 좌표를 대조했다. 한봄고 정류장은 교문과 같은 쪽에 02085, 맞은편에 02084가 있다. [수원역 방면 승차](https://twin.thehanbom.rhee.life/#bus)는 맞은편에서 시작한다. 88번 3번째 정류장 서부공영차고지부터 18번째 정류장 수원역6번출구.AK플라자까지 16개를 이었다. 실제 노선은 그 뒤에도 계속된다. 모의 주행 거리는 전체 약 6.67km, 학교부터 약 5.69km다.
+
+버스와 탑동 정류장을 두 차례 검색해 얻은 이미지 후보는 각각 177건과 83건이다. 다른 회사와 다른 노선도 섞여 있어서 [블루시티 사선 사진](https://blog.naver.com/busmuseum/223666346249), [뒤쪽](https://blog.naver.com/busmuseum/223343263443), [승하차문](https://blog.naver.com/rdq030425/222145204862)과 다른 연식의 외관을 비교했다. [버스 제작 기록](https://github.com/hslcrb/thehanbom/blob/main/docs/bus.md)에 쓴 형태를 골라 Blender에서 앞뒤 문, 좌석, 손잡이와 와이퍼를 분리했다. 실제 번호판과 광고는 옮기지 않았다.
+
+[차 밖에서 본 정차 장면](https://github.com/hslcrb/thehanbom/blob/main/docs/views/bus.jpg)과 [차내 시점](https://github.com/hslcrb/thehanbom/blob/main/docs/views/bus-cabin.jpg)은 브라우저에서 캡처했다. 학교 근처를 걸을 때에도 버스가 다가온다. 진행 방향의 신호에 맞춰 감속하고 문을 닫은 뒤 출발한다. 경로를 0.5m 간격으로 나눠 차축과 범퍼 위치를 검사하니 한국산업인력공단 직전 우회전에서 연석 쪽으로 너무 빨리 접근했다. 급커브 근처는 차로를 유지하게 수정했다. 16개 하차 지점에서 표지판과 차체를 피하도록 했고, 수원역 하차 후에는 광장 계단 앞으로 향하는 약 171m의 보행 경로를 검사했다. 실제 교통량, 배차 시각이나 보행자 흐름을 모델링하지 않았다.
+
+## 23 · 권선구청에서 보건소로
+
+[구청 청사안내도](https://ksun.suwon.go.kr/submain_view.asp?TopID=sub01&MenuID=sub0106)와 [보건소 위치](https://health.suwon.go.kr/sub.asp?page_code=sub010302)를 확인하고 청사 출입구와 주차장, 녹지에 주목했다. [추가 검색](https://github.com/hslcrb/thehanbom/blob/main/docs/gwonseon.md)에서는 미리보기 185건을 더 살폈다. 2016년 게시물에서 회색으로 보이던 현관 차양은 2023년과 2026년 사진에 맞춰 노란색으로 만들었다. 게시일과 촬영일은 다를 수 있다. [구청 앞](https://twin.thehanbom.rhee.life/#gwonseon-gate)과 [보건소 주차장](https://twin.thehanbom.rhee.life/#health-center)에서 출입문 앞까지 걸어갈 수 있다. 실내와 개별 주차 차량의 위치는 확인하지 못했다.
+
+## 24 · 지동의 저층 건물과 지면
+
+[저층 주택 선별 과정](https://github.com/hslcrb/thehanbom/blob/main/docs/infill.md)을 바꿨다. 2026년 5월 31일 Sentinel-2 적색·근적외선 영상과 갱신된 토지 경계를 대조해 1,959개 윤곽을 추가하고 648개를 제외했다. 지동 시점 반경 300m의 보충 윤곽은 131개에서 195개가 됐다. 광역 보충 자료는 10,425개다. OSM과 합치면 **66,335개**이고 첫 꼭짓점이 시 경계에 있는 것은 **42,496개**다. 21절과 동일한 집계 기준이며 누락과 시점 차이가 있다. Contains modified Copernicus Sentinel data (2026).
+
+[수원 지면 사진과 출처](https://github.com/hslcrb/thehanbom/blob/main/docs/parcels.md)는 주차장과 공원, 농지 등 3,355개 지도 구역의 표면을 구분하는 데 참고했다. 검색 결과 485건에는 중복과 타 지역도 포함된다. 나무는 [탑동과 영통 등지의 수관 사진](https://github.com/hslcrb/thehanbom/blob/main/docs/trees.md)을 비교하고 가지, 역광과 그림자를 조정했다. [창문과 저층 현관](https://github.com/hslcrb/thehanbom/blob/main/docs/facade.md)은 수원 사진에서 자주 보이는 특징을 참고했다. 주택 앞 길을 향한 벽면을 찾아 현관 위치를 추정한다. 각 집의 실제 모습이나 문 위치를 확인한 것은 아니다.
+
+## 25 · 수원역 밖의 경부선
+
+[수원역 북쪽 조망](https://twin.thehanbom.rhee.life/#gyeongbu)에서는 역을 향해 들어오는 선로가 갈라진다. [선로 사진과 지도](https://github.com/hslcrb/thehanbom/blob/main/docs/tracks.md)에서 지상의 표준궤 경부선을 골랐다. 40개 지도 선형에서 얻은 99개 구간은 병행 선로와 측선을 각각 더해 28.9km다. 철길 사진 후보 70건에서 승강장과 육교 등 시점이 다른 6건을 자세히 비교했다. 게임 지형의 비탈에 묻히던 침목을 줄이기 위해 선로 양옆의 고도도 읽었다. 레일과 침목의 입체 정점 1,167,100개를 지형과 대조했을 때 최소 높이 차는 약 1.5cm였다. 실제 높이나 운행 가능성을 검증하는 수치는 아니다. 철교와 지하 구간, 열차는 생략했다.
+
+[원본 6개](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip)와 [추가 5개](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip)에 나눠 Blender 편집본을 배포한다. 웹 탐방에는 32개 시점과 각각의 사진 출처가 있다. 지면과 선로, 골목의 일반 건물은 웹에서 지도 자료로 생성한다. 도로·건물·선로·토지 경계의 지도 원본은 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), 가공 자료는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)이다.
