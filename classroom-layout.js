@@ -46,7 +46,7 @@ export function walkRoom(x,z,dx,dz){
 export const indoorViews=[
  ['한봄고 교실','classroom',[3.63,-2.08,1.55,1.98,-.09]],
  ['교실 가운데 자리','class-seat',seatView(12)],
- ['교실 창밖 운동장','class-window',[1.3,3.25,1.58,3.34,-.30]],
+ ['교실 창밖 운동장','class-window',[1.88,3.33,1.68,3.34,-.165]],
  ['교탁에서 본 교실','class-rear',[-3.92,.25,1.62,-1.55,-.12]]
 ]
 export function classroomViews(campusView){
