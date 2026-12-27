@@ -78,7 +78,7 @@ export const spots=[
  ['운동장 중앙에서 본 본관','assembly',campusView(...assembly.pose),null,assembly.pose[5],16/9],
  ['권선구청고가차도','overpass',streetsideView,[302,36],57],
  ['교문 건너편','portal',campusView(...portal.pose),null,portal.pose[5],800/580],
- ['교문 표찰','gate-sign',campusView(58.08,66.43,1.73,-.644,-.038),null,51]
+ ['교문 표찰','gate-sign',campusView(58.73,65.93,1.73,-.57,-.008),null,51]
 ]
 
 export function replaced([h,x,z]){
@@ -103,7 +103,29 @@ export function keepClear(x,z){
 export const parked=[
  [39.83,1,0],[39.83,2,2],[39.83,5,0],[39.83,6,4],[39.83,7,1],
  [50.17,3,5],[50.17,4,4],[50.17,6,0],[50.17,8,3],[50.17,9,7],[50.17,11,3]
-].map(([a,i,tint])=>({a,b:14.1+2.52*(i+.5),tint}))
+].map(([a,i,tint])=>({a,b:14.1+2.52*(i+.5),tint,dx:a<45?1:-1,dz:0}))
+
+// Cars facing the school and the two parallel spaces at the shop. Do not
+// infer individual makes or registration numbers from the photographs.
+export const gateParking=[
+ {a:41.04,b:60.59,tint:3,dx:0,dz:-1},
+ {a:48.37,b:60.59,tint:0,dx:0,dz:-1},
+ {a:65.89,b:61.87,tint:4,dx:-1,dz:0},
+ {a:72.37,b:62.27,tint:3,dx:-1,dz:0}
+]
+function parkBlocked(cars,a,b){
+ return cars.some(({a:x,b:y,dx,dz})=>
+  Math.abs((a-x)*dx+(b-y)*dz)<2.4&&Math.abs((a-x)*dz-(b-y)*dx)<1.14)
+}
+
+function gateBlocked(a,b){
+ if(b<55.7||b>66.5||a<38||a>75)return false
+ if(parkBlocked(gateParking,a,b))return true
+ if(a>60.77&&a<62.25&&b>56&&b<63.42)return true
+ if(Math.hypot(a-61.19,b-63.86)<.627||Math.hypot(a-70.68,b-65.9)<.35)return true
+ return Math.hypot(a-60.94,b-65.21)<.263||
+   (Math.abs(b-65.79)<.26&&[62.46,65.65,68.55].some(x=>Math.abs(a-x)<.26))
+}
 
 function annexBlocked(a,b){
  if(a<33.62||a>55.44||b<1||b>52.72)return false
@@ -113,7 +135,7 @@ function annexBlocked(a,b){
  const row=(b-14.1)/7.56
  if(Math.abs(row-Math.round(row))<.066&&
    [36.47,42.26,47.74,53.53].some(x=>Math.abs(a-x)<.48))return true
- if(parked.some(car=>Math.abs(car.a-a)<2.4&&Math.abs(car.b-b)<1.14))return true
+ if(parkBlocked(parked,a,b))return true
  return Math.abs(Math.abs(a-45.5)-9.69)<.22&&[29.2,45.96,51.8].some(y=>Math.abs(y-b)<.23)
 }
 
@@ -177,9 +199,9 @@ export function landmarkCollision(x,z){
  const westDoors=Math.abs(a+41.13)<1.96&&b>0&&b<1.56
  return westDoors||net||hall||annex||lockers||shade||(Math.abs(a)<47&&b<(Math.abs(a)>37.04?1.24:.6)&&b>-20)||
  frontBlocked(a,b)||
- annexBlocked(a,b)||
+ annexBlocked(a,b)||gateBlocked(a,b)||
  (Math.abs(b-63.2)<.98&&Math.abs(Math.abs(a-55.5)-4.5)<.98)||
- (Math.abs(b-63.2)<.56&&a>=-55&&a<=63.2&&(a<52.93||a>58.07))||
+ (Math.abs(b-63.2)<.56&&a>=-55&&a<=62.22&&(a<52.93||a>58.07))||
  (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
  (Math.abs(b-65.55)<.23&&Math.abs((a-29.9)/3.25-Math.round((a-29.9)/3.25))<.072&&Math.abs(a-29.9)<3.49)||
  (Math.hypot(a-35.6,b-66.62)<.24)||

@@ -27,7 +27,7 @@ def build(box, rod, V, F, M, UV, palette):
     letters.font = bpy.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc')
     letters.align_x = letters.align_y = 'CENTER'
     letters.resolution_u = 2
-    letters.extrude = .029
+    letters.extrude = .005
     sample = bpy.data.objects.new('Plaque',letters)
     bpy.context.collection.objects.link(sample)
 
@@ -39,8 +39,13 @@ def build(box, rod, V, F, M, UV, palette):
             bpy.context.view_layer.update()
             mesh = sample.to_mesh()
             n = len(V)
+            # Normalise by the ink box. The CJK font's em includes generous
+            # side bearings and ascender space, particularly in Blender.
+            xx,yy = ([v.co[i] for v in mesh.vertices] for i in (0,1))
+            cx,cy = (max(xx)+min(xx))*.5,(max(yy)+min(yy))*.5
+            scale = min((.191 if len(word)==2 else .136)/(max(xx)-min(xx)),.125/(max(yy)-min(yy)))
             for v in mesh.vertices:
-                V.append((x+v.co.x,-63.988-v.co.z,z+v.co.y))
+                V.append((x+(v.co.x-cx)*scale,-63.992-v.co.z,z+(v.co.y-cy)*scale))
             for f in mesh.polygons:
                 F.append(tuple(n+i for i in f.vertices))
                 M.append(list(palette).index('Brass'))
@@ -125,9 +130,7 @@ def build(box, rod, V, F, M, UV, palette):
         for z in (.244,1.557):
             box('Fence',x,mid,z,.26,.047,.052)
         box('Fence',x,mid,.236,.023,.026,1.336)
-    for i in range(-55,63):
-        if 50<=i<=60:
-            continue
+    for i in list(range(-55,50))+[61]:
         box('PierCap' if i>=34 else 'Stone',i+.5,mid,.01,1,.228,.218)
         box('Fence',i,mid,.194,.054,.054,1.48)
         for z in (.244,1.557):
@@ -148,6 +151,45 @@ def build(box, rod, V, F, M, UV, palette):
                 t = k*math.pi/6
                 return (i+.5+.124*math.cos(t),mid+.014,.454+.124*math.sin(t))
             rod('Fence',ring(j),ring(j+1),.012,5)
+    # Turn north alongside the shop. Keep the pavement free of pickets.
+    box('PierGrey',61.48,59.65,.02,1.09,6.94,.148)
+    for z in (.214,1.57):
+        box('Fence',62,59.65,z,.049,7.1,.056)
+    for i in range(43):
+        w = .055 if i%6==0 else .023
+        box('Fence',62,63.2-i/6,.186,w,w,1.462)
+
+    # Round dark container visible in several years' views beside the pier.
+    def lathe(x,y,mat,profile):
+        first = len(V)
+        for r,z in profile:
+            for j in range(20):
+                a = math.tau*j/20
+                V.append((x+r*math.cos(a),-y+r*math.sin(a),z))
+        for ring in range(len(profile)-1):
+            for j in range(20):
+                a = first+ring*20+j
+                c = first+ring*20+(j+1)%20
+                F.append((a,c,c+20,a+20))
+                M.append(list(palette).index(mat))
+                UV.extend([(0,0)]*4)
+        F.append(tuple(range(len(V)-20,len(V))))
+        M.append(list(palette).index(mat))
+        UV.extend([(0,0)]*20)
+
+    lathe(61.19,63.86,'Dark',[(.333,.013),(.385,.386),(.411,.403),(.411,.448),
+          (.359,.466),(.298,.466),(.27,.484),(.18,.484),(.157,.508),(.092,.508)])
+    box('Ocher',61.19,64.24,.302,.125,.023,.047)
+    # Streetlamp and short reflective bollards on the shop side of the drive.
+    for x,y in ((60.94,65.21),(62.46,65.79),(65.65,65.79),(68.55,65.79)):
+        for mat,start,end,r in (('Metal',.008,.74,.059),('Ivory',.625,.687,.061),('Dark',.74,.774,.064)):
+            rod(mat,(x,y,start),(x,y,end),r,8)
+    for mat,start,end,r in (('Metal',0,1.32,.141),('Stainless',1.32,9.53,.071),
+                            ('GateSteel',1.27,1.44,.153),('GateSteel',3.62,3.78,.124)):
+        rod(mat,(70.68,65.9,start),(70.68,65.9,end),r,10)
+    rod('Stainless',(70.68,65.9,9.52),(70.68,67.41,9.86),.053)
+    box('Metal',70.68,67.51,9.77,.387,1.062,.14)
+    box('Ivory',70.68,67.52,9.73,.363,.99,.045)
     for x in range(-51,34,8):
         box('Brick',x,mid,.02,.61,.54,1.52)
         box('Stone',x,mid,1.54,.68,.64,.1)

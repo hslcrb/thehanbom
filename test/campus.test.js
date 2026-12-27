@@ -181,3 +181,12 @@ test('the west door has clearance under its curved visor and a solid entrance',(
  assert.equal(blocked(-41.13,1.79),false)
  assert.equal(blocked(-43.8,1.13),true)
 })
+
+test('the gate forecourt has a walking line past the cars and the shop planting',()=>{
+ for(const [a,b] of [[41,60.6],[48.4,59.6],[65.89,61.87],[72.37,62.27],
+                    [61.45,58.5],[61.19,63.86],[62.46,65.79],[70.68,65.9]]){
+  assert.equal(blocked(a,b),true,a+','+b)
+ }
+ for(let a=55.5;a<74;a+=.1)assert.equal(blocked(a,64.75),false,a)
+ for(let b=58;b<65;b+=.1)assert.equal(blocked(62.95,b),false,b)
+})

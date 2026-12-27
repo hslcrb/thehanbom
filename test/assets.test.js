@@ -128,9 +128,32 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    assert.equal(path.object.material.name,'Pavers')
    assert.ok(Math.abs(path.point.y-campusLift(a,4.64))<.003)
   }
+  const screen=hit(38,.61,53.5,0,0,-1)
+  assert.equal(screen.object.material.name,'Fluted')
+  assert.ok(Math.abs(screen.point.z-52.5)<.001)
+  // Check actual stone courses, lettering depth, and which way the sliding
+  // gate folds. A ray from the street must reach the walkway unimpeded.
+  for(const [x,dir] of [[51,1],[60,-1]]){
+   const face=(offset,h)=>hit(x+offset,h,65,0,0,-1)
+   for(let i=0;i<5;i++){
+    const tile=face(.23,.29+i*.58)
+    assert.equal(tile.object.material.name,i%2?'PierPale':'PierGrey')
+    assert.ok(tile.object.material.map)
+    assert.ok(Math.abs(tile.point.z-63.95)<.001)
+   }
+   assert.equal(face(0,2.96).object.material.name,'PierCap')
+   assert.equal(face(.12,1.74).object.material.name,'Brass')
+   assert.equal(face(0,1.74).object.material.name,'Enamel')
+   assert.equal(face(dir*1.67,1.16).object.material.name,'GateSteel')
+  }
+  scene.traverse(o=>{
+   if(o.material?.name!=='Brass')return
+   const bounds=new Box3().setFromObject(o,true)
+   assert.ok(bounds.max.z>63.995&&bounds.max.z<64,'thin raised letters above the green enamel')
+  })
   const aisle=hit(45,1.73,61,0,0,-1)
   assert.ok(aisle.distance>46&&aisle.distance<48)
-  assert.ok(hit(54.87,1.73,60,0,0,-1).distance>45)
+  assert.ok(hit(54.87,1.73,68,0,0,-1).distance>53)
   for(const [x,mat] of [[39,'Ceiling'],[45,'Soffit'],[54.55,'Chequer']]){
    const cell=hit(x,1.73,19.1,0,1,0)
    assert.ok(Math.abs(cell.point.y-3.15)<.005)
@@ -138,7 +161,8 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    assert.ok(cell.object.material.map)
   }
   for(const x of [36.47,42.26,47.74,53.53]){
-   const column=hit(x,.61,53.5,0,0,-1)
+   // The west column now stands behind the short screen near the gate.
+   const column=hit(x,.61,x===36.47?52.26:53.5,0,0,-1)
    assert.equal(column.object.material.name,'Hazard')
    assert.ok(column.object.material.map)
   }
