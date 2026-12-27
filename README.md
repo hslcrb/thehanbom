@@ -12,6 +12,12 @@
 
 해 모양 버튼이나 L을 누르고 시각을 바꾸면 본관 시계와 유리창에 비치는 하늘이 함께 변한다. [현관과 단상](docs/portico.md), [농구장](docs/court.md)의 사진과 제작 과정을 살펴볼 수 있다.
 
+[본관 단상에서 남쪽](https://twin.thehanbom.rhee.life/#shade)을 보면 그늘막 너머로 서수원우체국과 한국전력 건물이 보인다. 양옆 계단 중 한 곳으로 내려가 운동장을 건너면 [목재 무대](https://twin.thehanbom.rhee.life/#deck)에 올라갈 수 있다. [체험관 표찰 앞](https://twin.thehanbom.rhee.life/#webtoon)에서는 왼쪽으로 돌아 화단과 기둥 사이로 지나가면 관람석 옆 벽돌길과 만난다.
+
+| [남쪽 무대에서 본 본관](https://twin.thehanbom.rhee.life/#deck) | [웹툰창작체험관 앞](https://twin.thehanbom.rhee.life/#webtoon) |
+|---|---|
+| ![아치 아래에서 본 본관과 동관](docs/views/deck.jpg) | ![본관과 동관 사이의 지붕 있는 통로](docs/views/webtoon.jpg) |
+
 [교문](https://twin.thehanbom.rhee.life/#entrance)으로 걸어 들어가면 동관 옆 진입로가 나온다. [교문 양쪽 표찰](docs/gatehouse.md)에서 금색 글씨와 회색 돌의 줄눈, 접이식 철문을 비교할 수 있다.
 
 | [학교 이름이 적힌 동쪽 기둥](https://twin.thehanbom.rhee.life/#gate-sign) | [도로 건너편에서 본 교문과 상가](https://twin.thehanbom.rhee.life/#portal) |
@@ -30,7 +36,13 @@
 
 ## 실제 사진과 어디가 다를까
 
-[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal)을 바꿔 볼 수 있다. 네 구도에 기준점은 모두 51곳이다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
+[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 29개 주제별로 외부 자료 206건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
+
+[![단상에서 남쪽을 바라본 게임 화면](docs/views/measure-shade.jpg)](https://twin.thehanbom.rhee.life/references/compare/#shade)
+
+[그늘막의 아치와 목재 무대](docs/shade.md)는 2021년 사진으로 구도를 맞췄다. 파란 농구장과 골대는 2023년 사진에 보인다. [체험관 앞](docs/webtoon.md)은 2020년과 2021년 외관, 2026년 학교 공개 사진을 비교해 만들었다. 학교 실내는 볼 수 없다.
+
+[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal), [본관 단상](https://twin.thehanbom.rhee.life/references/compare/#shade)을 바꿔 볼 수 있다. 다섯 구도의 기준점은 모두 65곳이다. 기준점을 고르고 3배 확대를 누르면 해당 지점을 가까이 볼 수 있다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
 
 | [단상과 관람석](https://twin.thehanbom.rhee.life/#steps) | [관람석 뒤 벽돌길](https://twin.thehanbom.rhee.life/#brick-walk) |
 |---|---|
@@ -78,8 +90,8 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 51개 시점이 있다. |
-| 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 현관 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 54개 시점이 있다. |
+| 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 그늘막, 교문 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [버스](docs/bus.md) | C로 차 안과 밖 전환, 드래그로 시점 회전, 스페이스로 일시 정지, 1·3·6배속 선택, 하차 요청으로 다음 정류장에서 걷기 |
 | [운전](docs/driving.md) | W 가속, S 감속과 후진, A/D 조향, 스페이스 제동, T 한봄고 자동 주행, R 출발점 복귀 |
