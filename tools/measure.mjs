@@ -11,6 +11,7 @@ import tiles from '../tiles-camera.json' with {type:'json'}
 import stage from '../stage-camera.json' with {type:'json'}
 import southwest from '../southwest-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
+import lobby from '../lobby-camera.json' with {type:'json'}
 import classroom from '../classroom-camera.json' with {type:'json'}
 import gym from '../gym-camera.json' with {type:'json'}
 
@@ -60,6 +61,7 @@ frames.push(['floor',1170,878,gym.court,[...indoor[4],...indoor[5]],
  ['엔드라인 왼쪽 끝','엔드라인 오른쪽 끝'],{
  image:'volleyball-floor',visit:'/gym/#floor',url:indoor[6].url
 }])
+frames.push(['school-shelf',960,720,lobby,lobby.labels,lobby.verify])
 frames.push(['class-board',895,512,classroom,[
  '외곽 틀 왼쪽 아래','외곽 틀 오른쪽 위','외곽 틀 오른쪽 아래',
  '필기면 왼쪽 위','필기면 오른쪽 위','필기면 오른쪽 아래','필기면 왼쪽 아래',

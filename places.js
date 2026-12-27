@@ -1,3 +1,4 @@
+import {passageViews} from './passage.js'
 import {classroomViews} from './classroom-layout.js'
 import {fortressViews} from './fortress.js'
 import {streetsideView} from './streetside.js'
@@ -108,7 +109,8 @@ export const spots=[
  ['농구장 펜스','fence',campusView(...fence.pose),null,fence.pose[5],1200/676],
  ['본관 앞 연습 코트','tiles',campusView(...tiles.pose),null,tiles.pose[5],900/506],
  ...fortressViews,
- ...classroomViews(campusView)
+ ...classroomViews(campusView),
+ ...passageViews(campusView)
 ]
 
 export function replaced([h,x,z]){

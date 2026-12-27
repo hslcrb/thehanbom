@@ -1,4 +1,5 @@
 import {classroom} from './classroom.js'
+import {hallViews} from './passage.js'
 import {indoorViews} from './classroom-layout.js'
 import {basketballLink,courtGame} from './basketball.js'
 import {courtSurface} from './court-surface.js'
@@ -187,7 +188,7 @@ async function start(){
    pending ||= venue.state==='loading'
    failed ||= venue.state==='error'
   }
-  const status=room.pending?'교실 불러오는 중…':failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
+  const status=room.pending?'본관 실내 불러오는 중…':failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
   if(progress.textContent!==status){progress.textContent=status;progress.hidden=!status}
  }
  const campusScene=model.scene,schoolMaterials=new WeakSet()
@@ -287,11 +288,12 @@ async function start(){
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const classroomIds=indoorViews.map(([,slug])=>spots.findIndex(s=>s[1]===slug))
+ const classroomIds=[...indoorViews,...hallViews].map(([,slug])=>spots.findIndex(s=>s[1]===slug))
  const groups=[['한봄고등학교',[0,...classroomIds,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
+  if(title==='한봄고등학교')group.prepend(new Option('본관에서 교실까지 자동 걷기',-3))
   if(title==='수원화성')group.prepend(new Option('성곽 자동 조망',-2))
   select.append(group)
  }
@@ -305,8 +307,22 @@ async function start(){
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
  const room=classroom({loader,campus:campusScene,renderer,low,
+  exitLobby:x=>{
+   mode(true)
+   const c=Math.cos(school.angle),s=Math.sin(school.angle)
+   p.x=school.x+x*c+1.84*s;p.z=school.z-x*s+1.84*c
+   $('#place').textContent='본관 현관'
+   history.replaceState(null,'','#clock')
+  },
   turn:(a,t)=>{yaw=a;pitch=t;if(lens)viewAngle()},toSchool:()=>jump(spots.findIndex(s=>s[1]==='clock'))})
- $('#class-go').onclick=()=>jump(classroomIds[0])
+ const lobby=classroomIds[indoorViews.length]
+ function visit(){jump(lobby);room.start()}
+ $('#class-go').onclick=()=>jump(nearEntry()?lobby:classroomIds[0])
+ function nearEntry(){
+  if(!walking)return false
+  const [x,z]=local(p.x,p.z)
+  return Math.abs(x)<5&&z>0&&z<10
+ }
  const game=football(scene,height)
  const hoops=courtGame(campusScene,low)
  const auto=motoring(scene,loader,height,(x,z)=>blocked(x,z)||stationLift(x,z)>0||hwaseoStopLift(x,z)>0||railwayClear(x,z),file=>fetchAsset(file).then(r=>r.json()))
@@ -429,6 +445,7 @@ async function start(){
  }
  $('#train').onclick=()=>{if(!train.active&&!train.pending)ride()}
  const initial=()=>{
+  if(location.hash==='#school-walk'){visit();return}
   if(location.hash==='#wall-tour'){flyWalls();return}
   const shot=basketballLink(location.hash)
   if(shot>=0){practice(shot);return}
@@ -454,9 +471,10 @@ async function start(){
   else jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
  }
  initial();window.onhashchange=initial
- select.onchange=()=>{if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
+ select.onchange=()=>{if(select.value==='-3')visit();else if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>room.active?jump(0):mode(false)
  $('#walk').onclick=()=>{
+  if(room.active){room.manual();return}
   if(hoops.active||train.active||bus.active||game.active||auto.active){mode(true);return}
   if(walking)return
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
@@ -533,6 +551,7 @@ async function start(){
    if(train.active){train.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(bus.active){bus.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(auto.active){auto.rotate(e.clientX-old.x,e.clientY-old.y);return}
+   if(room.active)room.manual()
    yaw-=(e.clientX-old.x)*.004
    pitch=clamp(pitch-(e.clientY-old.y)*.004,-1.56,1.48)
   }
@@ -611,7 +630,7 @@ async function start(){
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
   }
   if(room.active){
-   room.update(dt,p,moment,sun)
+   room.update(paused?0:dt,p,moment,sun)
    alt=p.y-campusScene.position.y
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }else if(!hoops.active&&!train.active&&!bus.active&&!auto.active){
@@ -641,6 +660,10 @@ async function start(){
   updateVenues()
   $('#class-go').hidden=room.active||game.active||hoops.active||tour.active||auto.active||train.active||bus.active||
    p.distanceTo(campusScene.position)>112
+  if(!$('#class-go').hidden){
+   const label=nearEntry()?'본관 입장':'교실로'
+   if($('#class-go').textContent!==label)$('#class-go').textContent=label
+  }
   updatePosts(p);walls(p);falls(p,clock.elapsedTime,scene.userData.night)
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   fields(p);trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)

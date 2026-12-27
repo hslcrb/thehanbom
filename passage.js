@@ -1,6 +1,7 @@
 // Horizontal coordinates in the Blender campus frame: east, north, elevation.
 // Never infer the level from horizontal position. The two flights overlap in plan.
 import {classBlocked,roomOrigin} from './classroom-layout.js'
+import shelf from './lobby-camera.json' with {type:'json'}
 import profile from './school-profile.json' with {type:'json'}
 
 export const levels=[profile.threshold,profile.threshold+profile.firstExtra+profile.floor,roomOrigin[2]]
@@ -75,6 +76,7 @@ export function walkSchool(position,dx,dy){
 
 export const hallViews=[
  ['본관 로비','school-lobby',{x:1.40,y:-.48,level:0},1.003,.005,68],
+ ['로비 선반 사진 시점','school-shelf',{x:shelf.pose[0],y:-shelf.pose[1],level:0},...shelf.pose.slice(3),4/3],
  ['계단과 난간','school-stairs',{x:1.08,y:3.25,level:0},0,.19],
  ['계단참 너머 들판','school-landing',{x:1.12,y:7.47,level:1},.32,-.05],
  ['복도 전시','school-gallery',{x:-1.09,y:4.05,level:2},-2.61,-.025],
@@ -82,8 +84,8 @@ export const hallViews=[
  ['미닫이문 앞','class-door',{x:10.68,y:9.34,level:2},2.87,-.09]
 ]
 export function passageViews(campusView){
- return hallViews.map(([name,slug,p,yaw,pitch,vertical])=>[
-  name,slug,campusView(p.x,-p.y,footHeight(p)+1.61,yaw,pitch),null,vertical,16/9
+ return hallViews.map(([name,slug,p,yaw,pitch,vertical,aspect=16/9])=>[
+  name,slug,campusView(p.x,-p.y,footHeight(p)+1.61,yaw,pitch),null,vertical,aspect
  ])
 }
 

@@ -1,6 +1,7 @@
+import {hallViews,walkSchool,footHeight,doorTravel,inClass,tourFrame,tourLength,onStairs} from './passage.js'
 import * as T from 'three'
 import {roomRenderer} from './classroom-render.js'
-import {indoorViews,roomOrigin,nearestSeat,seatView,aisle,desks,walkRoom} from './classroom-layout.js'
+import {indoorViews,roomOrigin,nearestSeat,seatView,aisle,desks} from './classroom-layout.js'
 
 const $=id=>document.getElementById(id)
 
@@ -48,11 +49,60 @@ function chalkboard(material){
  $('chalk').disabled=false
 }
 
-export function classroom({loader,campus,renderer,low,turn,toSchool}){
- const [a,b,h]=roomOrigin,angle=campus.rotation.y,c=Math.cos(angle),s=Math.sin(angle)
- let active=false,request,world,x,z,eye,seat=-1,lights=true,closed=false
- const select=$('seat')
+export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby}){
+ const [a,b]=roomOrigin,angle=campus.rotation.y,c=Math.cos(angle),s=Math.sin(angle)
+ let active=false,request,world,p,eye,seat=-1,lights=true,closed=false
+ let guided=false,paused=false,distance=0,zone
+ const select=$('seat'),slider=$('passage-seek'),play=$('passage-play')
  for(let i=0;i<desks.length;i++)select.add(new Option((i+1)+'번 자리',i))
+ const fromRoom=(x,z)=>({x:x+a,y:-z-b,level:2})
+ function locationId(){
+  if(inClass(p))return 'classroom'
+  if(onStairs(p))return p.y>=8.6?'school-landing':'school-stairs'
+  return !p.level?'school-lobby':p.y<7.58?'school-gallery':'school-corridor'
+ }
+ function controls(){
+  const id=locationId(),inside=id==='classroom'&&!guided
+  $('class-controls').hidden=!inside
+  $('passage-controls').hidden=inside
+  play.textContent=guided?paused?'계속':'일시 정지':'처음부터 자동 걷기'
+  slider.hidden=$('passage-manual').hidden=!guided
+  if(guided||id!==zone){
+   const [name,slug]=hallViews.find(v=>v[1]===id)||indoorViews[0]
+   $('place').textContent=name
+   const hash=guided?'#school-walk':'#'+slug
+   if(location.hash!==hash)history.replaceState(null,'',hash)
+  }
+  zone=id
+ }
+ function manual(){
+  if(!guided)return
+  guided=false
+  zone=null
+  controls()
+ }
+ function follow(){
+  const state=tourFrame(distance)
+  p=state.p
+  turn(angle+state.yaw,state.pitch)
+  slider.value=distance
+  if(distance>=tourLength)manual()
+  else if(locationId()!==zone)controls()
+ }
+ function start(){
+  distance=0;guided=true;paused=false;eye=1.61
+  follow();controls()
+ }
+ slider.max=tourLength
+ slider.oninput=()=>{distance=+slider.value;paused=true;follow();controls()}
+ slider.onchange=()=>slider.blur()
+ play.onclick=()=>{
+  if(!guided){start();return}
+  paused=!paused
+  controls()
+ }
+ $('passage-manual').onclick=manual
+ $('passage-exit').onclick=toSchool
  function setSeat(i){
   seat=i;select.value=i
   $('sit').textContent=seat<0?'앉기':'일어나기'
@@ -60,17 +110,17 @@ export function classroom({loader,campus,renderer,low,turn,toSchool}){
  function sit(i){
   if(i<0){
    if(seat<0)return
-   ;[x,z]=aisle(seat)
+   p=fromRoom(...aisle(seat))
    eye=1.61
   }else{
-   const [a,b,,yaw,pitch]=seatView(i)
-   x=a;z=b
+   const [x,z,,yaw,pitch]=seatView(i)
+   p=fromRoom(x,z)
    turn(angle+yaw,pitch)
   }
   setSeat(i)
  }
  select.onchange=()=>{sit(+select.value);select.blur()}
- $('sit').onclick=()=>sit(seat>=0?-1:nearestSeat(x,z))
+ $('sit').onclick=()=>sit(seat>=0?-1:nearestSeat(p.x-a,-p.y-b))
  $('lamps').onclick=()=>{
   lights=!lights
   $('lamps').setAttribute('aria-pressed',String(lights))
@@ -82,15 +132,20 @@ export function classroom({loader,campus,renderer,low,turn,toSchool}){
  $('outside').onclick=toSchool
  function enter(slug){
   active=true
-  $('class-controls').hidden=false
   document.body.classList.add('indoors')
-  ;[x,z,eye]=indoorViews.find(v=>v[1]===slug)[2]
+  const pose=indoorViews.find(v=>v[1]===slug)?.[2]
+  p=pose?fromRoom(...pose):hallViews.find(v=>v[1]===slug)[2]
+  eye=pose?.[2]??1.61
+  zone=locationId()
   setSeat(slug==='class-seat'?12:-1)
+  controls()
   if(world){world.enable(true);return}
   if(request)return
-  request=Promise.all([loader.loadAsync('/classroom.glb'),new T.TextureLoader().loadAsync('/class-light.webp')])
-  .then(([{scene},field])=>{
-   const view=roomRenderer(scene,campus,renderer,low,field)
+  const textures=new T.TextureLoader()
+  request=Promise.all([loader.loadAsync('/classroom.glb'),textures.loadAsync('/class-light.webp'),
+                       loader.loadAsync('/passage.glb'),textures.loadAsync('/passage-light.webp')])
+  .then(([{scene},field,hall,visibility])=>{
+   const view=roomRenderer(scene,campus,renderer,low,field,hall.scene,visibility)
    chalkboard(view.board)
    world=view
    if(active)world.enable(true)
@@ -103,30 +158,38 @@ export function classroom({loader,campus,renderer,low,turn,toSchool}){
  }
  function leave(){
   if(!active)return
-  active=false
+  active=guided=false
   world?.enable(false)
-  $('class-controls').hidden=true
+  $('class-controls').hidden=$('passage-controls').hidden=true
   document.body.classList.remove('indoors')
   if($('blackboard').open)$('blackboard').close()
  }
  function move(side,fwd,yaw){
   if(seat>=0||!world)return
+  manual()
   const co=Math.cos(yaw-angle),si=Math.sin(yaw-angle)
-  ;[x,z]=walkRoom(x,z,co*side-si*fwd,-si*side-co*fwd)
+  p=walkSchool(p,co*side-si*fwd,si*side+co*fwd)
+  if(p.y< -.84){exitLobby(p.x);return}
+  if(locationId()!==zone)controls()
  }
- function update(dt,p,moment,sun){
-  p.set(campus.position.x+(a+x)*c+(b+z)*s,campus.position.y+h+(seat>=0?1.19:eye),
-        campus.position.z-(a+x)*s+(b+z)*c)
-  world?.update(dt,moment,sun,lights,closed)
+ function update(dt,pos,moment,sun){
+  if(world&&guided&&!paused){
+   distance=Math.min(tourLength,distance+dt*1.52)
+   follow()
+  }
+  pos.set(campus.position.x+p.x*c-p.y*s,campus.position.y+footHeight(p)+(seat>=0?1.19:eye),
+          campus.position.z-p.x*s-p.y*c)
+  world?.update(dt,moment,sun,lights,closed,doorTravel(p))
  }
  function key(e){
   if(!active)return false
-  const id={Space:'sit',KeyF:'lamps',KeyC:'curtains',KeyB:'chalk',Escape:'outside'}[e.code]
+  const id=e.code==='Escape'?'outside':!$('class-controls').hidden?
+   {Space:'sit',KeyF:'lamps',KeyC:'curtains',KeyB:'chalk'}[e.code]:e.code==='Space'?'passage-play':null
   if(!id)return false
   e.preventDefault()
   if(!e.repeat)$(id).click()
   return true
  }
- return {enter,leave,move,update,key,render:cam=>world?.render(cam),
+ return {enter,leave,move,update,key,render:cam=>world?.render(cam),manual,start,
   get active(){return active},get pending(){return active&&!world}}
 }

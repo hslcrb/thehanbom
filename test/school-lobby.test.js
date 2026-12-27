@@ -75,3 +75,25 @@ test('Lobby lighting is independent and the packed meshes and textures stay with
  assert.equal(images.length,5)
  assert.ok(images.reduce((n,i)=>n+json.bufferViews[i.bufferView].byteLength,0)<1.5*1024*1024)
 })
+
+test('the east rack camera fits 16 visible joints, with six further points measured separately',async()=>{
+ const {default:photo}=await import('../lobby-camera.json',{with:{type:'json'}})
+ const {measure}=await import('../tools/measure.mjs')
+ const {passageViews}=await import('../passage.js')
+ const {pose,points,labels,verify}=photo
+ const [x,z,h,yaw,pitch,fov]=pose
+ const view=passageViews((...a)=>a).find(v=>v[1]==='school-shelf')
+ for(const [i,v] of [x,z,h,yaw,pitch].entries())near(view[2][i],v)
+ near(view[4],fov);near(view[5],4/3)
+ const fit=measure(['school-shelf',960,720,photo,labels,verify])
+ assert.equal(fit.marks.length,16)
+ assert.equal(fit.checks.length,6)
+ assert.ok(fit.median<5.2&&fit.max<13)
+ assert.ok(fit.checks.every(m=>m.error<38))
+ for(const [a,b,c] of points){
+  const d=new Vector3(a-x,c-h,b-z)
+  const hit=new Raycaster(new Vector3(x,h,z),d.clone().normalize()).intersectObjects(lobby,false)[0]
+  assert.equal(hit.object.material.name,'LobbyDark')
+  near(hit.distance,d.length())
+ }
+})

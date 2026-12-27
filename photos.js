@@ -2,6 +2,13 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ 'school-lobby':['2021년 교명 벽과 양쪽 선반',blog('gdg0310','222581001020'),'옥색 유리벽, 높은 윗창과 철제 선반을 첫 네 장에서 비교했습니다. 교표의 세부 그림과 책은 새로 그렸습니다.'],
+ 'school-shelf':['로비 선반과 회색 문',blog('gdg0310','222581001020'),'세 번째 사진에서 오른편 책장과 출입문을 비교합니다. 책장 칸과 나무 상자 위치를 확인해 보세요.'],
+ 'school-stairs':['한봄고 계단실과 목재 손잡이',blog('morning_ginger','223145465371'),'돌계단의 붉은 가장자리, 목재 난간, 창 아래의 보호봉을 참고했습니다. 단수와 계단 높이는 추정했습니다.'],
+ 'school-landing':['북쪽 창과 계단참',blog('morning_ginger','223145465371'),'금색 창틀과 목재 벽을 참고했습니다. 게임에서 보이는 창밖 풍경과 안내판 그림은 재구성했습니다.'],
+ 'school-gallery':['학교 복도에 걸린 액자',blog('morning_ginger','223145465371'),'밝은 벽에 액자가 나란히 걸린 모습을 참고했습니다. 그림은 수원의 사계절을 주제로 새로 그렸습니다.'],
+ 'school-corridor':['복도에 늘어선 등과 바닥 반사',blog('wantoberich','222427766927'),'목재 바닥에 비치는 천장등을 확인했습니다. 창과 문 사이 거리, 복도 길이는 추정했습니다.'],
+ 'class-door':['교실 미닫이문과 윗창',blog('wldydok818','222659169218'),'윗창과 문선, 벽지의 결을 비교했습니다. 가까이 가면 문이 열리도록 했습니다.'],
  classroom:['2026년 시험장 교실 정면',blog('jangggu_','224391018176'),'칠판, 교탁과 보조 책상, 천장등과 책상 다리를 확인했습니다. 여러 시기의 사진을 합친 재구성으로 실제 교실 위치와 좌석 수는 확인되지 않았습니다.'],
  'class-board':['교실 칠판과 교탁 사진',blog('jangggu_','224391018176'),'필기면, 표찰, 칠판등 등 14곳으로 시점을 맞췄습니다. 오른쪽 시계와 이동 가능한 TV, 교탁 다섯 곳에서 남은 차이를 비교해 보세요.'],
  'class-seat':['한봄고 시험장 책상과 전면',blog('com2636','222886061804'),'가운데 자리에 앉아 왼쪽 창, TV와 칠판을 바라보는 시점입니다. 2022년 사진과 달리 이후에 설치한 가림판을 반영했습니다.'],
@@ -112,18 +119,19 @@ export function referencePanel(spots,jump){
   const gate=['portal','gate-sign','entrance','corner'].includes(list.value)
   const shade=['south','shade','deck'].includes(list.value)
   const southwest=['crossing','southwest'].includes(list.value)
+  const lobby=['school-shelf','school-lobby'].includes(list.value)
   const classroom=list.value.startsWith('class')
   const indoor=list.value==='gym'
   const court=['court','court-floor','tiles','fence'].includes(list.value)
-  compare.parentElement.hidden=!classroom&&!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
-  compare.href='/references/compare/#'+(classroom?'class-board':court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
+  compare.parentElement.hidden=!lobby&&!classroom&&!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
+  compare.href='/references/compare/#'+(lobby?'school-shelf':classroom?'class-board':court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail
  }
  control.onclick=()=>{
   const id=location.hash.slice(1)
-  list.value=Object.hasOwn(photos,id)?id:'hanbom'
+  list.value=id==='school-walk'?'school-lobby':Object.hasOwn(photos,id)?id:'hanbom'
   render()
   panel.showModal()
  }

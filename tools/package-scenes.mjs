@@ -45,12 +45,21 @@ const bundles = {
     ...docs(['hoops','basketball','basketball-physics','basketball-ball','court','court-surface']),
     ...['basketball','basketball-corner','basketball-east','basketball-rim'].map(n=>'docs/views/'+n+'.jpg')
   ],
+  'passage-blender': [
+    ...models(['Passage']),
+    'tools/school_passage.py','tools/school_gallery.py','tools/school_corridor.py','tools/school_stairs.py',
+    'tools/school_lobby.py','tools/school_route.mjs','tools/verify_passage.py','tools/class_shell.py','tools/school_profile.py',
+    'tools/passage_light.py','passage.js','passage-render.js','classroom-layout.js','classroom-camera.json',
+    'classroom-plan.json','school-profile.json','lobby-camera.json',
+    ...docs(['school-walk','school-stairs','school-corridor','school-lobby','lobby-camera','classroom']),
+    ...['school-lobby','school-stairs','school-landing','school-corridor','school-gallery','measure-school-shelf'].map(n=>'docs/views/'+n+'.jpg')
+  ],
   'classroom-blender': [
     ...models(['Classroom']),
     'tools/classroom.py','tools/class_shell.py','tools/class_rear.py','tools/class_board.py','tools/pupil_desk.py',
     'tools/class_light.py','tools/fit_classroom.py','tools/fit_aerial.py','tools/school_profile.py',
     'school-profile.json','classroom-plan.json','classroom-camera.json',
-    'classroom.js','classroom-layout.js','classroom-render.js',
+    'classroom.js','classroom-layout.js','classroom-render.js','passage.js','passage-render.js','lobby-camera.json',
     ...docs(['classroom','class-board','class-rear','pupil-desk','bays']),
     ...['classroom','class-seat','class-window','class-rear','class-night','measure-class-board'].map(n=>'docs/views/'+n+'.jpg')
   ],
