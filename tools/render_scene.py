@@ -5,7 +5,7 @@ blender -b tools/Hanbom.blend -t 4 --python-exit-code 1 -P tools/render_scene.py
 The web runtime places its own sun and cameras. This never modifies GLBs.
 """
 from pathlib import Path
-from math import radians
+from math import cos, radians, sin, tan
 import bpy
 from mathutils import Vector
 
@@ -70,6 +70,18 @@ scene.camera.location=eye
 scene.camera.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
 scene.camera.data.lens=lens
 scene.camera.data.clip_end=5000
+if Path(src).stem=='Hanbom':
+    # Match the vertical FOV and pose in places.js, using Blender +Y for north.
+    ref_name='Aerial reference'
+    camera=scene.objects.get(ref_name)
+    if not camera:
+        camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)
+    camera.location=(-46.111,-86.930,24.399)
+    yaw,pitch=-.615966,-.155801
+    camera.rotation_euler=Vector((-sin(yaw),cos(yaw),tan(pitch))).to_track_quat('-Z','Y').to_euler()
+    camera.data.sensor_fit='VERTICAL'
+    camera.data.sensor_height=24
+    camera.data.lens=12/tan(radians(29))
 if 'Afternoon' not in scene.objects:
     sun=bpy.data.lights.new('Afternoon','SUN')
     sun.energy=3.25
