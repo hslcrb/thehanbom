@@ -538,3 +538,27 @@ Blender의 한봄고·화성행궁·팔달문·수원월드컵경기장 파일�
 ![복도 바닥에 비치는 조명](docs/views/school-corridor.jpg)
 
 [여러 해에 찍힌 사진과 구간별 근거](docs/school-walk.md)는 각 공간의 형태를 정하는 데 썼다. 사진만으로 서로의 정확한 위치를 알 수 없어 이들을 잇는 길은 게임용으로 구성했다. 실제 학생 작품과 명찰은 넣지 않고 전시 벽에 수원의 사계를 그렸다.
+
+## 69 · 화서역에서 길을 건너면
+
+[1호선](https://twin.thehanbom.rhee.life/#train-front)으로 화서역에 닿으면 역 앞에 스타필드 수원이 보인다. 지도에서 가져온 건물 윤곽 하나로는 모서리가 휘는 곳과 유리벽이 뒤로 물러난 곳을 구분할 수 없었다. [사진에 나온 외관과 옥상](docs/starfield.md)을 참고해 층마다 외곽선을 다르게 그렸다. 걸어갈 때는 처마가 끝나는 곳을 지나쳐 안쪽 유리문까지 갈 수 있다.
+
+[![출입구 위 유리벽에 불을 켠 스타필드 수원](docs/views/starfield-night.jpg)](https://twin.thehanbom.rhee.life/?time=20:30#starfield)
+
+처음에는 모서리의 유리창 전체를 같은 세기로 밝혔다. 유리창 틈새까지 환해져서 멀리서 보면 노란 사각형처럼 보였다. 유리창 그림에서 어두운 줄을 찾아 그 부분의 빛을 줄였다. 야간의 밝기나 점등 시간은 추정했다.
+
+## 70 · 6층 난간과 계단 밑동
+
+첫 번째 [별마당도서관 전경](docs/library.md)에서는 계단 맨 아래 모서리 두 곳이 가까운 난간에 가려졌다. 카메라를 8cm 앞으로 옮기고 서가와 계단의 18곳을 다시 맞췄다. 사진 왼쪽 위에 있어야 할 구체도 너무 낮게 걸려 있었다. 사진에 보이는 여섯 개의 중심에서 카메라 쪽으로 이어지는 선을 따라 배치하자 서가 모서리가 다시 드러났다.
+
+[![기준 사진 크기로 저장한 6층 시점](docs/views/measure-library.jpg)](https://twin.thehanbom.rhee.life/references/compare/#library)
+
+기준점을 모두 볼 수 있게 된 뒤에도 계단 양 끝에서 31픽셀 정도의 차이가 났다. 별도로 대조한 계단 조명 다섯 곳 중 가장 아래의 왼쪽 등도 사진보다 오른쪽 아래에 있다. [비교 화면](https://twin.thehanbom.rhee.life/references/compare/#library)에서 첫 지점과 마지막 다섯 지점을 눌러 차이를 확인할 수 있다.
+
+## 71 · 4층에서 책장 가까이 가면
+
+[![서가를 가까이서 본 모습](docs/views/library-detail.jpg)](https://twin.thehanbom.rhee.life/#library-detail)
+
+멀리서는 책마다 두께를 다르게 해도 차이를 거의 볼 수 없었다. [아래쪽 칸](docs/library-shelves.md)에는 낱권의 표지와 책등, 종이 단면을 넣고 높은 곳에는 여러 권을 묶어 그렸다. 계단과 서가 주변 12.5cm 간격의 지점에서 얼마나 빛이 막히는지 구했다. 구체를 옮겼더니 예전 위치의 그림자가 남아 [5층 열람대](docs/library-reading.md) 여섯 세트까지 추가한 뒤 다시 계산했다.
+
+[계단으로 올라가기](https://twin.thehanbom.rhee.life/#library-stairs)와 [무대를 보며 앉기](https://twin.thehanbom.rhee.life/#library-seat)는 같은 보행 공간에서 이어진다. 착석 중에는 책상이나 방석을 뚫고 걸어가지 않게 했다. 일어설 때는 옆 통로로 옮긴다. [편집본](https://twin.thehanbom.rhee.life/downloads/starfield-blender.zip)에는 다섯 구도와 광선으로 가려짐을 검사하는 파일을 넣었다.

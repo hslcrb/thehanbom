@@ -2,6 +2,18 @@
 
 [**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [88번 버스 타기](https://twin.thehanbom.rhee.life/#bus) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 축구 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [사진 자료실](https://twin.thehanbom.rhee.life/references/) · [제작기와 출처](DEVLOG.md)
 
+## 화서역 앞 스타필드 수원과 별마당도서관
+
+[**6층에서 내려다보기**](https://twin.thehanbom.rhee.life/#library) · [4층에서 걷기](https://twin.thehanbom.rhee.life/#library-stairs) · [책장 가까이](https://twin.thehanbom.rhee.life/#library-detail) · [천창](https://twin.thehanbom.rhee.life/#library-sky) · [사진과 비교](https://twin.thehanbom.rhee.life/references/compare/#library) · [Blender 편집본](https://twin.thehanbom.rhee.life/downloads/starfield-blender.zip)
+
+[![스타필드 수원 6층에서 본 계단식 좌석과 책장](docs/views/library.jpg)](https://twin.thehanbom.rhee.life/#library)
+
+[화서역 쪽 출입구](https://twin.thehanbom.rhee.life/#starfield-entry)에서 **도서관 입장**을 누른다. 4층 오른쪽 계단을 올라가면 5층이다. 6층과 7층은 층 메뉴로 이동한다. 계단의 좌석 여섯 곳에서 무대를 바라볼 수 있다. [전경 사진](docs/library.md)과 비교하면 계단 아래의 폭이 모델에서 더 좁다. [층별 서가](docs/library-shelves.md)와 [열람 가구](docs/library-reading.md)는 여러 시기의 사진으로 재구성했다.
+
+| [스타필드 수원](https://twin.thehanbom.rhee.life/#starfield) | [저녁 8시 30분](https://twin.thehanbom.rhee.life/?time=20:30#starfield) |
+| --- | --- |
+| ![낮에 본 건물 외관](docs/views/starfield.jpg) | ![조명이 켜진 유리벽과 간판](docs/views/starfield-night.jpg) |
+
 ## 본관에서 교실까지 걷기
 
 [**로비에서 자동으로 출발**](https://twin.thehanbom.rhee.life/#school-walk) · [직접 걷기](https://twin.thehanbom.rhee.life/#school-lobby) · [선반과 문틀 16곳 사진 대조](https://twin.thehanbom.rhee.life/references/compare/#school-shelf) · [Blender 보행 애니메이션](https://twin.thehanbom.rhee.life/downloads/passage-blender.zip)
@@ -110,13 +122,13 @@
 
 ## 실제 사진과 어디가 다를까
 
-[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 49개 주제별로 외부 자료 383건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
+[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 51개 주제별로 외부 자료 433건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
 
 [![단상에서 남쪽을 바라본 게임 화면](docs/views/measure-shade.jpg)](https://twin.thehanbom.rhee.life/references/compare/#shade)
 
-[그늘막의 아치와 목재 무대](docs/shade.md)는 2021년 사진으로 구도를 맞췄다. 파란 농구장과 골대는 2023년 사진에 보인다. [체험관 앞](docs/webtoon.md)은 2020년과 2021년 외관, 2026년 학교 공개 사진을 비교해 만들었다. 학교 실내는 볼 수 없다.
+[그늘막의 아치와 목재 무대](docs/shade.md)는 2021년 사진으로 구도를 맞췄다. 파란 농구장과 골대는 2023년 사진에 보인다. [체험관 앞](docs/webtoon.md)은 2020년과 2021년 외관, 2026년 학교 공개 사진을 비교해 만들었다. 웹툰창작체험관 내부는 구현하지 않았다.
 
-[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal), [본관 단상](https://twin.thehanbom.rhee.life/references/compare/#shade), [삼거리 상공](https://twin.thehanbom.rhee.life/references/compare/#southwest), [농구장 펜스](https://twin.thehanbom.rhee.life/references/compare/#fence), [연습 코트](https://twin.thehanbom.rhee.life/references/compare/#tiles), [체육관 무대](https://twin.thehanbom.rhee.life/references/compare/#stage), [배구장 끝선](https://twin.thehanbom.rhee.life/references/compare/#floor), [교실 칠판](https://twin.thehanbom.rhee.life/references/compare/#class-board)을 바꿔 볼 수 있다. [로비 선반](https://twin.thehanbom.rhee.life/references/compare/#school-shelf)까지 열두 구도의 기준점은 163곳이다. 로비에서는 천장등과 문 주변 여섯 곳의 위치도 따로 비교했다. 농구장 주변 6곳과 도로 2곳, 교표와 스피커 3곳, 코트 모서리 2곳, 교실 가구와 기기 5곳은 각각 해당 시점을 맞출 때 제외해 따로 표시한다. 기준점을 고르고 3배 확대를 누르면 해당 지점을 가까이 볼 수 있다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
+[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal), [본관 단상](https://twin.thehanbom.rhee.life/references/compare/#shade), [삼거리 상공](https://twin.thehanbom.rhee.life/references/compare/#southwest), [농구장 펜스](https://twin.thehanbom.rhee.life/references/compare/#fence), [연습 코트](https://twin.thehanbom.rhee.life/references/compare/#tiles), [체육관 무대](https://twin.thehanbom.rhee.life/references/compare/#stage), [배구장 끝선](https://twin.thehanbom.rhee.life/references/compare/#floor), [교실 칠판](https://twin.thehanbom.rhee.life/references/compare/#class-board)을 바꿔 볼 수 있다. [로비 선반](https://twin.thehanbom.rhee.life/references/compare/#school-shelf)까지 한봄고 열두 구도에서 163곳, [별마당도서관](https://twin.thehanbom.rhee.life/references/compare/#library)에서 18곳을 표시했다. 총 13개 구도에 기준점이 181곳이다. 도서관 계단 구형등 다섯 곳은 따로 비교했다. 로비에서는 천장등과 문 주변 여섯 곳의 위치도 따로 비교했다. 농구장 주변 6곳과 도로 2곳, 교표와 스피커 3곳, 코트 모서리 2곳, 교실 가구와 기기 5곳은 각각 해당 시점을 맞출 때 제외해 따로 표시한다. 기준점을 고르고 3배 확대를 누르면 해당 지점을 가까이 볼 수 있다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
 
 | [단상과 관람석](https://twin.thehanbom.rhee.life/#steps) | [관람석 뒤 벽돌길](https://twin.thehanbom.rhee.life/#brick-walk) |
 |---|---|
@@ -164,7 +176,8 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 101개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 112개 시점이 있다. |
+| [별마당도서관](docs/library.md) | 층과 좌석을 메뉴에서 고른다. 스페이스로 앉거나 일어난다. Esc로 화서역 쪽 출입구로 돌아간다. |
 | [본관](docs/school-walk.md) | 단상에서 현관에 다가가 **본관 입장**을 누른다. 자동 걷기 중 스페이스로 멈추거나 재개한다. 이동하거나 화면을 끌면 직접 조작한다. |
 | [교실](docs/classroom.md) | 스페이스로 앉거나 일어난다. F는 조명, C는 커튼, B는 칠판을 조작한다. Esc로 본관 앞에 나간다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 교실, 농구장, 그늘막, 교문 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
@@ -180,7 +193,7 @@
 
 수원시 경계를 포함한 20.48km × 20.48km 영역에 OpenStreetMap의 도로와 건물, 40m 간격 고도, 10m 위성 영상과 토지 피복 분류를 결합했다. 주변 산이 이어지는 61.44km 정사각형의 배경 지형을 덧붙였다. [원경 건물](docs/skyline.md)은 최대 13km까지 보인다. 기존 OSM 윤곽 55,910개와 [보충 자료](docs/infill.md) 10,425개를 합친 광역 건물 윤곽 66,335개 중 첫 꼭짓점이 수원시 안에 있는 것은 42,496개다. 수원시 전체 건물의 공식 집계가 아니며, 전용 모델 주변의 겹치는 윤곽은 표시하지 않는다.
 
-한봄고, 권선구청과 보건소, 학교 건너편 탑동의 공공건물 4곳, 화서역 파크푸르지오 14개 동, 수원역과 화서역, 수원시청, 화성행궁, 팔달문, 장안문, 화서문, 창룡문, 화홍문, 수원월드컵경기장은 사진과 지도를 참고해 Blender로 만들었다. 시내 일반 건물은 지도에서 얻은 윤곽에 높이와 층수, 용도별 재질을 적용했다. 높이·층수 정보가 없는 곳은 추정했다. 사진 연도와 자료 해상도가 서로 달라 현재 상태와 다를 수 있다. 수원역 중앙 대합실, 한봄고 교실과 체육관의 코트 주변을 걸을 수 있다. 체육관은 별도 3D 장면으로 열리며 실외의 시각을 바꿔도 실내 조명은 고정이다. 승용차와 88번 한 대를 체험할 수 있다. 조망과 걷기 중에 보이는 [승용차](docs/traffic.md)의 교통량과 신호 주기는 연출한 값이다. [1호선](docs/line-one.md)은 수원역에서 화서역까지 상행 한 구간만 체험할 수 있다. 다른 열차와 행인은 생략했다. [한봄고 주변 농지와 탑동시민농장](docs/farmland.md)의 작물과 구획은 사진과 지도에서 추정했다. [도로 시설과 신호](docs/crossings.md), [구역별 포장](docs/parcels.md), [창문과 커튼](docs/facade.md), [나무](docs/trees.md)와 하늘은 일부 추정하거나 연출했다.
+한봄고, 권선구청과 보건소, 학교 건너편 탑동의 공공건물 4곳, 화서역 파크푸르지오 14개 동, 수원역과 화서역, 스타필드 수원과 별마당도서관, 수원시청, 화성행궁, 팔달문, 장안문, 화서문, 창룡문, 화홍문, 수원월드컵경기장은 사진과 지도를 참고해 Blender로 만들었다. 시내 일반 건물은 지도에서 얻은 윤곽에 높이와 층수, 용도별 재질을 적용했다. 높이·층수 정보가 없는 곳은 추정했다. 사진 연도와 자료 해상도가 서로 달라 현재 상태와 다를 수 있다. 수원역 중앙 대합실, 한봄고 본관과 교실, 체육관의 코트 주변, 별마당도서관의 일부 통로를 걸을 수 있다. 체육관은 별도 3D 장면으로 열리며 실외의 시각을 바꿔도 실내 조명은 고정이다. 승용차와 88번 한 대를 체험할 수 있다. 조망과 걷기 중에 보이는 [승용차](docs/traffic.md)의 교통량과 신호 주기는 연출한 값이다. [1호선](docs/line-one.md)은 수원역에서 화서역까지 상행 한 구간만 체험할 수 있다. 다른 열차와 행인은 생략했다. [한봄고 주변 농지와 탑동시민농장](docs/farmland.md)의 작물과 구획은 사진과 지도에서 추정했다. [도로 시설과 신호](docs/crossings.md), [구역별 포장](docs/parcels.md), [창문과 커튼](docs/facade.md), [나무](docs/trees.md)와 하늘은 일부 추정하거나 연출했다.
 
 ## 개발 환경과 Blender
 
@@ -201,6 +214,8 @@ npm run dev
 | Blender 4.3.2 원본 | 제작 기록 |
 |---|---|
 | [Hanbom.blend](tools/Hanbom.blend) | [한봄고 사진 대조와 렌더링](DEVLOG.md#12--한봄고-사진-재대조와-blender-편집본) · [학교 앞 거리](docs/frontage.md) |
+| [Starfield.blend](tools/Starfield.blend) | [스타필드 수원 외벽과 옥상 정원](docs/starfield.md) |
+| [Library.blend](tools/Library.blend) | [별마당도서관 4층부터 7층까지](docs/library.md) |
 | [Classroom.blend](tools/Classroom.blend) | [한봄고 교실, 운동장과 커튼 애니메이션](docs/classroom.md) |
 | [Hoops.blend](tools/Hoops.blend) | [한봄고 농구 슛 애니메이션과 10개 카메라](docs/hoops.md) |
 | [Commuter.blend](tools/Commuter.blend) | [수원역 출발 애니메이션과 311×95편성](docs/commuter.md) |
