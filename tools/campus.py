@@ -36,7 +36,7 @@ def field_image():
  grid=b.data.images.new('Natural turf',width=w,height=h,alpha=False)
  y,x=np.indices((h,w))
  u=x/w*82.8-47.3
- v=55.5-y/h*43
+ v=55.5-y/h*46
  def value_noise(nx,ny):
   src=rng.normal(0,1,(ny+1,nx+1))
   a=x*nx/w;b=y*ny/h
@@ -49,7 +49,7 @@ def field_image():
  blades=rng.normal(0,.063,(h,w))
  tone=.89+broad*.052+medium*.058+fine*.043+blades+.19*np.roll(blades,1,0)
  wear=np.zeros_like(tone)
- for px,py,wx,wy in [(-35,35,2.6,3.3),(7,35,2.6,3.3),(-13,35,5.3,2.5),(-9,32,8.3,.9),(14,22,2,.66),(-27,47,5,1.5)]:
+ for px,py,wx,wy in [(-35,35,2.6,3.3),(7,35,2.6,3.3),(-13,35,5.3,2.5),(-9,32,8.3,.9),(18.45,24.3,.94,2.1),(27,11.53,5.54,1.26),(30.7,12.57,1.55,.83),(-27,47,5,1.5)]:
   wear+=np.exp(-((u-px)/wx)**2-((v-py)/wy)**2)
  wear=np.clip(wear*(1+medium*.58+fine*.42)-.38,0,.82)
  rgba=np.ones((h,w,4),dtype='f')
@@ -480,7 +480,7 @@ school_threshold.build()
 east_wing.annex(box,rod,V,F,M,UV,palette)
 webtoon.build(box,rod,V,F,M,UV,palette)
 # Grass field and blue basketball court.
-box('Grass',-5.9,34,.028,82.8,43,.05)
+box('Grass',-5.9,32.5,.028,82.8,46,.05)
 UV[-20:-16]=[(0,0),(1,0),(1,1),(0,1)]
 basketball.court(box,rod,circle,V,F,M,UV,palette)
 goalposts.build(rod)

@@ -15,7 +15,7 @@ def _mark(x, south, height, u, v):
 # The cropped foreground post at 52.5 is not a control point. Skip the
 # shorter outboard braces, including the one partly covering post six.
 fence = []
-for south, (cap, foot) in zip(reversed(layout.posts[1:-1]), [
+for south, (cap, foot) in zip(reversed(layout.posts[:-1]), [
     ((1935, 318), (1926, 1872)),
     ((2360, 674), (2356, 1687)),
     ((2552, 847), (2560, 1605)),

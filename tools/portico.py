@@ -179,10 +179,13 @@ def shelter(box,rod,arc,V):
             rod('Stainless',(u,7.39,4.3),(u,11.21,3.0),.024)
             if not i:
                 continue
+            # The round inspection cover in two north-court photos lies
+            # outside the last seating board, before the blue deck.
+            depth = .76 if side<0 else .49
             for j in range(4):
-                y=10.42-j*.76
-                box('Slat',a,y,.025,2.57,.757,.19+j*.183)
-                box('Walnut',a,y+.367,.176+j*.183,2.57,.042,.039)
+                y=7.78+(3.5-j)*depth
+                box('Slat',a,y,.025,2.57,depth-.003,.19+j*.183)
+                box('Walnut',a,y+depth/2-.013,.176+j*.183,2.57,.042,.039)
     # Suspended seams stop the soffit reading as a single plane.
     for y in (1.04,2.82,4.64,6.46,8.28,9.93):
         for side in (-1,1):

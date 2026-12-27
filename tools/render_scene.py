@@ -117,7 +117,8 @@ if Path(src).stem=='Hanbom':
                           ('South reference','stage-camera.json'),
                           ('Southwest reference','southwest-camera.json'),
                           ('Court fence reference','fence-camera.json'),
-                          ('Practice key reference','tiles-camera.json')]:
+                          ('Practice key reference','tiles-camera.json'),
+                          ('West sideline reference','apron-camera.json')]:
         camera=scene.objects.get(ref_name)
         if not camera:
             camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)

@@ -1,4 +1,4 @@
-"""Estimate two viewpoints on opposite sides of the school court.
+"""Estimate three viewpoints around the edges of the school court.
 
 See docs/court.md. Input rows contain campus metres east, south and up
 and an observed pixel pair. A street-level eye must stay on the path,
@@ -10,33 +10,42 @@ import sys
 import numpy as np
 from scipy.optimize import least_squares
 from fit_aerial import project
-from school_profile import clock_height
+from court_layout import layout as c
+from court_fence import fence, fence_checks, fence_initial, fence_bounds
 
-# 27 May 2023. Downsampled from 4000 x 2252. Tops and feet of seven
-# green posts. The nearest end post is cropped out of the photograph.
-fence = []
-for i, (u, top, foot) in enumerate([
-    (581,103,561), (707,206,505), (767,255,480), (802,286,466),
-    (828,307,455), (843,322,447), (857,334,439)
-]):
-    z = 48.5-4*i
-    fence.extend([[33,z,4.62,u,top],[33,z,.054,u,foot]])
-fence_checks = [[24,21.58,3.157,648,373], [0,.72,clock_height,481,259],
-                [24,46.42,3.157,266,301], [31.36,48,.13,461,555]]
-
-# February 2023, 900 x 506. The narrow key runs across the school
-# courtyard. A second board is visible through the cantilever frame.
-tiles = [
-    [31.8,10.9,.102,172,382], [16.2,10.9,.102,710,288],
-    [31.36,11.34,.13,200,365], [16.64,11.34,.13,673,286],
-    [31.36,11.98,.13,179,355], [23.8,11.98,.13,523,301],
-    [25.56,12.5,.13,416,286], [25.56,17.4,.13,288,262],
-    [31.36,12.5,.13,120,322], [24,19.52,.1,207,248],
-    [24,21.58,3.157,166,127],
-    [23.108,21.2,4.043,198,116], [24.892,21.2,4.043,148,110],
-    [23.108,21.2,2.978,198,149], [24.892,21.2,2.978,141,145]
+# February 2023, two 900 x 506 photos from the same walk. Use the same
+# seven floor intersections in both, including the start of the 3-point arc.
+x, z = c.x, c.practiceZ
+end, y = x+c.side, z-c.practiceEnd
+arc = c.practiceX - np.sqrt(c.arc**2-c.practiceCorner**2)
+floor = [
+    [x+c.edge,c.top,.102], [x-c.edge,c.top,.102],
+    [end,y,.13], [x-c.side,y,.13],
+    [end,z-c.practiceCorner,.13], [arc,z-c.practiceCorner,.13],
+    [end-5.8,z-2.45,.13],
 ]
-tiles_checks = [[0,48.15,5.75,320,124], [29.78,14.95,3.157,110,131]]
+
+def floor_marks(pixels):
+    return [list(np.round(point, 4))+list(uv) for point,uv in zip(floor,pixels,strict=True)]
+
+
+# The near hoop at (158,126) belongs to the frame projecting from the
+# fence, not the mobile stand behind it. Use the far board's lower edge
+# and its four corners, without fitting a guessed hidden rim.
+board = round(c.z-c.rimOffset-.38, 3)
+tiles = floor_marks([(172,382),(710,288),(200,365),(673,286),
+                     (179,355),(523,301),(416,286)]) + [
+    [end-5.8,z+2.45,.13,288,262],
+    [end,z-2.45,.13,120,322], [x,c.z-c.cartOffset,.108,207,248],
+    [x,board,2.978,169,147],
+    [x-.892,board,4.043,198,116], [x+.892,board,4.043,141,110],
+    [x-.892,board,2.978,196,149], [x+.892,board,2.978,141,145]
+]
+tiles_checks = [[0,48.15,5.75,320,124], [c.practiceX,z,3.157,158,126]]
+
+apron = floor_marks([(212,457),(465,291),(217,425),(448,292),
+                     (156,418),(393,308),(294,313)])
+apron_checks = [[0,48.15,5.75,81,212], [7,35,2.08,261,246]]
 
 
 def calibrate(name, points, checks, size, initial, bounds):
@@ -59,7 +68,8 @@ def calibrate(name, points, checks, size, initial, bounds):
 
 
 if __name__=='__main__':
-    calibrate('fence', fence, fence_checks, (1200,676), [35,53,1.7,.37,.12,49],
-              ([33.6,52.85,1.45,0,-1,39], [36.6,55.5,2,.8,1,63]))
-    calibrate('tiles', tiles, tiles_checks, (900,506), [33.3,7,1.9,2.3,-.1,50],
-              ([29,5,1.49,1.5,-.4,36], [33.62,10.85,2.5,3.05,.2,62]))
+    calibrate('fence', fence, fence_checks, (1200,676), fence_initial, fence_bounds)
+    calibrate('tiles', tiles, tiles_checks, (900,506), [33,8.2,1.85,2.3,-.1,46],
+              ([32.55,8.07,1.49,1.5,-.4,36], [33.65,10.85,1.97,3.05,.2,62]))
+    calibrate('apron', apron, apron_checks, (900,506), [33.4,11,1.65,1.75,-.02,64],
+              ([32.52,10.8,1.45,1.4,-.4,39], [34,12.72,1.97,2.6,.2,69]))
