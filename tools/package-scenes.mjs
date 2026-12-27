@@ -65,6 +65,16 @@ const bundles = {
     ...docs(['school-walk','school-stairs','school-corridor','school-lobby','lobby-camera','classroom']),
     ...['school-lobby','school-stairs','school-landing','school-corridor','school-gallery','measure-school-shelf'].map(n=>'docs/views/'+n+'.jpg')
   ],
+  'window-blender': [
+    ...models(['Window']),
+    'tools/school_window.py','tools/verify_window.py','tools/window_track.py',
+    'tools/fit_sashes.py','tools/school_profile.py','tools/bays.py',
+    'sashes-camera.json','school-profile.json','classroom-plan.json','places.js',
+    'window-view.js','window-tour.js','window-track.json',
+    ...docs(['window-view','window-blender','classroom','bays','school-cladding','school-sashes','school-threshold']),
+    ...['window-blender','study-window','study-side','study-night','entry-close','entry-night',
+        'measure-sashes','east-stair','school-sign'].map(n=>'docs/views/'+n+'.jpg')
+  ],
   'classroom-blender': [
     ...models(['Classroom']),
     'tools/classroom.py','tools/class_shell.py','tools/class_rear.py','tools/class_board.py','tools/pupil_desk.py',

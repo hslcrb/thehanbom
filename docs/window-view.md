@@ -1,6 +1,6 @@
 # 운동장에서 들여다본 한봄고
 
-[교실 창문](https://twin.thehanbom.rhee.life/#study-window) · [오른쪽에서 본 칠판](https://twin.thehanbom.rhee.life/#study-side) · [책상](https://twin.thehanbom.rhee.life/#study-desks) · [현관](https://twin.thehanbom.rhee.life/#entry-close) · [사진과 위치 비교](https://twin.thehanbom.rhee.life/references/compare/#sashes)
+[Blender 원본과 제작 도구](https://twin.thehanbom.rhee.life/downloads/window-blender.zip) · [장면 설명](window-blender.md) · [교실 창문](https://twin.thehanbom.rhee.life/#study-window) · [오른쪽에서 본 칠판](https://twin.thehanbom.rhee.life/#study-side) · [책상](https://twin.thehanbom.rhee.life/#study-desks) · [현관](https://twin.thehanbom.rhee.life/#entry-close) · [사진과 위치 비교](https://twin.thehanbom.rhee.life/references/compare/#sashes)
 
 [![3층 창 두 묶음 너머로 보이는 책상과 칠판, 사물함](views/study-window.jpg)](https://twin.thehanbom.rhee.life/#study-window)
 

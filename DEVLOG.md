@@ -562,3 +562,23 @@ Blender의 한봄고·화성행궁·팔달문·수원월드컵경기장 파일�
 멀리서는 책마다 두께를 다르게 해도 차이를 거의 볼 수 없었다. [아래쪽 칸](docs/library-shelves.md)에는 낱권의 표지와 책등, 종이 단면을 넣고 높은 곳에는 여러 권을 묶어 그렸다. 계단과 서가 주변 12.5cm 간격의 지점에서 얼마나 빛이 막히는지 구했다. 구체를 옮겼더니 예전 위치의 그림자가 남아 [5층 열람대](docs/library-reading.md) 여섯 세트까지 추가한 뒤 다시 계산했다.
 
 [계단으로 올라가기](https://twin.thehanbom.rhee.life/#library-stairs)와 [무대를 보며 앉기](https://twin.thehanbom.rhee.life/#library-seat)는 같은 보행 공간에서 이어진다. 착석 중에는 책상이나 방석을 뚫고 걸어가지 않게 했다. 일어설 때는 옆 통로로 옮긴다. [편집본](https://twin.thehanbom.rhee.life/downloads/starfield-blender.zip)에는 다섯 구도와 광선으로 가려짐을 검사하는 파일을 넣었다.
+
+## 72 · 짝수 열로 맞추고 홀수 열로 확인한 창
+
+[2020년 운동장 사진](https://blog.naver.com/w1000np/222176081871)에서 주차된 차 위로 창이 네 줄 보인다. 앞서 창 너비와 층고의 비를 구할 때 표시한 52개 모서리를 다시 꺼냈다. 4번째부터 16번째까지 짝수 열의 28곳으로 카메라를 맞췄다. 800 × 600 화면에서 28곳의 중앙값은 1.80픽셀, 남겨 둔 24곳은 1.69픽셀이다. 같은 사진의 점을 나눈 결과이므로 새 사진에서도 이만큼 맞는다고 볼 수는 없다. [대조 화면](https://twin.thehanbom.rhee.life/references/compare/#sashes)에서 각 점을 눌러 차이를 확인할 수 있다.
+
+[교명 옆 표지](https://twin.thehanbom.rhee.life/#school-sign)는 처음에 2021년 사선 사진을 보고 둥글게 만들었다. [미사강변중학교의 배구 행사 게시물](https://www.goegh.kr/msgb-m/na/ntt/selectNttInfo.do?mi=3255&nttSn=1235686)에 있는 2026년 9월 5일 사진에서 다르게 보였다. 원본 왼쪽 위에서 가로 1,180픽셀, 세로 600픽셀 떨어진 곳부터 1,545 × 1,060 영역을 살펴보면 방패형 테두리와 도드라진 장식이 보인다. 정면은 이 모양으로 바꾸고 동쪽 벽에는 원형 표지를 남겼다. 작은 꽃과 글꼴은 추정이다.
+
+[은회색 패널과 긴 외장판](docs/school-cladding.md)의 이음부를 건물에 맞췄다. 1층이 위층보다 높아 분홍색 판의 줄눈이 중간에서 내려앉는 문제가 있었다. 두 층 사이에서 판을 나누고 양쪽을 따로 계산했다. [80개 창 묶음](docs/school-sashes.md)에는 돌출된 창턱과 위쪽 덮개, 원형 부속 51개를 배치했다. [현관](docs/school-threshold.md)은 방문 사진에서 손잡이와 시트를, 촉지도에서 출입구 구성을 확인했다. 시기마다 사진에 보이는 부분이 달라 부속 규격과 문짝 폭에는 추정이 남아 있다.
+
+## 73 · 창문 밖으로 나가도 칠판에 쓴 글이 남는다
+
+[교실 창가](https://twin.thehanbom.rhee.life/#study-window)에서 X로 창의 안팎을 오갈 수 있다. 책상 25개가 놓인 교실을 한 번 불러오고, 밖에서는 각 유리의 위치에 맞춰 같은 교실을 다시 본다. 비스듬히 다가가면 창틀 뒤에서 칠판과 사물함이 차례로 드러난다. [저녁의 현관](https://twin.thehanbom.rhee.life/?time=20:30#entry-close)도 같은 방식으로 로비의 선반과 교명 벽이 보인다. 실제 교실 층과 좌석 배치, 계단과의 연결은 확인되지 않았다.
+
+창가의 시선이 벽을 뚫지 않는지 알아보기 위해 실제 웹 모델에서 유리 16칸을 검사했다. 중앙 현관의 손잡이 네 곳, 시트 다섯 곳, 등 두 곳, 단상 보행 공간과 분홍색 줄눈 양쪽도 시험에 추가했다. [구현 기록](docs/window-view.md)에 해당 시험을 실행하는 방법이 있다. 사진 비교 화면에서는 같은 비율의 사진을 직접 골라 겹쳐 볼 수 있다. 사진은 기기 안에서만 열리고 구도를 바꾸면 닫힌다.
+
+## 74 · 창을 따라가는 24초
+
+[Blender 편집본](docs/window-blender.md)에서는 운동장 쪽에서 창에 다가가 칠판 옆을 보고 책상 앞으로 이동했다가 다시 제자리로 돌아온다. 24 fps 기준 1, 169, 385프레임을 웹의 고정 시점과 맞췄다. [웹 조망](https://twin.thehanbom.rhee.life/#window-tour)은 이 경로를 4프레임마다 읽어 위치와 기울기, 렌즈를 보간한다. Blender에서는 조명과 커튼까지 재생된다. 웹에서는 사용자가 직접 바꾼 시간, 조명, 커튼과 칠판 필기를 유지한다.
+
+본관 모델이 커져 수원역과 88번 버스 편집본을 [전철과 같은 묶음](https://twin.thehanbom.rhee.life/downloads/line-one-blender.zip)으로 옮겼다. [한봄고 묶음](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip)에는 학교와 화성행궁, 팔달문이 있다. [창가 장면](https://twin.thehanbom.rhee.life/downloads/window-blender.zip)은 따로 받을 수 있다. 원본 사진은 배포하지 않는다.
