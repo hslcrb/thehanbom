@@ -19,10 +19,13 @@ export function footHeight(p){
  const n=level===0?14:11
  // Keep the centre of a tread level, but blend the rise across the nosing.
  const t=clamp((y-south)/(north-south))*n
- const i=Math.floor(t)
- const climb=(i+round(t-i))/n
+ const step=x>0?t:n-t
+ // At the lower edge the first half tread takes the entire first rise.
+ const r=Math.min(n,step+Math.min(step,.5))
+ const i=Math.floor(r)
+ const climb=(i+round(r-i))/n
  const h=(levels[level+1]-levels[level])/2
- return levels[level]+h*(x>0?climb:2-climb)
+ return levels[level]+h*((x>0?0:1)+climb)
 }
 export function doorTravel({x,y,level}){
  return doors.map(a=>level===2?round(clamp((2.05-Math.hypot(x-a,y-threshold))/.97)):0)
@@ -36,7 +39,7 @@ function floorFree({x,y,level}){
   return y<=4.16||x>=.34&&x<=1.95
  }
  if(level===2&&x>9.26&&x<18.52&&y<7.19)return !classBlocked(x-roomOrigin[0],-y-roomOrigin[1])
- if(y<1.91||x< -1.96)return false
+ if(y<1.91||x< -1.87)return false
  if(level===1)return x<=1.96&&y<4.4&&(y<=4.16||w>=.34)
  if(y<=4.16)return x<4.40
  if(x<2.54)return y<4.4&&x<=-.34
@@ -71,7 +74,7 @@ export function walkSchool(position,dx,dy){
 }
 
 export const hallViews=[
- ['본관 로비','school-lobby',{x:0,y:-.32,level:0},0,.015],
+ ['본관 로비','school-lobby',{x:1.40,y:-.48,level:0},1.003,.005,68],
  ['계단과 난간','school-stairs',{x:1.08,y:3.25,level:0},0,.19],
  ['계단참 너머 들판','school-landing',{x:1.12,y:7.47,level:1},.32,-.05],
  ['복도 전시','school-gallery',{x:-1.09,y:4.05,level:2},-2.61,-.025],
@@ -79,8 +82,8 @@ export const hallViews=[
  ['미닫이문 앞','class-door',{x:10.68,y:9.34,level:2},2.87,-.09]
 ]
 export function passageViews(campusView){
- return hallViews.map(([name,slug,p,yaw,pitch])=>[
-  name,slug,campusView(p.x,-p.y,footHeight(p)+1.61,yaw,pitch)
+ return hallViews.map(([name,slug,p,yaw,pitch,vertical])=>[
+  name,slug,campusView(p.x,-p.y,footHeight(p)+1.61,yaw,pitch),null,vertical,16/9
  ])
 }
 
