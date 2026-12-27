@@ -27,9 +27,17 @@ marks = np.array([
     [width,rear,level,1808,1114], [-width,rear,level,2401,1116],
 ])
 # The two public buildings do not participate in fitting this camera.
-distant = np.array([
+prior = np.array([
     [63.7,154.08,31.71,843,201],[9.1,154.08,31.71,1912,217],
     [-14.04,140.28,21.25,2428,420],[-52.54,140.1,21.25,3286,417],
+])
+
+
+# Retain the map footprint, change the roof heights using this photograph.
+# These four vertical residuals therefore measure fit, not external accuracy.
+distant = np.array([
+    [63.67,154.08,41.96,843,201],[9.13,154.08,40.94,1912,217],
+    [-14.04,140.28,28.05,2428,420],[-52.545,140.11,28.05,3286,417],
 ])
 
 
@@ -61,7 +69,7 @@ if __name__=='__main__':
     sample=marks.copy()
     sample[:,3:]/=3
     print('Camera',camera)
-    for title,pts in [('Stage',marks),('Distant edges',distant)]:
+    for title,pts in [('Stage',marks),('Previous roofs',prior),('Adjusted roofs',distant)]:
         diff=(project_full(camera,pts)-pts[:,3:])/3
         error=np.linalg.norm(diff,axis=1)
         print(title,'offsets (px)',diff.round(2))

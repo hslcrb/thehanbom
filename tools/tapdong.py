@@ -159,74 +159,103 @@ def solar(a,d,z,w):
         for j in (-1,0,1):
             box('solar',a-w/2+(i+.5)*w/round(w),d+j*1.92,z+1.44,w/round(w)-.044,1.87,.055)
 
-# 471670541. The tall bar occupies the back of the postal complex.
-# A two-storey L-shaped base wraps around the post office forecourt.
+# 471670541. Retain the mapped footprint and the entrance level. Heights are
+# apparent elevations above the school yard, including any grade difference.
 post=[(8.7,116.4),(30,116.3),(30.2,154.1),(63.7,153.9),(63.9,172),(9.1,172.3)]
-prism('basalt',post,-.38,8.68)
-box('granite',36.4,163.13,8.3,54.54,18.1,23.1)
-box('stone',36.4,163.13,31.4,54.82,18.27,.31)
-box('roof',36.4,163.13,31.71,53.76,17,.08)
-box('granite',39,160,31.75,9,10,2.37)
-box('stone',12,166,31.75,5.4,8,1.86)
-for a,w,z in [(55.8,13.2,31.76),(26.1,19,31.76),(39.3,8.5,34.12)]:solar(a,156.9,z,w)
-for a in (21,25,29,48,52,56):plant(a,168,31.79)
+prism('basalt',post,-.38,11.76)
+box('granite',36.4,163.13,11.38,54.54,18.1,28.15)
+box('roof',36.4,163.13,39.53,53.86,17.43,.08)
+# A shallow V in the parapet, also visible from the 2023 festival.
+for a0,a1,h0,h1 in [(9.13,27.5,40.94,39.68),(27.5,63.67,39.68,41.96)]:
+    for d in (154.08,171.82):
+        face('granite',(a1,d,39.53),(a0,d,39.53),(a0,d,h0),(a1,d,h1))
+        face('granite',(a0,d+.36,39.53),(a1,d+.36,39.53),(a1,d+.36,h1),(a0,d+.36,h0))
+        face('stone',(a0,d,h0),(a0,d+.36,h0),(a1,d+.36,h1),(a1,d,h1))
+for a,h in [(9.31,40.94),(63.49,41.96)]:
+    box('granite',a,163.13,39.53,.36,17.38,h-39.53)
+box('granite',42,160,39.61,9,10,3.38)
+box('stone',12,166,39.61,5.4,8,3.1)
+for a,w,z in [(55.8,11.4,41.88),(26.1,20.8,41.67),(42,9.4,42.99)]:
+    if z<42:
+        for t in (-.37,0,.37):
+            for d in (154.85,158.65):box('steel',a+w*t,d,39.61,.14,.14,z-39.61)
+    solar(a,156.75,z,w)
+    for j in range(round(w)+1):
+        box('steel',a-w/2+j*w/round(w),156.75,z+1.23,.055,5.88,.08)
+    for j in (-2,-1,0,1,2):box('steel',a,156.75+1.4*j,z+1.21,w,.07,.09)
+for a in (21,25,29,48,52,56):plant(a,168,39.61)
 for a in (12,17,44,58):
-    rod('steel',(a,166,31.8),(a,166,36),.046)
+    rod('steel',(a,166,39.61),(a,166,45.2),.046)
 N,W=facade('N',154.08)
+# One continuous glazing band above the two grey floors, then five stories
+# with corner windows. Keep sill and glazing dimensions independent of pitch.
+post_sills=[17.25+j*4.36 for j in range(5)]
 for a,w,n in [(55.9,.85,1),(53.6,1.05,1),(51.8,1.05,1),(50.1,1.05,1),
-              (41.9,3.61,3),(37.1,1.12,1),(10.1,.97,1)]:
-    W(a,9.1,w,18.84,n,10,'darkglass')
-    for j in range(4):N('glaze',a,11.25+j*3.78,w-.15,1.27,.047,.115)
-for j in range(5):
-    z=9.4+3.78*j
-    W(60.78,z,5.57,2.21,4,1,['glaze','blind','darkglass','glaze','glass'][j])
+              (41.9,3.14,3),(37.1,1.12,1),(10.1,.77,1)]:
+    W(a,16.72,w,20.08,n,10,'darkglass')
+    for z in post_sills[:-1]:N('glaze',a,z+2.1,w-.15,1.57,.047,.115)
+for a,w in [(60.78,5.57),(52.9,7.5),(41.9,3.14),(37.1,1.12)]:
+    W(a,12.5,w,2.45,max(1,round(w/1.45)),2)
+for j,z in enumerate(post_sills):
+    W(60.78,z,5.57,2.1,4,2,['glaze','blind','darkglass','glaze','glass'][j])
     for a in (33.45,29.54,25.76,24,19.68,17.84,15.83,14.38):
-        W(a,z,.89,2.24,1,2,'darkglass' if int(a+j)%3 else 'glass')
-W(41.9,29.5,3.56,1.22,3)
-W(23.5,26.4,1.3,5.06,1,3,'glaze')
-sign('서수원우체국',53.05,153.92,29.79,1.92)
-sign('경인지방우정청',17.4,153.92,29.79,1.81)
+        W(a,z-.56,.79,2.66,1,2,'darkglass' if int(a+j)%3 else 'glass')
+W(41.9,39.44,2.86,1.19,3)
+W(24.02,36.88,1.31,2.71,1,2,'glaze')
+sign('서수원우체국',52.3,153.92,39.15,1.92)
+sign('경인지방우정청',17.4,153.92,38.91,1.81)
 # Red accent stands in for the postal emblem, without a copied logo.
 for i in range(3):
-    N('red',60.87-.24*i,29.11+.34*i,2-.31*i,.26,.19,.162)
+    N('red',60.07-.24*i,38.66+.34*i,2-.31*i,.26,.19,.162)
 N,W=facade('N',lambda a:154.1-(a-30.2)*.2/33.5)
-for j in range(2):
+for z in (1,6.91):
     for a in (34.7,39.2,43.7,48,51.8,55.6,59.4):
-        W(a,1+j*4,2.4,2.05,2,1,'glass')
+        W(a,z,2.4,2.05,2,1,'glass')
 W(49.5,.29,10.14,3.33,7,1,'darkglass')
 box('slate',48,152.74,3.61,23.8,3.27,.49)
 for a in [37,42,55,59]:box('stone',a,151.56,.03,.57,.63,3.63)
 # Roofed staff entrance, recessed horizontal window returns.
 for side,line in [('E',63.67),('W',9.13)]:
     E,A=facade(side,line)
-    A(162.61,9.03,1.48,22.18,1,10)
-    for j in range(5):
-        A(156.72,9.4+3.78*j,5.22,2.21,4,1,'glaze' if j!=2 else 'darkglass')
-        if j in (1,4):A(168.41,9.4+3.78*j,6.47,2.21,6,2,'blind')
-    for j in range(2):
-        for a in range(156,172,3):A(a,.98+j*4,1.35,1.92,2)
+    A(162.61,16.72,1.48,22.67,1,10)
+    for j,z in enumerate(post_sills):
+        A(156.72,z,5.22,2.1,4,2,'glaze' if j!=2 else 'darkglass')
+        if j in (1,4):A(168.41,z,6.47,2.21,6,2,'blind')
+    for a in (156.72,166.71):A(a,12.5,5.22,2.45,4,2)
+    _,A=facade(side,(lambda d:63.7+(d-153.9)*.2/18.1) if side=='E' else
+                  (lambda d:8.7+(d-116.4)*.4/55.9))
+    for z in (.98,6.89):
+        for a in range(156,172,3):A(a,z,1.35,1.92,2)
 S,B=facade('S',172.18)
-for j in range(7):
+for j,z in enumerate([1.3,6.93,12.5,*post_sills]):
     for i in range(9):
-        B(12.64+5.95*i,1.3+3.91*j,4.8,2.11,3,1,['glass','glaze','blind'][(i+j)%3])
+        B(12.64+5.95*i,z,4.8,2.11,3,1,['glass','glaze','blind'][(i+j)%3])
 # Postal sorting wing, lower apron and stepped roof profile.
-box('granite',19.46,135.35,8.3,21.12,37.86,1.62)
-for lo,hi,z1,z2 in [(116.4,127,9.9,15.65),(127,154.22,15.65,15.65)]:
-    face('roof',(8.84,lo,z1),(8.84,hi,z2),(30.11,hi,z2),(30.11,lo,z1))
-    for a in (8.84,30.11):
-        face('stone',(a,lo,9.71),(a,hi,9.71),(a,hi,z2),(a,lo,z1))
-for a in np.linspace(9.1,30,12):
-    rod('metal',(a,116.5,9.97),(a,127,15.7),.053)
+box('basalt',19.46,135.35,11.38,21.12,37.86,2.72)
+box('granite',19.46,137.25,14.1,21.12,34.02,4.32)
+box('roof',19.46,137.25,18.42,21.12,34.02,.17)
+# The overhanging lip conceals a recessed opening when viewed from the yard.
+box('stone',19.85,117.75,18.5,23.76,5.38,.29)
+for j in range(40):
+    a=7.98+j*.594
+    face('roof',(a,115.1,18.5),(a+.594,115.1,18.5),(a+.594,119.8,17.16),(a,119.8,17.16))
+    rod('metal',(a,115.1,18.5),(a,119.8,17.16),.031)
+box('stone',19.52,120.22,17.12,21.9,1.04,1.42)
+for a in (9.23,23.1,29.63):box('stone',a,119.58,14.1,.92,1.73,3.28)
+_,W=facade('N',120.24)
+W(21.04,14.2,8.93,1.31,7,1,'glass')
+box('basalt',19.46,116.3,12.41,21.3,.16,1.69)
 for side,line in [('E',lambda a:30+(a-116.3)*.2/37.8),('W',lambda a:8.7+(a-116.4)*.4/55.9),('N',lambda a:116.4-(a-8.7)*.1/21.3)]:
     e,w=facade(side,line)
     for a in (range(11,30,3) if side=='N' else range(119,154,4)):
-        for j in range(2):w(a,1.12+j*4,1.67,2.1,2,1,'glass')
+        for z in (1.12,7.03):w(a,z,1.67,2.1,2,1,'glass')
     if side!='N':
-        for d in (131,136,141,146,151):w(d,11,3.07,1.83,3,1,'blind')
-box('granite',26.5,149,8.29,10.54,10.16,10.78)
+        _,w=facade(side,30.02 if side=='E' else 8.9)
+        for d in (131,136,141,146,151):w(d,14.28,3.07,1.83,3,1,'blind')
+box('granite',26.5,149,11.37,10.54,10.16,12.27)
 e,w=facade('N',143.92)
 e1,w1=facade('E',31.77)
-for z in (10.04,14.22):
+for z in (12.5,17.25,21.15):
     w(26.66,z,9.47,2.16,7)
     w1(148.07,z,7.95,2.16,6)
 for a in (34,37,59,62):box('white',a,139,.083,.092,13,.014)
@@ -236,46 +265,56 @@ flush('Seosuwon Post Office and regional postal administration')
 # 302048380. The broad north curtain wall and recessed balcony stack
 # match the elevation visible behind the school's outdoor stage.
 power=[(-14.3,179.3),(-13.9,140.6),(-52.5,140.3),(-52.8,178.9)]
-prism('stone',power,-.4,18.84)
-box('granite',-23.89,141.11,0,19.7,1.66,21.25)
-box('granite',-51.31,146,0,2.47,11.78,20.99)
-box('stone',-41.39,142,20.32,21.77,4.5,.93)
-box('slate',-33.26,159.4,18.44,38.2,37.03,.23)
-box('granite',-29,156,18.66,10,15,3.66)
-for d in (151,156,161,166):plant(-43,d,18.67)
-for a in (-34,-21):solar(a,171,18.67,11)
+prism('stone',power,-.4,24.81)
+box('granite',-23.89,141.11,0,19.7,1.66,28.05)
+box('granite',-51.31,146,0,2.47,11.78,28.05)
+# Open roof frame, with the louvres and small solar racks seen above it.
+box('stone',-41.39,142,26.96,21.77,4.5,1.09)
+box('slate',-33.26,159.4,24.41,38.2,37.03,.23)
+box('granite',-29,156,24.64,10,15,2.77)
+for d in (151,156,161,166):plant(-43,d,24.64)
+for a,w in [(-45.86,10.39),(-29.91,5.13),(-20.47,8.95)]:
+    for off in (-.34,.34):box('steel',a+w*off,142,28.05,.09,.15,.32)
+    for j in range(round(w)):
+        box('solar',a-w/2+(j+.5)*w/round(w),142,28.37,w/round(w)-.04,2.3,.07)
+for a in (-34,-21):solar(a,171,24.64,11)
 N,W=facade('N',140.25)
-W(-41.99,2.4,15.96,15.81,12,12,'marine','steel')
+W(-41.99,2.4,15.96,21.96,12,15,'marine','steel')
 W(-41.99,.3,14.65,2,10,1,'darkglass')
-W(-31.51,1.11,2.34,16.98,2,9,'marine')
-for j in range(5):
-    z=.47+j*3.48
-    W(-26.11,z,2.2,2.98,2,1,'darkglass')
+W(-31.51,1.11,2.34,21.51,2,10,'marine')
+# Four recessed balconies over a door, six half-landing windows at the left.
+W(-26.11,.47,2.2,2.98,2,1,'darkglass')
+for j in range(4):
+    z=6.35+j*4.21
+    W(-26.11,z,2.2,3.52,2,1,'darkglass')
     N('basalt',-26.11,z,2.26,.15,.72,.36)
     for k in range(3):N('steel',-26.11,z+.19+.32*k,2.32,.045,.06,.293)
     for k in (-1,0,1):N('steel',-26.11+k,z+.05,.044,.9,.06,.295)
-    W(-16.32,z+.91,3.26,.57,2)
-    W(-51.21,z+.81,.68,1.06)
+    W(-51.21,z+1.37,.68,1.26)
+for j in range(6):W(-16.32,3.68+4.21*j,2.7,.65,2)
 N('dark',-39.55,1,10.6,.27,2.4,1.2)
 N('slate',-39.55,3.27,9.7,.29,2.61,1.27)
 for a in (-36,-43):box('steel',a,138.12,0,.23,.24,3.5)
-sign('한국전력',-29.96,140.05,19.22,1.86,'blue')
+sign('한국전력',-29.96,140.05,24.51,1.86,'blue')
 for i in range(4):
-    N('red',-25.39-.15*i,18.72+.25*i,1.56,.19,.15,.19)
-W(-22.87,19.08,2.27,1.46,2)
+    N('red',-25.39-.15*i,24.01+.25*i,1.56,.19,.15,.19)
+W(-21.46,24.87,2.49,1.95,2,1,'grey')
+W(-28.94,26.2,1.33,.58)
 for a in (-36.6,-40.4,-44.2,-48):
-    box('basalt',a,145.6,18.38,.37,.4,2.07)
-box('slate',-15.87,159,1,4.1,29.4,15.8)
+    box('basalt',a,145.6,24.41,.37,.4,2.55)
+for k in range(7):box('steel',-38.15,142.34,24.8+k*.29,6.13,.33,.079)
+for a in (-35.25,-41.05):box('steel',a,142.34,24.41,.1,.14,2.55)
+box('slate',-15.87,159,1,4.1,29.4,21.98)
 for side,line in [('E',lambda d:-13.82 if 144.3<=d<=173.7 else -13.9-(d-140.6)*.4/38.7),
                   ('W',lambda d:-52.5-(d-140.3)*.3/38.6),
                   ('S',lambda a:178.9+(a+52.8)*.4/38.5)]:
     e,w=facade(side,line)
     at=158.89 if side!='S' else -33.2
-    w(at,1,28.49,15.74,20,12,'marine')
+    w(at,1,28.49,21.92,20,15,'marine')
     for j in range(5):
-        for k in range(3):e('steel',at,3.03+j*3.08+k*.24,28.85,.058,.42,.31)
+        for k in range(3):e('steel',at,4.47+j*4.21+k*.24,28.85,.058,.42,.31)
     for s in (-1,1):
-        for j in range(5):w(at+16.2*s,1.18+3.23*j,1.57,1.81,1,2,'glass')
+        for j in range(5):w(at+16.2*s,1.18+4.21*j,1.57,1.81,1,2,'glass')
 # Parking court on the north elevation.
 for j in range(11):
     for d in (117,132):box('white',-49.3+j*2.64,d,.082,.093,5.15,.016)
