@@ -73,6 +73,32 @@ def court(box, rod, circle, V, F, M, UV, palette):
         circle('CourtLine', 24, rim_y, .134, 6.68,
                start+limit, start+math.pi-limit, width=.06)
 
+    # A second playing surface lies between the bleachers and the
+    # portable north counterweight. Its key points toward the side fence.
+    slab('Granite', 24, 14.86, .054, 15.86, 8.28, .03, 4)
+    slab('SportEdge', 24, 14.95, .084, 15.6, 8.10, .018, 2.48)
+    slab('SportBlue', 24, 14.95, .102, 14.72, 7.22, .006, 2.48)
+    slab('SportRust', 28.46, 14.95, .108, 5.8, 4.9, .005, 2.48)
+    slab('SportKey', 28.46, 14.95, .113, 5.77, 4.16, .005, 2.48)
+    for side in (-1, 1):
+        paint(24+side*7.36, 14.95, .066, 7.28)
+        paint(24, 14.95+side*3.61, 14.72, .066)
+        paint(28.46, 14.95+side*2.45, 5.8, .059)
+        paint(27.58, 14.95+side*2.97, 7.56, .055)
+        for dx in (1.78, 2.65, 3.59, 4.46):
+            paint(31.36-dx, 14.95+side*2.57, .049, .20, .123)
+    paint(25.56, 14.95, .061, 4.90)
+    circle('CourtLine', 25.56, 14.95, .135, 1.77)
+    limit = math.atan2(2.97, 5.98)
+    circle('CourtLine', 29.78, 14.95, .134, math.hypot(5.98, 2.97),
+           math.pi-limit, math.pi+limit, width=.06)
+    # Raised bevel and a dark transverse joint between tile assemblies.
+    for x in (16.14,31.86):
+        box('Zinc', x, 29.95, .071, .11, 38.1, .022)
+    box('Zinc', 24, 10.84, .071, 15.7, .10, .022)
+    box('Zinc', 24, 49.06, .071, 15.7, .10, .022)
+    box('SportEdge', 24, 19.04, .108, 15.6, .13, .007)
+
     def rim(x, y, z):
         # Round steel tube with a clear bore, not a solid cylinder.
         n = len(V)
@@ -101,6 +127,19 @@ def court(box, rod, circle, V, F, M, UV, palette):
                 for step in (-1, 0):
                     rod('CourtLine', thread(i, row), thread(i+step, row+1), .005, 3)
 
+    def backboard(front, s):
+        box('CourtGlass', 24, front, 3.013, 1.78, .018, 1.04)
+        for side in (-1, 1):
+            box('CourtLine', 24+side*.892, front, 2.99, .033, .056, 1.08)
+            box('GoalPad', 24+side*.892, front-s*.013, 2.99, .047, .066, .32)
+            box('CourtLine', 24+side*.294, front-s*.019, 3.167, .032, .012, .452)
+        for z in (3.167, 3.599):
+            box('CourtLine', 24, front-s*.019, z, .61, .012, .031)
+        box('CourtLine', 24, front, 4.043, 1.81, .05, .039)
+        box('GoalPad', 24, front, 2.978, 1.83, .062, .048)
+        box('Rim', 24, front-s*.093, 3.102, .163, .185, .062)
+        rim(24, front-s*.38, 3.157)
+
     for s in (-1, 1):
         # Both white counterweight carts sit just beyond the end lines. Each
         # curved arm is braced to the board at its two upper rear corners.
@@ -126,38 +165,47 @@ def court(box, rod, circle, V, F, M, UV, palette):
         for j in range(len(V)-4, len(V)):
             x, y, z = V[j]
             V[j] = (24+(x-24)*.59, y-s*.25, z)
-        box('CourtGlass', 24, front, 3.013, 1.78, .018, 1.04)
-        for side in (-1, 1):
-            box('CourtLine', 24+side*.892, front, 2.99, .033, .056, 1.08)
-            box('GoalPad', 24+side*.892, front-s*.013, 2.99, .047, .066, .32)
-            box('CourtLine', 24+side*.294, front-s*.019, 3.167, .032, .012, .452)
-        for z in (3.167, 3.599):
-            box('CourtLine', 24, front-s*.019, z, .61, .012, .031)
-        box('CourtLine', 24, front, 4.043, 1.81, .05, .039)
-        box('GoalPad', 24, front, 2.978, 1.83, .062, .048)
-        box('Rim', 24, front-s*.093, 3.102, .163, .185, .062)
-        rim(24, front-s*.38, 3.157)
+        backboard(front,s)
+
+    # Rotate the frame and net of the south basket round its backboard.
+    # The practice basket is cantilevered, with no wheeled base.
+    start = len(V)
+    backboard(46.8, 1)
+    for i in range(start, len(V)):
+        a, b, h = V[i]
+        V[i] = (30.16-(b+46.8), -14.95+(a-24), h)
+    for side in (-1, 1):
+        z = 14.95+side*.79
+        for h in (3.02, 3.99):
+            rod('Zinc', (30.19,z,h), (32.96,z,h), .035)
+            if side < 0:
+                rod('Zinc', (32.96,14.13,h), (32.96,15.77,h), .042)
+        rod('Zinc', (30.19,z,3.02), (32.96,z,3.99), .027)
+        rod('Green', (32.96,z,.054), (32.96,z,4.62), .059)
+        rod('GoalPad', (32.96,z,.08), (32.96,z,1.83), .088)
+        box('Zinc', 32.96,z,3.0, .14,.17,1.05)
+    rod('Zinc', (30.2,14.16,3.26), (30.2,15.74,3.26), .036)
+    rod('Zinc', (30.2,14.95,3.22), (32.96,14.95,3.99), .032)
 
     # Green posts, keeper rails and a laced diamond net on the east sideline.
-    # Keep the same centre line and endpoints used by the walking collision mask.
+    # All three targets share this fence, including the practice apron.
     x, top = 33, 4.62
     for h in (.113, top):
-        rod('Green', (x, 18, h), (x, 50, h), .042, 8)
-    for j in range(9):
-        y = 18+j*4
+        rod('Green', (x, 10.9, h), (x, 50, h), .042, 8)
+    for j, y in enumerate([10.9]+list(range(18,51,4))):
         rod('Green', (x, y, .054), (x, y, top+.045), .067, 10)
         box('Green', x, y, top+.04, .134, .134, .03)
-        if 0 < j < 8:
+        if 0 < j < 9:
             rod('GoalPad', (x, y, .083), (x, y, 1.72), .098, 10)
-        if j in (0, 3, 7):
+        if j in (0, 4, 8):
             rod('Green', (x, y+.43, .08), (x, y+.43, top), .048)
             for h in (1.58, 2.91, 4.26):
                 box('Green', x, y+.215, h, .052, .414, .049)
     # Clip each complete strand analytically instead of drawing individual cells.
     for slope in (-1.18, 1.18):
-        for k in range(-21, 181):
-            origin = 18+k*.20
-            a, b = sorted(((18-origin)*slope, (50-origin)*slope))
+        for k in range(-21, 217):
+            origin = 10.9+k*.20
+            a, b = sorted(((10.9-origin)*slope, (50-origin)*slope))
             low, high = max(.113, a), min(top, b)
             if high-low < .02:
                 continue

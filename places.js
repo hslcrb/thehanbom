@@ -263,7 +263,7 @@ export function landmarkCollision(x,z){
  annexBlocked(a,b)||gateBlocked(a,b)||
  (Math.abs(b-63.2)<.98&&Math.abs(Math.abs(a-55.5)-4.5)<.98)||
  (Math.abs(b-63.2)<.56&&a>=-55&&a<=62.22&&(a<52.93||a>58.07))||
- (Math.abs(a-33)<.33&&b>=18&&b<=50)||
+ (Math.abs(a-33)<.33&&b>=10.9&&b<=50)||
  (Math.abs(a-24)<.85&&Math.abs(Math.abs(b-34)-14.48)<1.05)
 }
 
