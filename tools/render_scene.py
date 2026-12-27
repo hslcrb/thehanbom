@@ -1,0 +1,89 @@
+"""Prepare a portable, sunlit Blender scene from the current source model.
+
+Run in Blender after model generation, e.g.
+blender -b tools/Hanbom.blend -t 4 --python-exit-code 1 -P tools/render_scene.py
+The web runtime places its own sun and cameras. This never modifies GLBs.
+"""
+from pathlib import Path
+from math import radians
+import bpy
+from mathutils import Vector
+
+poses = {
+    'Hanbom': ((-26,-114,31),(0,-12,8),37),
+    'Stadium': ((188,-279,245),(0,0,14),28),
+    'Palace': ((260,-108,172),(-8,13,4),26),
+    'Paldalmun': ((23,-94,29),(0,-5,7),40),
+}
+scene = bpy.context.scene
+src = bpy.data.filepath
+eye, target, lens = poses[Path(src).stem]
+scene.unit_settings.system='METRIC'
+scene.render.engine='CYCLES'
+scene.cycles.samples=48
+scene.cycles.use_denoising=False
+scene.render.resolution_x=1920
+scene.render.resolution_y=1080
+scene.render.resolution_percentage=100
+scene.render.filepath='//'+Path(src).stem+'.png'
+scene.view_settings.view_transform='AgX'
+scene.view_settings.look='AgX - Medium High Contrast'
+scene.view_settings.exposure=-.6
+
+if scene.world is None:
+    scene.world=bpy.data.worlds.new('Suwon')
+world=scene.world
+world.use_nodes=True
+nodes=world.node_tree.nodes
+sky=nodes.get('Suwon sky') or nodes.new('ShaderNodeTexSky')
+sky.name='Suwon sky'
+sky.sky_type='NISHITA'
+sky.sun_disc=False
+sky.sun_elevation=radians(36)
+sky.sun_rotation=radians(60)
+sky.air_density=1.0
+sky.dust_density=1.6
+background=next(n for n in nodes if n.type=='BACKGROUND')
+# A neutral photographic backdrop keeps the empty space below the horizon
+# from turning black. The sky still illuminates the original asset.
+light=nodes.get('Camera ray') or nodes.new('ShaderNodeLightPath')
+light.name='Camera ray'
+mix=nodes.get('Backdrop') or nodes.new('ShaderNodeMixRGB')
+mix.name='Backdrop'
+mix.inputs[2].default_value=(.52,.665,.84,1)
+world.node_tree.links.new(light.outputs['Is Camera Ray'],mix.inputs[0])
+world.node_tree.links.new(sky.outputs[0],mix.inputs[1])
+world.node_tree.links.new(mix.outputs[0],background.inputs['Color'])
+background.inputs['Strength'].default_value=.32
+
+def place(name,data,pos,aim):
+    obj=bpy.data.objects.new(name,data)
+    scene.collection.objects.link(obj)
+    obj.location=pos
+    obj.rotation_euler=(Vector(aim)-Vector(pos)).to_track_quat('-Z','Y').to_euler()
+    return obj
+
+if not scene.camera:
+    scene.camera=place('Overview',bpy.data.cameras.new('Overview'),eye,target)
+scene.camera.location=eye
+scene.camera.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
+scene.camera.data.lens=lens
+scene.camera.data.clip_end=5000
+if 'Afternoon' not in scene.objects:
+    sun=bpy.data.lights.new('Afternoon','SUN')
+    sun.energy=3.25
+    sun.color=(1,.865,.74)
+    sun.angle=radians(1.45)
+    place('Afternoon',sun,(-108,-150,173),(0,0,0))
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type=='VIEW_3D':
+            space=area.spaces.active
+            space.clip_end=5000
+            space.region_3d.view_perspective='CAMERA'
+            space.overlay.show_overlays=False
+            space.shading.color_type='TEXTURE'
+for image in bpy.data.images:
+    if image.source=='FILE' and image.filepath and not image.packed_file:
+        image.pack()
+bpy.ops.wm.save_as_mainfile(filepath=src,compress=True)

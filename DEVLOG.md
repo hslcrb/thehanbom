@@ -62,3 +62,29 @@ Geofabrik South Korea 261226 자료에서 한봄고 부지(302048376), 본관과
 팔달문 주변과 광교를 오가며 같은 창문이 모든 건물에 반복되는 현상을 확인했다. [팔달문 상가](https://blog.naver.com/goodac8989/221146107471), [광교 아파트](https://blog.naver.com/chpl58/223239507387), [탑동 건물](https://blog.naver.com/fulfill36500/224437127041) 등을 참고해 외벽, 개구부, 난간, 유리 색이 다른 재질을 그렸다. 건물 용도는 OSM 분류가 있으면 사용하고 그 외는 위치와 높이로 추정한다. 개별 상호와 간판은 복원하지 않았다.
 
 지도 데이터를 교체했다면 새로 생성한 /tmp/w와 public/suwon.json을 사용해 Python 3.12와 Pillow, numpy로 `python tools/facades.py`를 실행한다. ODbL 1.0 파생 자료인 usage.bin은 지도 레코드 순서당 한 바이트다. facades.webp에 저장된 여덟 가지 표면은 절차적으로 만들었다.
+
+## 11 · 조작과 파일 검증
+
+[축구 연습](docs/football.md)에서는 한봄고 운동장과 수원월드컵경기장을 오갈 수 있다. 두 구장의 방향과 골대 폭이 달라 각각의 좌표계에서 공의 위치를 계산한다. 웹에서 스페이스와 슛 버튼으로 득점한 뒤 조망으로 돌아가 JPEG를 저장해 검증했다.
+
+학교는 먼저 불러온다. 팔달문, 경기장과 화성행궁은 카메라가 가까워지면 읽고 다음 이동에 재사용한다. 작은 화면, 메모리 4GB 이하로 보고된 기기와 소프트웨어 렌더러는 긴 변이 최대 2,048픽셀인 지형과 하늘을 사용한다. 원본 이미지를 갱신하면 Pillow를 설치하고 `python tools/compact.py`로 작은 버전도 만든다. 실제 휴대폰 기종별 성능을 측정하지는 않았다.
+
+`npm test`는 Three.js로 네 GLB를 파싱해 정점, 인덱스, 내장 이미지와 재질을 검사한다. 도로 분류와 건물 용도, 지도 좌표계, 보행, 축구 궤적도 검사한다. 이미지 헤더 검사만으로 렌더링을 보증할 수 없어 브라우저 화면과 별도로 비교했다.
+
+## 12 · 한봄고 사진 재대조와 Blender 편집본
+
+[학교 전경](https://hanbom-h.goesw.kr/upload/hanbom-h/widg/img_241074aa-ad94-4e7e-ab13-2a4cce7d87a1cdcaf9150c3661542401.png), [항공사진을 실은 기사](https://n.news.naver.com/mnews/article/666/0000107977), [정면](https://blog.naver.com/haru_2228/224056713109), [시계](https://blog.naver.com/ainnet/221686599821), [현관](https://blog.naver.com/kimhj821/223022962173), [농구장 옆](https://blog.naver.com/amicusmin/223635970686)을 다시 대조했다.
+
+- 양쪽 흰 계단실 사이의 창문 묶음을 층당 19개에서 16개로 수정했다. 시계는 중앙 두 묶음 사이에 놓고 붉은 외장재의 폭을 위에서부터 2, 4, 6칸으로 넓혔다. 80m로 가정한 정면의 한 칸은 5m다.
+- 아치 앞 기둥과 금속 고리, 케이블, 농구장 옆 펜스와 보행로 난간을 추가했다. 동관은 북쪽에 경사 금속 지붕을 놓고 남쪽에는 옥상 설비와 계단실을 배치했다. 외장 패널 줄눈과 운동장 잔디 결은 직접 생성했다.
+- 첫 GLB에서는 Blender의 곱하기 노드가 지정한 색이 사라져 잔디와 붉은 띠가 하얗게 표시됐다. `tools/glb_materials.py`로 glTF의 기본색 계수를 보존하고 색상 회귀 검사를 추가했다.
+
+[한봄고](tools/Hanbom.blend), [화성행궁](tools/Palace.blend), [팔달문](tools/Paldalmun.blend), [빅버드](tools/Stadium.blend) 편집본은 개별 건축물 단위다. 웹 지형이 함께 들어 있지 않다. 각각 텍스처를 포함하고 미터 단위, 카메라, 태양과 하늘 조명을 설정했다. Blender 4.3.2에서 F12로 1,920×1,080 크기, Cycles 48샘플을 렌더링할 수 있다. 확인에는 768×432, 6샘플을 사용했다. 이 환경의 Blender에서 지원하지 않는 노이즈 제거는 껐다.
+
+건축물 생성 스크립트가 Blender 원본을 덮어쓰므로 편집 중인 파일은 따로 보관한다. 웹 GLB까지 새로 만든 뒤 해당 모델에 대해 아래 스크립트를 실행하면 조명과 카메라를 복원할 수 있다.
+
+```sh
+for model in Hanbom Palace Paldalmun Stadium; do
+  blender -b "tools/$model.blend" -t 4 --python-exit-code 1 -P tools/render_scene.py
+done
+```
