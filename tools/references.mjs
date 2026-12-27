@@ -17,8 +17,8 @@ const sections=[
  ['화서역 파크푸르지오','hwaseo','hwaseo','hwaseo'],
  ['지동과 수원 주택가','jidong','jidong suwon','facade'],
  ['가로수와 숲','school-stop','school-stop','trees'],
- ['거리와 차량','driving','drive','streets vehicle'],
- ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
+ ['거리와 차량','driving','drive','streets vehicle traffic'],
+ ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels farmland']
 ]
 const notes={
  bus:'수원역 방면 88번의 지붕과 창, 문을 비교했습니다. 16개 정류장 순서는 경기버스정보 자료를 따랐고 차로와 시간은 추정했습니다.',

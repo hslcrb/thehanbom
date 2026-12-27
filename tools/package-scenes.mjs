@@ -16,7 +16,7 @@ const bundles = {
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88']),
     'tools/render_scene.py',
-    ...docs(['cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade']),
+    ...docs(['cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade','traffic','farmland']),
     ...views(['driving','station','hall','paldalmun','haenggung','bigbird','gwanggyo']),
     ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop','hwaseo','jidong','bus','bus-cabin','gwonseon','gwonseon-gate','health-center','gyeongbu'])
   ]

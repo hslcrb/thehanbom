@@ -1,3 +1,4 @@
+import {farmland} from './farmland.js'
 import {traffic} from './traffic.js'
 import {railway,railwayClear} from './tracks.js'
 import {parcelAtlas} from './parcels.js'
@@ -155,6 +156,7 @@ async function start(){
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
+ const fields=farmland(scene,height,low)
  const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  const cars=traffic(scene,height,low,blocked)
  let stream=()=>{},trees=()=>{}
@@ -473,7 +475,7 @@ async function start(){
   updateRail(p)
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
-  trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
+  fields(p);trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
   if(game.active&&!$('dialog[open]')){
    game.update(dt,p)
    $('#kick').disabled=!game.near
