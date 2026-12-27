@@ -78,6 +78,19 @@ function residence(wide){
 }
 
 function recipe(file,name){
+ if(file==='changnyong'){
+  if(['slate','tile'].includes(name))return 'vec3 irradiance=vec3(.12,.14,.19);'
+  return `
+   float row=abs(fract(p.x*.216+.5)-.5);
+   float w=.074+.05*p.y;
+   float glow=exp(-row*row/(w*w));
+   float court=1.-smoothstep(3.9,5.8,p.y);
+   vec3 irradiance=mix(vec3(1.,.85,.63),vec3(1.,.58,.28),court)
+    *(.36+glow*.82+.39*abs(modelNormal.y));
+   if(p.y<.15)irradiance*=.22;
+   if(p.y>3.4&&abs(p.x)<1.65&&abs(p.z)<1.6)irradiance=vec3(.88,.78,.63);
+  `
+ }
  if(file==='paldal'){
   if(['slate','tile'].includes(name))return 'vec3 irradiance=vec3(.075,.085,.11);'
   return gate

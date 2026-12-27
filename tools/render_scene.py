@@ -21,6 +21,7 @@ poses = {
     'Station': ((277,322,182),(-15,15,10),31),
     'Palace': ((260,-108,172),(-8,13,4),26),
     'Paldalmun': ((23,-94,29),(0,-5,7),40),
+    'Changnyong': ((23,-40,19),(0,-4,5.1),44),
 }
 scene = bpy.context.scene
 src = bpy.data.filepath
