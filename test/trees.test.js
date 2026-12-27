@@ -166,9 +166,12 @@ test('the south planting fits between the drain and fence, leaving court and veh
       assert.ok(!schoolPlantingBlocked(...world(a,b)),a+','+b)
     }
   }
+  // Distant tiles are retired five per frame. Both sides of the gate
+  // must drop their near geometry within the first two updates.
   tick({...school,z:510})
   assert.equal(floor.visible,false)
-  assert.equal(scene.getObjectByName('남측 생울타리'),undefined)
+  tick({...school,z:510})
+  assert.ok(!scene.getObjectByName('남측 생울타리'))
 })
 
 test('front beds and clipped crowns leave the classroom aisle, stairs and portico clear',t=>{
