@@ -315,24 +315,29 @@ ball['radius_m']=radius
 ball['simulation_hz']=motion['hz']
 ball['shot_stations']=[s['index'] for s in motion['shots']]
 
-# Camera paths in school space. The moving point of interest blends the
-# play, the glass, and the landing patch to leave space ahead of the ball.
+# Offsets from each rim in Blender space, metres east, north and up.
+# The camera, moving target and net all follow the same hoop from the game.
+# A None focus keeps the opening macro centred on the ball.
 cuts=[
- # label · camera start · camera end · scene focus · follow · lens · f-stop
- ('01 Leather', (24.4,-26.73,2.31),(24.96,-26.57,3.31),None,1,48,5.6),
- ('02 Rise',(20.3,-28.72,2.57),(19.66,-27.68,3.16),(24,-23,3.08),.37,36,6.3),
- ('03 North rim',(26.1,-22.83,3.28),(26.36,-22.36,3.13),(24,-21.63,3.115),.54,41,8),
- ('04 Rebound',(21.23,-23.33,.49),(21.78,-24.02,.61),(24,-22.51,.96),.5,32,6),
- ('05 South key',(29.02,-42.32,9.68),(28.34,-45.1,8.96),(24,-44.71,2.26),.47,27,8),
- ('06 Off the glass',(21.73,-45.52,4.27),(21.47,-45.64,3.65),(24,-46.42,3.28),.64,42,8),
- ('07 Baseline',(26.4,-47.33,.59),(26.68,-48.2,.62),(24,-47.16,1.13),.56,31,7.1),
- ('08 Practice apron',(20.71,-24.73,7.36),(23.86,-23.55,6.59),(27,-14.31,2.83),.26,30,8),
- ('09 East rim',(28.27,-17.71,2.57),(29.09,-17.77,2.07),(29.57,-14.91,3.31),.61,39,6.3),
- ('10 Return',(26.46,-16.43,.64),(27.39,-16.11,1.89),(29.3,-14.72,1.36),.72,35,6.3)
+ # label · start offset · end offset · focus offset · follow · lens · f-stop
+ ('01 Leather', (0.4, -5.15, -0.847), (0.96, -4.99, 0.153), None, 1, 48, 5.6),
+ ('02 Rise', (-3.7, -7.14, -0.587), (-4.34, -6.1, 0.003), (0, -1.42, -0.077), 0.37, 36, 6.3),
+ ('03 North rim', (2.1, -1.25, 0.123), (2.36, -0.78, -0.027), (0, -0.05, -0.042), 0.54, 41, 8),
+ ('04 Rebound', (-2.77, -1.75, -2.667), (-2.22, -2.44, -2.547), (0, -0.93, -2.197), 0.5, 32, 6),
+ ('05 South key', (5.02, 4.1, 6.523), (4.34, 1.32, 5.803), (0, 1.71, -0.897), 0.47, 27, 8),
+ ('06 Off the glass', (-2.27, 0.9, 1.113), (-2.53, 0.78, 0.493), (0, 0.0, 0.123), 0.64, 42, 8),
+ ('07 Baseline', (2.4, -0.91, -2.567), (2.68, -1.78, -2.537), (0, -0.74, -2.027), 0.56, 31, 7.1),
+ ('08 Practice apron', (-9.07, -9.78, 4.203), (-5.92, -8.6, 3.433), (-2.78, 0.64, -0.327), 0.26, 30, 8),
+ ('09 East rim', (-1.51, -2.76, -0.587), (-0.69, -2.82, -1.087), (-0.21, 0.04, 0.153), 0.61, 39, 6.3),
+ ('10 Return', (-3.32, -1.48, -2.517), (-2.39, -1.16, -1.267), (-0.48, 0.23, -1.797), 0.72, 35, 6.3),
 ]
 
 def camera(number,shot,first,last):
     name,start,end,focus,weight,mm,f=cuts[number]
+    rim=Vector(shot['hoop'])
+    start=rim+Vector(start)
+    end=rim+Vector(end)
+    if focus is not None:focus=rim+Vector(focus)
     cam=obj(lenses,name,bpy.data.cameras.new(name))
     cam.data.lens=mm
     cam.data.clip_start=.025
@@ -345,9 +350,9 @@ def camera(number,shot,first,last):
     lastq=None
     for frame in range(first,last+1):
         u=(frame-first)/(last-first)
-        pos=Vector(start).lerp(Vector(end),u)
+        pos=start.lerp(end,u)
         p=at(shot,frame)
-        if focus:target=Vector(focus).lerp(p,weight)
+        if focus is not None:target=focus.lerp(p,weight)
         else:target=p+Vector((.024,.02,.028))
         q=(target-pos).to_track_quat('-Z','Y')
         if lastq and q.dot(lastq)<0:q.negate()
