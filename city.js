@@ -1,3 +1,4 @@
+import {gwonseonLocal,gwonseon} from './gwonseon.js'
 import {roofTint,roofDetail} from './roofs.js'
 import {cityHall} from './cityhall.js'
 import {station,stationLocal} from './station.js'
@@ -31,6 +32,14 @@ export function elevation(data){
   const [a,b]=local(x,z)
   const d=Math.max(-112-a,a-66,81-b,b-188,0)
   if(d<106)grid[i]=T.MathUtils.lerp(campusBase,grid[i],T.MathUtils.smoothstep(d,57,106))
+ }
+ // Two separate forecourts with a through road between them.
+ for(let i=0;i<grid.length;i++){
+  const x=(i%513)*40-5120,z=Math.floor(i/513)*40-10240
+  if(Math.abs(x-gwonseon.x)>260||Math.abs(z-gwonseon.z)>320)continue
+  const [u,v]=gwonseonLocal(x,z)
+  const d=Math.min(Math.max(-68-u,u-105,9-v,v-173,0),Math.max(-67-u,u-1,-114-v,v+6,0))
+  if(d<114)grid[i]=T.MathUtils.lerp(campusBase,grid[i],T.MathUtils.smoothstep(d,57,114))
  }
  // One level datum for the concourse, forecourt and rail platforms.
  const platform=sample(station.x,station.z)

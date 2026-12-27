@@ -1,3 +1,4 @@
+import {gwonseon,gwonseonBlocked,gwonseonFootprint,gwonseonClear} from './gwonseon.js'
 import {busService} from './bus.js'
 import {hwaseo,hwaseoFootprint,placeTowers} from './hwaseo.js'
 import {tapdongFootprint} from './tapdong.js'
@@ -104,6 +105,7 @@ async function start(){
  let towers
  const venues=[
   {site:school,file:'tapdong'},
+  {site:gwonseon,file:'gwonseon'},
   {site:station,file:'station'},
   {site:hwaseo,file:'hwaseo'},
   {site:cityHall,file:'cityhall'},
@@ -148,7 +150,7 @@ async function start(){
  place(model,school)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
- const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
   const [usage,storeys,raw,infill]=await Promise.all([
@@ -168,7 +170,7 @@ async function start(){
    const count=attributes[i]&127
    if(count)levels.set(path,count)
   })
-  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!cityHallFootprint(item))
+  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!cityHallFootprint(item)&&!gwonseonFootprint(item))
   // Overture provides these separate footprints without a use or floor count.
   // Assign low-rise cladding and keep the OSM-only driving graph unchanged.
   for(const path of infill){
@@ -185,14 +187,14 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&!bus.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,26,27,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,28,29,30,26,27,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))

@@ -1,3 +1,4 @@
+import {gwonseonBlocked,gwonseonFootprint} from '../gwonseon.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -29,13 +30,13 @@ test('the bus stays on a carriageway at each axle and clears existing building c
  t.after(()=>{delete globalThis.document})
  t.mock.method(TextureLoader.prototype,'load',()=>({}))
  const net=roadNetwork(data,meta,()=>false),walls=streets()
- walls.index(data.filter(p=>!replaced(p)&&!stationFootprint(p)&&!cityHallFootprint(p)).concat(load('infill')))
+ walls.index(data.filter(p=>!replaced(p)&&!stationFootprint(p)&&!cityHallFootprint(p)&&!gwonseonFootprint(p)).concat(load('infill')))
  for(let i=line.stops[0].s;i<line.stops.at(-1).s;i+=.5){
   const {x,z,yaw}=line.pose(i),c=Math.cos(yaw),s=Math.sin(yaw)
   for(const a of [-1.24,0,1.24])for(const d of [-5.4,-2.7,0,2.7,5.4]){
    const X=x+a*c+d*s,Z=z-a*s+d*c
    if(Math.abs(d)<3&&!net.at(X,Z))assert.fail('off road at '+i)
-   if(landmarkCollision(X,Z)||walls.blocked(X,Z)||stationBlocked(X,Z))assert.fail('obstacle at '+i)
+   if(landmarkCollision(X,Z)||walls.blocked(X,Z)||stationBlocked(X,Z)||gwonseonBlocked(X,Z))assert.fail('obstacle at '+i)
   }
  }
 })
@@ -69,8 +70,8 @@ test('a passenger never spawns in a signpost, inside the bus or inside a buildin
  t.after(()=>{delete globalThis.document})
  t.mock.method(TextureLoader.prototype,'load',()=>({}))
  const walls=streets()
- walls.index(data.filter(p=>!replaced(p)&&!stationFootprint(p)&&!cityHallFootprint(p)).concat(load('infill')))
- const obstacle=(x,z)=>landmarkCollision(x,z)||walls.blocked(x,z)||stationBlocked(x,z)
+ walls.index(data.filter(p=>!replaced(p)&&!stationFootprint(p)&&!cityHallFootprint(p)&&!gwonseonFootprint(p)).concat(load('infill')))
+ const obstacle=(x,z)=>landmarkCollision(x,z)||walls.blocked(x,z)||stationBlocked(x,z)||gwonseonBlocked(x,z)
  for(const stop of line.stops){
   const bus=line.pose(stop.s)
   const {pos:[x,z],yaw}=alight(stop,bus,obstacle)

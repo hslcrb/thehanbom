@@ -2,6 +2,9 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ gwonseon:['권선구청 부설 주차장',blog('suwon_sudc','222595045076'),'정문에서 청사로 이어지는 중앙 화단과 양쪽 주차장을 살펴보세요. 주차선과 차양 개수, 차량 위치는 추정했습니다.'],
+ 'gwonseon-gate':['권선구청 현관',blog('legorilla','224207541466'),'현관 양옆의 노란 벽과 돌출된 덮개, 띠창을 반영했습니다. 건물 높이와 뒷면은 추정했습니다.'],
+ 'health-center':['권선구보건소 입구',blog('flying_yy','223383551757'),'붉은 창틀과 출입구 기둥, 2층 난간을 확인했습니다. 주차장 조경과 옥상 설비는 단순화했습니다.'],
  jidong:['노을빛전망대에서 본 지동',blog('kiy8915','220023239623'),'주택의 낮은 옥상과 뒤편 아파트의 높이 차이를 살펴보세요. Overture Maps에서 건물 윤곽을 추가했습니다. 개별 높이와 옥상 색, 계단실은 추정값입니다.'],
  hwaseo:['화서역 파크푸르지오',blog('hs01e','224485479091'),'14개 동의 높이와 지상층 수는 지도 기록을 따랐습니다. 흰 수직 띠와 청록색 창을 사진에서 확인했습니다. 창의 너비와 옥탑 모양은 추정했습니다.'],
  hanbom:['학교 공식 전경','https://hanbom-h.goesw.kr/upload/hanbom-h/widg/img_241074aa-ad94-4e7e-ab13-2a4cce7d87a1cdcaf9150c3661542401.png',
