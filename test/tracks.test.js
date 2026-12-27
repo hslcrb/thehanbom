@@ -42,3 +42,48 @@ test('nearby ties follow terrain, then cull with altitude and release geometry',
  update({x,y:1042,z})
  assert.equal(group.children.length,0)
 })
+
+test('rail head inner edges are one standard gauge apart',()=>{
+ const scene=new Scene(), [,x,z]=lines[0]
+ railway(scene,()=>0,true)({x,y:1.7,z})
+ const pos=scene.getObjectByName('detail').geometry.getAttribute('position')
+ // First two quads at rail head height are the two parallel running faces.
+ const heads=[]
+ for(let i=0;i<pos.count&&heads.length<2;i+=4){
+  if(Math.abs(pos.getY(i)-.312)<.001)heads.push(i)
+ }
+ assert.equal(heads.length,2)
+ const a=heads[0]+1,b=heads[1]
+ const gauge=Math.hypot(pos.getX(a)-pos.getX(b),pos.getZ(a)-pos.getZ(b))
+ assert.ok(Math.abs(gauge-1.435)<.001)
+})
+
+import {readFileSync} from 'node:fs'
+import {elevation} from '../city.js'
+import {flattenLakes} from '../water.js'
+
+test('sleepers and rails clear the rendered terrain along the mapped approaches',t=>{
+ const scene=new Scene(),bytes=readFileSync('public/heights.bin')
+ const sample=elevation(flattenLakes(new Int16Array(bytes.buffer,bytes.byteOffset,bytes.length/2)))
+ const update=railway(scene,sample,true)
+ const seen=new Set()
+ let min=Infinity,count=0
+ const stops=[]
+ for(const [, ...points] of lines)for(let i=0;i<points.length;i+=2){
+  stops.push([points[i],points[i+1]])
+ }
+ for(const [x,z] of stops.sort((a,b)=>a[1]-b[1])){
+  update({x,z,y:sample(x,z)+2})
+  for(const obj of scene.children[0].children){
+   if(obj.name!=='detail'||!obj.visible||seen.has(obj.id))continue
+   seen.add(obj.id)
+   const a=obj.geometry.getAttribute('position')
+   for(let j=0;j<a.count;j++){
+    min=Math.min(min,a.getY(j)-sample(a.getX(j),a.getZ(j)))
+    count++
+   }
+  }
+ }
+ t.diagnostic(count+' vertices, minimum clearance '+min.toFixed(3)+' m')
+ assert.ok(count>500000&&min>0)
+})

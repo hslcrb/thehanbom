@@ -90,9 +90,17 @@ function geometry(tile,height,relief){
   }
   indices.push(p,p+1,p+2,p,p+2,p+3)
  }
+ // Keep the rail heads level across the bed. Sample the shoulders on a
+ // cross slope so the high side of the terrain cannot swallow the sleepers.
+ const grade=p=>Math.max(height(p.x,p.z),
+  height(p.x-1.47*p.nx,p.z-1.47*p.nz)-.055,
+  height(p.x+1.47*p.nx,p.z+1.47*p.nz)-.055)
  for(const [a,b] of tile.parts){
-  const h1=height(a.x,a.z),h2=height(b.x,b.z)
-  const pt=(p,l,h)=>[p.x+l*p.nx,(p===a?h1:h2)+h,p.z+l*p.nz,l/3.8+.5,p.d/(4*spacing)]
+  const h1=grade(a),h2=grade(b)
+  const pt=(p,l,h)=>{
+   const x=p.x+l*p.nx,z=p.z+l*p.nz
+   return [x,(h<0?height(x,z):p===a?h1:h2)+h,z,l/3.8+.5,p.d/(4*spacing)]
+  }
   const strip=(l,h,r,k,color)=>quad(pt(a,l,h),pt(a,r,k),pt(b,r,k),pt(b,l,h),color)
   if(!relief){
    strip(-1.9,-.08,-1.49,.128)
