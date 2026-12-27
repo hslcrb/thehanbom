@@ -111,6 +111,7 @@ def wing(x,y,n,d,f):
     box('Frame',q,a+s*.16,z+2.34,3.32,.05,.06)
   for j in range(0,n+1,2):box('Stone',x-w/2+j*4,a+s*.06,0,.33,.44,h)
  for s in [-1,1]:box('Stone',x+s*w/2,y-d/2,h,.24,d,.64)
+ if y==0:return
  for j in range(n//2):
   a=x-w/2+3+j*7
   box('Frame',a,y-d/2,h+.19,1.65,1.2,1.1)
@@ -124,6 +125,24 @@ for s in (-1,1):
 for x in (-35,0,33):
  box('White',x,-6,18.25,8,5,2.6)
  box('Teal',x,-6,20.85,8.3,5.35,.16)
+# Roof plant visible in the school prospectus. Four clusters between the
+# three headhouses, with paired discharge fans and shaded front grilles.
+for centre,count in ((-25.4,2),(-15.3,3),(10.8,3),(21.1,2)):
+ box('Metal',centre,-3.4,18.35,count*2.29,1.41,.46)
+ for j in range(count):
+  x=centre+2.29*(j-(count-1)/2)
+  box('Frame',x,-3.4,18.81,2.05,1.17,1.98)
+  box('Recess',x,-2.79,18.95,.64,.075,1.71)
+  for i in range(7):box('Zinc',x,-2.74,19+i*.247,.64,.043,.042)
+  for side in (-1,1):
+   q=x+side*.494
+   box('Metal',q,-3.4,20.79,.89,.94,.08)
+   for i in (-1,0,1):box('Satin',q+i*.21,-3.4,20.872,.038,.915,.031)
+# End stairs have double doors under green visors.
+for x in (-35,33):
+ box('Metal',x,-3.42,18.42,2.24,.24,2.01)
+ for side in (-1,1):box('Panel',x+side*.54,-3.27,18.46,1.046,.13,1.91)
+ box('Teal',x,-2.99,20.45,2.64,1.16,.108)
 # Sixteen paired window groups between the stairs. The centreline runs
 # between bays 8 and 9. Two top rows are clear of the stepped red bands.
 frontStart=len(V)
@@ -265,6 +284,13 @@ def rod(mat,start,end,r,sides=8):
   F.append((left,right,right+1,left+1));M.append(list(palette).index(mat));UV.extend([(0,0)]*4)
 
 box('Road',-6,19,-.19,132,88,.2)
+# Rounded canopy and recessed doors at the west end of the classroom wing.
+box('Metal',-41.13,1.02,.078,3.47,.22,2.72)
+for x in [-41.89,-40.37]:
+ box('Glass',x,1.17,.171,1.46,.08,2.38)
+ box('Frame',x,1.25,.972,1.49,.063,.086)
+arc('Teal',-41.13,2.44,2.71,5.12,3.23,.62)
+arc('Satin',-41.13,4.026,2.649,5.16,.095,.62)
 portico.shelter(box,rod,arc,V)
 # OSM 763497388. Build the hall on its own slightly rotated axes.
 hallStart=len(V)
@@ -308,6 +334,8 @@ box('Teal',-44.9,47.65,10.55,8.4,13.5,.07)
 box('Green',-44.9,47.65,10.62,8.19,13.27,.025)
 for x in [-49.02,-40.79]:box('Mint',x,47.65,10.55,.16,13.5,.6)
 for y in [40.98,54.32]:box('Mint',-44.9,y,10.55,8.4,.16,.6)
+for x in [-49.02,-40.79]:box('White',x,47.65,11.15,.183,13.5,.044)
+for y in [40.98,54.32]:box('White',-44.9,y,11.15,8.4,.183,.044)
 box('Mint',-43.51,53.32,.02,5.82,2.42,12.17)
 box('White',-43.51,53.32,12.19,5.84,2.47,.115)
 box('Teal',-43.51,53.32,12.31,5.6,2.27,.03)

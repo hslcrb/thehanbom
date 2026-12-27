@@ -144,3 +144,10 @@ test('both school goals admit walkers through the mouth and stop them at the pos
   }
  }
 })
+
+test('the west door has clearance under its curved visor and a solid entrance',()=>{
+ for(let x=-43.5;x< -38.8;x+=.15)assert.equal(blocked(x,2.4),false)
+ assert.equal(blocked(-41.13,1.34),true)
+ assert.equal(blocked(-41.13,1.79),false)
+ assert.equal(blocked(-43.8,1.13),true)
+})

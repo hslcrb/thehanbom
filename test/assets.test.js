@@ -75,6 +75,18 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    assert.equal(pivot.position.x,0)
    assert.ok(pivot.position.z>.74)
   }
+  // Ten front grilles between the roof headhouses. The number refers to
+  // the reconstruction only, as the school photo hides the back of the roof.
+  for(const [mid,n] of [[-25.4,2],[-15.3,3],[10.8,3],[21.1,2]]){
+   for(let i=0;i<n;i++){
+    const vent=hit(mid+(i-(n-1)/2)*2.29,21.7,-1,0,0,-1)
+    assert.equal(vent.object.material.name,'Recess')
+    assert.ok(Math.abs(vent.distance-1.7525)<.001)
+   }
+  }
+  const westAwning=hit(-41.13,6,2.44,0,-1,0)
+  assert.equal(westAwning.object.material.name,'Teal')
+  assert.ok(Math.abs(westAwning.point.y-3.415)<.002)
   // The 5th-floor centre strip is opaque, with two pairs of lights.
   for(let bay=-8;bay<8;bay++){
    const centre=4.63*(bay+.5)

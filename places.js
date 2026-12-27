@@ -170,7 +170,8 @@ export function landmarkCollision(x,z){
  const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
  const depth=Math.max(-35-a,a-7),across=Math.abs(b-35)
  const net=depth>-.25&&depth<1.53&&across<1.81&&(across>1.3||depth>.53)
- return net||hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
+ const westDoors=Math.abs(a+41.13)<1.96&&b>0&&b<1.56
+ return westDoors||net||hall||annex||lockers||shade||(Math.abs(a)<47&&b<(Math.abs(a)>37.04?1.24:.6)&&b>-20)||
  frontBlocked(a,b)||
  annexBlocked(a,b)||
  (Math.abs(b-63.2)<.93&&Math.abs(Math.abs(a-43.5)-4.5)<.94)||
