@@ -1,4 +1,4 @@
-import {gate,stadium,school} from './places.js'
+import {gate,stadium,school,palace} from './places.js'
 import * as T from 'three'
 const clamp=T.MathUtils.clamp
 export function elevation(data){
@@ -19,6 +19,12 @@ export function elevation(data){
    if(r<edge)grid[i]=T.MathUtils.lerp(base,grid[i],T.MathUtils.smoothstep(r,radius,edge))
   }
  }
+ const palaceBase=sample(palace.x,palace.z)
+ for(let i=0;i<grid.length;i++){
+  const x=(i%513)*40-5120,z=Math.floor(i/513)*40-10240
+  const d=Math.max(3782-x,x-3970,-2567-z,z+2370,0)
+  if(d<88)grid[i]=T.MathUtils.lerp(palaceBase,grid[i],T.MathUtils.smoothstep(d,40,88))
+ }
  return sample
 }
 export function terrain(scene,height,shader){
@@ -35,21 +41,24 @@ export function terrain(scene,height,shader){
  }
 }
 function facade(){
- const c=document.createElement('canvas');c.width=256;c.height=128
- const g=c.getContext('2d')
- g.fillStyle='#ece6da';g.fillRect(0,0,256,128)
- for(let i=0;i<4;i++){
-  const x=i*64
-  g.fillStyle='#cabfb2';g.fillRect(x,16,64,80)
-  g.fillStyle='#384959';g.fillRect(x+5,18,54,74)
-  g.fillStyle=i==1?'#aeb5b4':'#738897';g.fillRect(x+7,27,50,60)
-  g.fillStyle='#ece9df';g.fillRect(x+31,18,3,74);g.fillRect(x,44,64,3)
+ const map=new T.TextureLoader().load('/facades.webp')
+ map.wrapS=T.RepeatWrapping
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=4
+ const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
+ // Select the atlas band per wall in the same draw call. Explicit gradients
+ // keep mip levels continuous as a repeated storey wraps to the next row.
+ material.onBeforeCompile=s=>{
+  s.vertexShader='attribute float band; varying float usage;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nusage=band;')
+  s.fragmentShader='varying float usage;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    vec2 uvWall=vec2(vMapUv.x,(7.-usage+.005+.99*fract(vMapUv.y))*.125);
+    vec2 uvGrad=vMapUv*vec2(1.,.125);
+    diffuseColor*=textureGrad(map,uvWall,dFdx(uvGrad),dFdy(uvGrad));
+  `)
  }
- g.fillStyle='#897f74';g.fillRect(0,119,256,4)
- const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace
- return new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
+ return material
 }
-export function city(scene,height,data){
+export function city(scene,height,data,types){
  const tiles=new Map(),mat=facade()
  for(const p of data){
   if(!(p[0]>0))continue
@@ -58,25 +67,41 @@ export function city(scene,height,data){
   tiles.get(id).list.push(p)
  }
  function build(tile){
-  const pos=[],uv=[],col=[],idx=[]
-  for(const [h,...p] of tile.list){
+  const pos=[],uv=[],col=[],idx=[],band=[]
+  for(const path of tile.list){
+   const [h,...p]=path,kind=types.get(path)
+   const seed=Math.abs((p[0]*3571+p[1]*193)%100)/100
    const y=height(p[0],p[1]),roof=y+h,vertices=[]
-   const tone=.66+Math.abs(p[0]%31)/100
+   const tone=.68+seed*.31
+   const cool=seed>.68
+   const roofColor=kind===1||kind===6?[.32,.57,.5]:[.68,.65,.59]
+   const floors=Math.max(1, Math.round(h/3.15))
    for(let i=0;i<p.length-2;i+=2){
     const x=p[i],z=p[i+1],a=p[i+2],b=p[i+3],n=pos.length/3
+    const length=Math.hypot(x-a,z-b)
+    if(!length)continue
     vertices.push(new T.Vector2(x,z))
-    pos.push(x,y-4,z,x,roof,z,a,roof,b,a,y-4,b)
-    const w=Math.max(.5,Math.round(Math.hypot(x-a,z-b)/6)),v=Math.round(h/3)+1
-    uv.push(0,0,0,v,w,v,w,0)
-    for(let j=0;j<4;j++)col.push(tone,tone,tone*.98)
+    const bottom=Math.min(y,height(x,z),height(a,b))-3
+    const w=Math.max(1,Math.round(length/3.45))/4
+    pos.push(x,bottom,z,x,roof,z,a,roof,b,a,bottom,b)
+    const u=Math.floor(seed*4)/4,top=floors*.5,end=(bottom-y)*top/h
+    uv.push(u,end,u,top,u+w,top,u+w,end)
+    for(let j=0;j<4;j++){
+     const shade=tone*(j===0||j===3?.48:1)
+     col.push(shade*(cool?.86:1),shade,shade*(cool?1:.9))
+     band.push(length<1.6||kind===0&&length<6?7:kind)
+    }
     idx.push(n,n+1,n+2,n,n+2,n+3)
    }
+   if(vertices.length<3)continue
    const n=pos.length/3
-   for(const {x,y:z} of vertices){pos.push(x,roof,z);uv.push(.5,.96);col.push(.52,.57,.54)}
+   for(const {x,y:z} of vertices){
+    pos.push(x,roof,z);uv.push(x/14,z/7);col.push(...roofColor);band.push(7)
+   }
    for(const tri of T.ShapeUtils.triangulateShape(vertices,[]))idx.push(n+tri[2],n+tri[1],n+tri[0])
   }
   const g=new T.BufferGeometry()
-  for(const [k,v,s] of [['position',pos,3],['uv',uv,2],['color',col,3]])g.setAttribute(k,new T.Float32BufferAttribute(v,s))
+  for(const [k,v,s] of [['position',pos,3],['uv',uv,2],['color',col,3],['band',band,1]])g.setAttribute(k,new T.Float32BufferAttribute(v,s))
   g.setIndex(idx);g.computeVertexNormals()
   const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m);return m
  }

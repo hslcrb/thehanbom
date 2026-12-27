@@ -4,7 +4,7 @@ import {streets} from './streets.js'
 import {landscape} from './landscape.js'
 import {city,elevation,terrain} from './city.js'
 import {water,flattenLakes} from './water.js'
-import {school,gate,stadium,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
+import {school,gate,stadium,palace,palaceFootprint,palacePassage,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
 import {atlas} from './atlas.js'
 
 const $=s=>document.querySelector(s),canvas=$('#world'),clamp=T.MathUtils.clamp
@@ -88,14 +88,18 @@ async function start(){
  place(model,school)
  const roads=streets()
  terrain(scene,height,roads.shader)
- const blocked=(x,z)=>landmarkCollision(x,z)||lakes.contains(x,z)||roads.blocked(x,z)
+ const blocked=(x,z)=>landmarkCollision(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
-  const [paldal,bigBird,raw]=await Promise.all([loader.loadAsync('/paldal.glb'),loader.loadAsync('/stadium.glb'),fetchAsset('/suwon.json').then(r=>r.json())])
-  place(paldal,gate);place(bigBird,stadium)
+  const [paldal,bigBird,haenggung,usage,raw]=await Promise.all([loader.loadAsync('/paldal.glb'),loader.loadAsync('/stadium.glb'),loader.loadAsync('/palace.glb'),fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),fetchAsset('/suwon.json').then(r=>r.json())])
+  place(haenggung,palace);place(paldal,gate);place(bigBird,stadium)
+  const labels=new Uint8Array(usage)
+  if(labels.length!==raw.length)throw new Error('OSM usage index is out of sync')
+  const types=new Map()
+  raw.forEach((path,i)=>{if(path[0]>0)types.set(path,labels[i])})
   const data=raw.filter(item=>!replaced(item))
   roads.index(data)
-  stream=city(scene,height,data)
+  stream=city(scene,height,data.filter(p=>!palaceFootprint(p)),types)
   trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(walking&&blocked(p.x,p.z))land()
@@ -103,7 +107,7 @@ async function start(){
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,9,10,11,12]],['수원시',[8,3,2,1,4,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,9,10,11,12]],['수원시',[8,3,2,16,1,4,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))

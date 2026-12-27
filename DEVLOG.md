@@ -54,3 +54,11 @@ Geofabrik South Korea 261226 자료에서 한봄고 부지(302048376), 본관과
 - [수원 호수](docs/water.md) 여섯 곳의 수위와 외곽선을 맞추고, 물에 들어가지 않으면서 산책교 위를 걸을 수 있도록 했다.
 - [Poly Haven Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) CC0 하늘을 추가했다. 노을 모드의 광원과 색은 연출이며 특정 날짜의 실제 기상은 아니다.
 - 지도에 시 경계와 지점을 표시했다. 카메라 버튼으로 UI를 제외한 장면을 로컬에 저장한다. 지점마다 주소 조각이 있어 같은 시점으로 다시 들어올 수 있다.
+
+## 10 · 행궁과 시가지
+
+[화성행궁](docs/palace.md)의 행각과 신풍루는 OSM 윤곽 위에 별도 모델로 배치했다. 중앙문이 닫힌 신풍루의 좌우 통로로 걷도록 통행 영역을 정했다. [가로수와 숲](docs/trees.md)은 가까이에서 가지가 보이고, [지면 재질과 차선](docs/streets.md)은 도로 분류와 토지 피복을 따른다.
+
+팔달문 주변과 광교를 오가며 같은 창문이 모든 건물에 반복되는 현상을 확인했다. [팔달문 상가](https://blog.naver.com/goodac8989/221146107471), [광교 아파트](https://blog.naver.com/chpl58/223239507387), [탑동 건물](https://blog.naver.com/fulfill36500/224437127041) 등을 참고해 외벽, 개구부, 난간, 유리 색이 다른 재질을 그렸다. 건물 용도는 OSM 분류가 있으면 사용하고 그 외는 위치와 높이로 추정한다. 개별 상호와 간판은 복원하지 않았다.
+
+지도 데이터를 교체했다면 새로 생성한 /tmp/w와 public/suwon.json을 사용해 Python 3.12와 Pillow, numpy로 `python tools/facades.py`를 실행한다. ODbL 1.0 파생 자료인 usage.bin은 지도 레코드 순서당 한 바이트다. facades.webp에 저장된 여덟 가지 표면은 절차적으로 만들었다.

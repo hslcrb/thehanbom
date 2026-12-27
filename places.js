@@ -1,5 +1,6 @@
 // Coordinates on the Suwon grid: metres east and south of 126.97 E, 37.26 N.
 export const school={x:-55,z:68,angle:.16}
+export const palace={x:3870,z:-2428,angle:0}
 export const gate={x:4148,z:-1954,angle:.025}
 export const stadium={x:5935.27,z:-2937.16,angle:0}
 
@@ -17,7 +18,7 @@ function campusView(a,b,alt,yaw,pitch){
 export const spots=[
  ['한봄고등학교','hanbom',[-76,146,23,-.26,-.195],[-55,68]],
  ['수원역','station',[2920,-500,144,1.1,-.54],[2665,-620]],
- ['화성행궁','haenggung',[4090,-2380,155,1.31,-.51],[3820,-2460]],
+ ['화성행궁','haenggung',[4030,-2374,76,1.23,-.44],[3820,-2460]],
  ['팔달문','paldalmun',[4164,-1890,22,.245,-.22],[4148,-1954]],
  ['수원시청','city-hall',[5220,-155,150,.05,-.56],[5200,-380]],
  ['만석공원','manseok',[2760,-4168,38,.15,-.22],[2700,-4420]],
@@ -30,7 +31,8 @@ export const spots=[
  ['교문','entrance',campusView(44,69,1.73,0,.035)],
  ['경기장 잔디 구장','pitch',[stadium.x,stadium.z,1.73,1.49,.09]],
  ['신대호수','sindae',[9150,-2600,56,-.2,-.26],[9190,-2850]],
- ['원천호수 산책로','boardwalk',[8153,-1818,1.73,.63,-.08]]
+ ['원천호수 산책로','boardwalk',[8153,-1818,1.73,.63,-.08]],
+ ['신풍루','sinpungnu',[3960,-2427,1.73,1.51,.13]]
 ]
 
 export function replaced([h,x,z]){
@@ -39,8 +41,16 @@ export function replaced([h,x,z]){
   (x===5866&&z===-3018)||(x===5999&&z===-3040)
 }
 
+export function palaceFootprint([h,x,z]){
+ return h>0&&x>=3785&&x<=3965&&z>=-2575&&z<=-2374
+}
+export function palacePassage(x,z){
+ if(x<3825||x>3946)return false
+ const d=Math.abs(z+2428-(x-3936)*.06)
+ return x>3928&&x<3944?d>2.5&&d<5.1:d<1.65
+}
 export function keepClear(x,z){
- return Math.hypot(x-gate.x,z-gate.z)<36||Math.hypot(x-stadium.x,z-stadium.z)<150
+ return palaceFootprint([1,x,z])||Math.hypot(x-gate.x,z-gate.z)<36||Math.hypot(x-stadium.x,z-stadium.z)<150
 }
 
 export function landmarkCollision(x,z){
@@ -51,7 +61,7 @@ export function landmarkCollision(x,z){
  }
  if(Math.abs(x-gate.x)<32&&Math.abs(z-gate.z)<34){
   const [a,b]=local(x,z,gate)
-  return Math.abs(a)>2.23&&((Math.abs(a)<26.5&&Math.abs(b)<6.5)||
+  return Math.abs(a)>2.05&&((Math.abs(a)<26.5&&Math.abs(b)<6.5)||
    (b>=6.5&&Math.abs(Math.hypot(a,b-7)-18)<2.2)||
    (Math.abs(a)<5&&b>23&&b<30))
  }
