@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {overpassDriver} from './streetside.js'
 import {roadNetwork,drivetrain} from './drive-network.js'
 
 const $=id=>document.getElementById(id)
@@ -22,13 +23,14 @@ export function placeVehicle(model,car,height){
 export function motoring(scene,loader,height,blocked,loadJSON){
  let source,ready,net,game,model,active=false,pending=false,token=0
  let orbit=0,pitch=.235,range=6.75,cameraYaw,held=false
+ const level=overpassDriver(height)
  const materials={},brake=$('brake')
  const status=$('driveinfo')
  function prepare(){
   if(!ready){
    ready=Promise.all([loader.loadAsync('/vehicle.glb'),loadJSON('/driveways.json'),source])
     .then(([asset,metadata,paths])=>{
-     net=roadNetwork(paths,metadata,blocked)
+     net=roadNetwork(paths,metadata,(x,z)=>blocked(x,z)||level.blocked(x,z))
      game=drivetrain(net)
      model=asset.scene
      model.traverse(o=>{
@@ -60,7 +62,7 @@ export function motoring(scene,loader,height,blocked,loadJSON){
   orbit=0;pitch=.235;range=6.75;cameraYaw=game.car.yaw
  }
  function circuit(){
-  game.tour()
+  level.reset(game.tour())
   resetView()
   history.replaceState(null,'','#drive-tour')
  }
@@ -72,9 +74,10 @@ export function motoring(scene,loader,height,blocked,loadJSON){
   try{
    await prepare()
    if(token!==id)return
+   level.reset()
    const origin=Math.hypot(x+55,z-68)<155?game.start:net.spawn(x,z,yaw)
    if(!origin)throw Error('No accessible road')
-   game.reset(origin)
+   level.reset(game.reset(origin))
    if(tour)circuit()
    else history.replaceState(null,'','#drive')
    resetView()
@@ -98,7 +101,7 @@ export function motoring(scene,loader,height,blocked,loadJSON){
   show(false)
  }
  function reset(){
-  game.reset();resetView()
+  level.reset(game.reset());resetView()
   history.replaceState(null,'','#drive')
  }
  function toggleTour(){
@@ -119,7 +122,8 @@ export function motoring(scene,loader,height,blocked,loadJSON){
   const wasAuto=game.car.auto
   const car=dt>0?game.advance(dt,clamp(throttle,-1,1),turn,held||slow):game.car
   if(wasAuto&&!car.auto)history.replaceState(null,'','#drive')
-  placeVehicle(model,car,height)
+  level.track(car)
+  placeVehicle(model,car,level.surface)
   if(materials.Headlamp)materials.Headlamp.emissiveIntensity=evening?2.1:.33
   if(materials.TailLamp)materials.TailLamp.emissiveIntensity=evening?1.4:.45
   if(materials.BrakeLamp)materials.BrakeLamp.emissiveIntensity=car.braking?11:.78
@@ -133,12 +137,14 @@ export function motoring(scene,loader,height,blocked,loadJSON){
   }
   const x=car.x+Math.sin(angle)*distance,z=car.z+Math.cos(angle)*distance
   const ground=height(x,z)
-  camera.position.set(x,Math.max(ground+1.25,model.position.y+1.28+distance*Math.tan(pitch)),z)
+  const high=Math.max(ground+1.25,model.position.y+1.28+distance*Math.tan(pitch))
+  const ceiling=Math.min(level.ceiling(x,z),level.ceiling(car.x,car.z),level.ceiling((x+car.x)/2,(z+car.z)/2))
+  camera.position.set(x,Math.min(high,ceiling),z)
   lookAt.set(car.x-Math.sin(angle)*1.8,model.position.y+.96,car.z-Math.cos(angle)*1.8)
   camera.lookAt(lookAt)
   const road=net.at(car.x,car.z)
   const close=Math.hypot(car.x+55,car.z-68)<245
-  const label=car.auto?'한봄고 순환 · '+(car.lap+1)+'바퀴째':road?.name||(close?'한봄고 주변':'수원 일대')
+  const label=car.auto?'한봄고 순환 · '+(car.lap+1)+'바퀴째':level.upper?'권선구청고가차도':road?.name||(close?'한봄고 주변':'수원 일대')
   const hud=[['roadname',label],['kph',String(Math.round(Math.abs(car.speed)*3.6))],
    ['gear',car.speed<-.01?'R':car.auto?'AUTO':'D'],
    ['trip',car.stopped?'도로 경계 · 후진 또는 재시작':car.distance<1000?Math.floor(car.distance)+' m':(car.distance/1000).toFixed(2)+' km'],

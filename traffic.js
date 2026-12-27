@@ -1,3 +1,4 @@
+import {aboveJunction,deckLane,separateLevels} from './streetside.js'
 import {litLens} from './crossings.js'
 import {trafficNetwork} from './traffic-network.js'
 import {fleet} from './traffic-car.js'
@@ -5,6 +6,7 @@ import {fleet} from './traffic-car.js'
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 const range=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 function inCar(c,x,z){
+ if(aboveJunction(c))return false
  const u=x-c.x,v=z-c.z
  return Math.abs(c.dx*u+c.dz*v)<2.55&&Math.abs(c.dx*v-c.dz*u)<1.32
 }
@@ -13,7 +15,7 @@ function inCar(c,x,z){
 // Do not make the opposing lane stop just because the centres are nearby.
 export function overlaps(c,b,bus=false){
  const x=b.x-c.x,z=b.z-c.z
- if(Math.abs(x)>10||Math.abs(z)>10)return false
+ if(Math.abs(x)>10||Math.abs(z)>10||separateLevels(c,b))return false
  const l=bus?5.82:2.29,w=bus?1.53:1.025
  const dot=Math.abs(c.dx*b.dx+c.dz*b.dz),cross=Math.abs(c.dx*b.dz-c.dz*b.dx)
  return Math.abs(x*c.dx+z*c.dz)<2.29+l*dot+w*cross&&
@@ -33,7 +35,7 @@ function free(c,blocked){
 function gap(c,b,halfLength,halfWidth){
  const u=b.x-c.x,v=b.z-c.z
  const ahead=u*c.dx+v*c.dz
- if(ahead<0||ahead>42)return Infinity
+ if(ahead<0||ahead>42||separateLevels(c,b))return Infinity
  const side=Math.abs(v*c.dx-u*c.dz)
  const dot=Math.abs(c.dx*b.dx+c.dz*b.dz),cross=Math.abs(c.dx*b.dz-c.dz*b.dx)
  if(side>1.17+halfWidth*dot+halfLength*cross)return Infinity
@@ -117,7 +119,12 @@ export function traffic(scene,height,low,blocked=()=>false){
   const distance=range(p,ref)
   const initial=distance>limit
   if(distance>118){
-   routes=near(p.x,p.z);ref={x:p.x,z:p.z}
+   routes=near(p.x,p.z)
+   for(const route of routes){
+    const sample=route.pose
+    route.pose=s=>deckLane(sample(s))
+   }
+   ref={x:p.x,z:p.z}
    if(initial){cars=[];spawn=0}
   }
   const person=walking||altitude<2.8?{x:p.x,z:p.z,dx:0,dz:1}:null

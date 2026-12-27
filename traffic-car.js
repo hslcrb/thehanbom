@@ -1,3 +1,4 @@
+import {streetsideLift} from './streetside.js'
 import * as T from 'three'
 
 // A 4.38 m saloon. Local -Z is the nose. Build the sections once and share
@@ -140,7 +141,10 @@ export function fleet(scene,capacity,height){
   mesh.count=cars.length;mesh.visible=!!cars.length
   for(let i=0;i<cars.length;i++){
    const {x,z,dx,dz,tint,alpha,braking}=cars[i]
-   const ground=(a,b)=>height(x+dx*a-dz*b,z+dz*a+dx*b)
+   const ground=(a,b)=>{
+    const u=x+dx*a-dz*b,v=z+dz*a+dx*b
+    return height(u,v)+streetsideLift(u,v,cars[i].part?.id,height)
+   }
    const fl=ground(1.36,-.77),fr=ground(1.36,.77),rl=ground(-1.34,-.77),rr=ground(-1.34,.77)
    model.position.set(x,(fl+fr+rl+rr)/4+.023,z)
    model.rotation.set(Math.atan((fl+fr-rl-rr)/5.4),Math.atan2(-dx,-dz),Math.atan((fr+rr-fl-rl)/3.08),'YXZ')
