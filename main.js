@@ -1,3 +1,4 @@
+import {horizon} from './horizon.js'
 import {football} from './football.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -43,10 +44,10 @@ async function start(){
  const height=elevation(flattenLakes(new Int16Array(buf)))
  const lakes=water(scene,height)
  sky.colorSpace=T.SRGBColorSpace;sky.mapping=T.EquirectangularReflectionMapping
- scene.background=sky
  if(!low)scene.environment=sky
  scene.environmentIntensity=.58
  scene.fog=new T.FogExp2(0xafbec4,.00065)
+ const setSky=horizon(scene)
  const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight(0xd8eaff,0xffdeb2,.72)
  scene.add(sun,hemi,sun.target)
  sun.castShadow=true
@@ -66,13 +67,9 @@ async function start(){
    dusk.colorSpace=T.SRGBColorSpace;dusk.mapping=T.EquirectangularReflectionMapping
   }
   const current=evening&&dusk?.image?dusk:sky
-  scene.background=current
   if(!low)scene.environment=current
-  scene.backgroundRotation.y=evening?-2.42:0
-  scene.environmentRotation.copy(scene.backgroundRotation)
-  scene.backgroundIntensity=evening?.9:1
-  scene.environmentIntensity=evening?.32:.58
-  scene.fog.color.set(evening?0xe7ada0:0xbfcfd4)
+  setSky(current,evening?-2.42:0,evening?.9:1)
+  scene.fog.color.set(evening?0xe7ada0:0xaabed8)
   hemi.intensity=(evening?.62:.84)+(low?.47:0)
  }
  lighting(false)
@@ -110,6 +107,7 @@ async function start(){
   group.traverse(o=>{
    if(!o.isMesh)return
    o.castShadow=o.receiveShadow=true
+   if(o.material.map)o.material.map.anisotropy=low?2:8
    if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
   })
   scene.add(group);buildings.push(group)
@@ -311,7 +309,7 @@ async function start(){
   // Preserve depth precision on the high overview without clipping at ground level.
   const near=alt>500?10:alt>80?1:.16
   if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
-  scene.fog.density=.00065/(1+alt/470)
+  scene.fog.density=.00045/(1+alt/470)
   const tx=Math.round(p.x/4)*4,tz=Math.round(p.z/4)*4
   sun.target.position.set(tx,height(tx,tz),tz)
   sun.position.copy(sun.target.position).add(direction)

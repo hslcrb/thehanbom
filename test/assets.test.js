@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readdirSync,readFileSync} from 'node:fs'
 import {Box3,Scene,Texture,TextureLoader,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {terrain,elevation} from '../city.js'
+import {terrain,elevation,city} from '../city.js'
 import {spots} from '../places.js'
 
 const asset=path=>readFileSync(new URL('../public/'+path,import.meta.url))
@@ -176,4 +176,27 @@ test('Blender exports retain the red stepped façade and coloured sports turf',(
   assert.ok(red[0]>red[1] && red[0]>red[2])
   assert.ok(green[1]>green[0] && green[1]>green[2])
  }
+})
+
+test('a distant tower is replaced in place when entering and leaving its tile',t=>{
+ t.mock.method(TextureLoader.prototype,'load',()=>new Texture())
+ const scene=new Scene()
+ const tower=[46,50,50,80,50,80,70,50,70,50,50]
+ const shop=[6,150,50,180,50,180,70,150,70,150,50]
+ const stream=city(scene,()=>0,[tower,shop],new Map([[tower,1],[shop,2]]))
+ function check(x,expected){
+  stream({x,z:200},1000)
+  assert.equal(scene.children.length,expected.length?1:0)
+  if(expected.length){
+   const {band}=scene.children[0].geometry.attributes
+   const walls=new Set(band.array)
+   walls.delete(7) // roof band
+   assert.deepEqual([...walls].sort(),expected)
+  }
+ }
+ check(2200,[1])
+ check(200,[1,2])
+ check(2200,[1])
+ check(5200,[])
+ check(100,[1,2])
 })

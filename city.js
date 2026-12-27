@@ -63,12 +63,13 @@ export function city(scene,height,data,types){
  for(const p of data){
   if(!(p[0]>0))continue
   const x=Math.floor(p[1]/400),z=Math.floor(p[2]/400),id=x+z*100
-  if(!tiles.has(id))tiles.set(id,{x:x*400+200,z:z*400+200,list:[]})
+  if(!tiles.has(id))tiles.set(id,{x:x*400+200,z:z*400+200,list:[],towers:[]})
   tiles.get(id).list.push(p)
+  if(p[0]>=25)tiles.get(id).towers.push(p)
  }
- function build(tile){
+ function build(list){
   const pos=[],uv=[],col=[],idx=[],band=[]
-  for(const path of tile.list){
+  for(const path of list){
    const [h,...p]=path,kind=types.get(path)
    const seed=Math.abs((p[0]*3571+p[1]*193)%100)/100
    const y=height(p[0],p[1]),roof=y+h,vertices=[]
@@ -110,9 +111,25 @@ export function city(scene,height,data,types){
   const todo=[]
   for(const t of tiles.values()){
    const d=Math.hypot(t.x-p.x,t.z-p.z)
-   if(d<range+300&&!t.mesh)todo.push([d,t])
-   if(t.mesh&&d>range+1000){scene.remove(t.mesh);t.mesh.geometry.dispose();t.mesh=null}
+   // Keep the mapped footprints of taller buildings visible beyond the
+   // near tiles. Promote a tile in place so a tower never draws twice.
+   const near=d<range+(t.detail==='full'?560:300)
+   const distant=d<range+2600&&t.towers.length>0
+   const target=near?'full':distant?'towers':null
+   if(t.detail===target)continue
+   if(target)todo.push([near?d:d+5000,t,target])
+   else if(t.mesh)unload(t)
   }
-  for(const [,t] of todo.sort((a,b)=>a[0]-b[0]).slice(0,budget))t.mesh=build(t)
+  for(const [,t,target] of todo.sort((a,b)=>a[0]-b[0]).slice(0,budget)){
+   if(t.mesh)unload(t)
+   t.mesh=build(target==='full'?t.list:t.towers)
+   t.detail=target
+  }
+ }
+ function unload(t){
+  scene.remove(t.mesh)
+  t.mesh.geometry.dispose()
+  t.mesh=null
+  t.detail=null
  }
 }
