@@ -61,7 +61,7 @@ export function parking(group,low=false){
   previous.copy(position)
   group.worldToLocal(observer.copy(position))
   let next=0,count=0
-  if(Math.abs(observer.y)<range+3&&Math.abs(observer.x-55)<range+21&&Math.abs(observer.z-40)<range+26){
+  if(Math.abs(observer.y)<range+3&&Math.abs(observer.x-62)<range+28&&Math.abs(observer.z-40)<range+26){
    for(const item of ranking){
     const {x,z}=models[item.i]
     // A small hysteresis prevents swaps when two cars are equally close.

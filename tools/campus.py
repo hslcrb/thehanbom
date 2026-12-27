@@ -3,7 +3,7 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import east_wing, basketball, portico, goalposts, gatehouse, field_shelter, webtoon, frontage, bus_shelter
+import east_wing, basketball, portico, goalposts, gatehouse, field_shelter, webtoon, frontage, bus_shelter, cafe
 from school_profile import elevation, bay, lift
 from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -63,12 +63,14 @@ palette.update(gatehouse.colors)
 palette.update(field_shelter.colors)
 palette.update(webtoon.colors)
 palette.update(frontage.colors)
+palette.update(cafe.colors)
 finishes=east_wing.finishes(texture)
 finishes.update(basketball.finishes(texture))
 finishes.update(portico.finishes(texture))
 finishes.update(gatehouse.finishes(texture))
 finishes.update(field_shelter.finishes(texture))
 finishes.update(frontage.finishes(texture))
+finishes.update(cafe.finishes(texture))
 finishes.update(Rose=surface,Siding=surface)
 finishes.update(dict(Grass=turf,Red=surface,Panel=surface,White=surface,Dusty=surface))
 for name,c in palette.items():
@@ -412,6 +414,7 @@ goalposts.build(rod)
 gatehouse.build(box,rod,V,F,M,UV,palette)
 bus_shelter.build(box,rod,arc,V,F,M,UV,palette)
 frontage.build(box,rod,arc,V,F,M,UV,palette)
+cafe.build(box,rod,arc,V,F,M,UV,palette)
 for x in range(-36,37,12):
  if -11<x<5:continue
  for a in (-1,1):box('Metal',x+a,55,0,.1,.5,.48)

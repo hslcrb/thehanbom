@@ -1,5 +1,6 @@
 import {streetsideView} from './streetside.js'
 import profile from './school-profile.json' with {type:'json'}
+import southwest from './southwest-camera.json' with {type:'json'}
 import stage from './stage-camera.json' with {type:'json'}
 import portal from './gate-camera.json' with {type:'json'}
 import assembly from './assembly-camera.json' with {type:'json'}
@@ -87,8 +88,10 @@ export const spots=[
  ['웹툰창작체험관 앞','webtoon',campusView(48.22,-.74,1.62,Math.PI/2,-.033),null,42],
  ['교문 옆 자전거 보관대','cycle',campusView(38.8,73.7,1.73,-.502,.098),null,48],
  ['운동장 앞 횡단보도','crossing',campusView(-19.18,81.52,1.73,-.56,.066),null,61],
- ['편의점 동쪽 횡단보도','signal',campusView(81.21,78.15,1.73,-.127,.102),null,64],
- ['보관대 안쪽','rack',campusView(45.79,66.62,1.73,.534,-.264),null,57]
+ ['편의점 동쪽 횡단보도','signal',campusView(85.29,80.6,1.73,.203,.134),null,59],
+ ['보관대 안쪽','rack',campusView(45.79,66.62,1.73,.534,-.264),null,57],
+ ['삼거리 위에서 본 한봄고','southwest',campusView(...southwest.pose),null,southwest.pose[5],700/455],
+ ['카페 동쪽 출입구','cafe',campusView(94.9,31.24,1.73,2.589,.163),null,62]
 ]
 
 export function replaced([h,x,z]){
@@ -121,7 +124,9 @@ export const gateParking=[
  {a:41.04,b:60.59,tint:3,dx:0,dz:-1},
  {a:48.37,b:60.59,tint:0,dx:0,dz:-1},
  {a:65.89,b:61.87,tint:4,dx:-1,dz:0},
- {a:72.37,b:62.27,tint:3,dx:-1,dz:0}
+ {a:72.37,b:62.27,tint:3,dx:-1,dz:0},
+ {a:81.65,b:58.97,tint:3,dx:0,dz:1},
+ {a:86.81,b:58.97,tint:0,dx:0,dz:1}
 ]
 function parkBlocked(cars,a,b){
  return cars.some(({a:x,b:y,dx,dz})=>
@@ -129,7 +134,7 @@ function parkBlocked(cars,a,b){
 }
 
 function gateBlocked(a,b){
- if(b<55.7||b>66.5||a<38||a>75)return false
+ if(b<55.7||b>66.5||a<38||a>89)return false
  if(parkBlocked(gateParking,a,b))return true
  if(a>60.77&&a<62.25&&b>56&&b<63.42)return true
  if(Math.hypot(a-61.19,b-63.86)<.627||Math.hypot(a-70.68,b-63.65)<.35)return true
@@ -241,6 +246,9 @@ export function landmarkCollision(x,z){
  const net=depth>-.25&&depth<1.53&&across<1.81&&(across>1.3||depth>.53)
  const westDoors=Math.abs(a+41.13)<1.96&&b>0&&b<1.56
  if(frontageBlocked(a,b))return true
+ if(a>79.24&&a<88.78&&b>34.88&&b<53.97)return true
+ if(a>88.4&&a<89.96&&b>35.52&&b<42.24)return true
+ if(Math.abs(a-84.23)<1&&Math.abs(b-57.137)<.26)return true
  return westDoors||net||hall||annex||lockers||shade||mainBlocked(a,b)||
  frontBlocked(a,b)||
  annexBlocked(a,b)||gateBlocked(a,b)||

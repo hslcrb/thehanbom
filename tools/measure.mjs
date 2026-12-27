@@ -7,6 +7,7 @@ import assembly from '../assembly-camera.json' with {type:'json'}
 import front from '../front-camera.json' with {type:'json'}
 import gate from '../gate-camera.json' with {type:'json'}
 import stage from '../stage-camera.json' with {type:'json'}
+import southwest from '../southwest-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
 
 const frames=[
@@ -28,24 +29,31 @@ frames.push(['shade',1344,756,stage,[
  '무대 앞 왼쪽 위','무대 앞 오른쪽 위','무대 앞 왼쪽 아래','무대 앞 오른쪽 아래',
  '무대 뒤 왼쪽 위','무대 뒤 오른쪽 위'
 ]])
+frames.push(['southwest',700,455,southwest,[
+ '본관 서쪽 끝','서쪽 계단실 안쪽','본관 분홍 띠 중앙','동쪽 계단실 안쪽','본관 동쪽 끝',
+ '서쪽 옥탑 모서리','중앙 옥탑 모서리','현관 앞 아치 정점','동관 주차층 남서쪽 천장',
+ '동관 주차층 남동쪽 천장','체육관 지붕 남동쪽','민트색 별동 북서쪽','민트색 별동 북동쪽',
+ '별동 계단실 남동쪽','별동 계단실 남서쪽','운동장 그늘막 앞 아치 정점'
+],['횡단보도 중심','학교 쪽 정지선 중점']])
 export const markCount=frames.reduce((total,frame)=>total+frame[3].points.length,0)
-export function measure([slug,width,height,{pose,points},labels]){
+export function measure([slug,width,height,{pose,points,checks=[]},labels,verify=[]]){
  const [x,z,h,yaw,pitch,vertical]=pose
  const cam=new PerspectiveCamera(vertical,width/height,.16,24000)
  cam.position.set(x,h,z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  cam.updateMatrixWorld()
- if(points.length!==labels.length)throw Error('Check reference labels for '+slug)
- const marks=points.map(([a,b,c,u,v],i)=>{
+ if(points.length!==labels.length||checks.length!==verify.length)throw Error('Check reference labels for '+slug)
+ const project=(data,names)=>data.map(([a,b,c,u,v],i)=>{
   const p=new Vector3(a,c,b).project(cam)
   const r=(1+p.x)*width/2,s=(1-p.y)*height/2
   if(!(r>=0&&s>=0&&r<=width&&s<=height&&Math.abs(p.z)<1))throw Error('Invalid mark '+i)
-  return {label:labels[i],u,v,r,s,error:Math.hypot(u-r,v-s)}
+  return {label:names[i],u,v,r,s,error:Math.hypot(u-r,v-s)}
  })
+ const marks=project(points,labels)
  const half=marks.length/2
  const numbers=marks.map(m=>m.error).sort((a,b)=>a-b)
  const median=(numbers[Math.floor(half)]+numbers[Math.ceil(half)-1])/2
- return {slug,width,height,url:photos[slug][1],marks,median,max:numbers.at(-1)}
+ return {slug,width,height,url:photos[slug][1],marks,checks:project(checks,verify),median,max:numbers.at(-1)}
 }
 
 export function report(root){

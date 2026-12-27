@@ -77,6 +77,14 @@ scene.camera.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y')
 scene.camera.data.lens=lens
 scene.camera.data.clip_end=5000
 if Path(src).stem=='Hanbom':
+    import runpy
+    helper=Path(__file__).with_name('frontage_export.py')
+    if helper.is_file():
+        runpy.run_path(str(helper))['build']()
+    if 'Street panorama' not in scene.objects:
+        place('Street panorama',bpy.data.cameras.new('Street panorama'),(18,-122,42),(17,-66,0)).data.lens=24
+    if 'Bicycle shelter' not in scene.objects:
+        place('Bicycle shelter',bpy.data.cameras.new('Bicycle shelter'),(38.8,-73.7,1.73),(44,-64.18,2.8)).data.lens=23
     if 'South entrance' not in scene.objects:
         place('South entrance',bpy.data.cameras.new('South entrance'),(3.6,-26.7,1.73),(0,0,9.39)).data.lens=20.76
     if 'Basketball court' not in scene.objects:
@@ -105,7 +113,8 @@ if Path(src).stem=='Hanbom':
                           ('Field reference','front-camera.json'),
                           ('Assembly reference','assembly-camera.json'),
                           ('Gate reference','gate-camera.json'),
-                          ('South reference','stage-camera.json')]:
+                          ('South reference','stage-camera.json'),
+                          ('Southwest reference','southwest-camera.json')]:
         camera=scene.objects.get(ref_name)
         if not camera:
             camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)

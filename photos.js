@@ -52,7 +52,9 @@ export const photos={
  'school-stop':['한봄고 앞 양방향 승강장',blog('pgj5987','222411569454'),'교문에서 서쪽을 보면 자전거 보관대 너머로 승강장이 보입니다. 건너편 지붕은 차량에 가려 일부만 보여 학교 쪽 구조를 참고했습니다. 정류장 번호는 지도에서 확인했습니다.'],
  cycle:['교문과 자전거 보관대',blog('didzhxld','222396246852'),'2021년 사진에서 게시대와 작은 지붕, 전기함, 구형 보행등과 흰색·노란색 과속방지턱을 확인했습니다. 지붕 길이와 높이는 교문을 기준으로 추정했습니다.'],
  rack:['교문 서쪽 보관대와 보도',blog('pgj5987','222411569454'),'교문에서 서쪽을 향한 사진과 비교해 보세요. 보도블록과 짧은 기둥은 사진을 따랐습니다. 자전거의 종류와 색, 보관대의 칸 수는 추정했습니다.'],
+ southwest:['운동장과 삼거리가 보이는 학교 전경',news('030','0003307640'),'본관과 체육관, 그늘막 등 16곳에 시점을 맞추고 도로의 두 지점을 따로 확인했습니다. 사진 속 동관은 붉은색 상층부가 생기기 전 모습입니다.'],
  crossing:['운동장 옆 삼거리',news('030','0003307640'),'학교 전경 사진 오른쪽 아래에서 나무 사이로 횡단보도가 보입니다. 나머지 횡단 구간은 항공 영상과 지도에서 위치를 추정했습니다.'],
+ cafe:['호매실로 22-65 동쪽 출입구',blog('wjd3506','222356010965'),'2021년 방문기에 나온 청록색 차양과 출입구, 창문을 참고했습니다. 건물 외부만 볼 수 있습니다. 간판은 촬영 연도에 따라 다릅니다.'],
  signal:['편의점 옆 횡단보도',blog('com2636','222886061804'),'횡단보도에 붙은 적갈색 띠와 신호등을 확인했습니다. 실제 도로와 게임의 폭에 차이가 있습니다. 신호 주기는 시뮬레이션용입니다.'],
  shade:['본관에서 바라본 그늘막',blog('jsw4122','222535989024'),'학교 현관에서 운동장을 담은 사진입니다. 앞뒤 아치와 무대 모서리 등 14곳에 시점을 맞췄습니다.'],
  deck:['그늘막 아래 목재 무대',blog('freejazz99','222946511515'),'그늘막 가까이에서 촬영한 사진에는 본관 쪽으로 뻗은 마루판과 나사 줄, 양쪽으로 튀어나온 벤치가 보입니다.'],
@@ -75,8 +77,9 @@ export function referencePanel(spots,jump){
   const front=['field','assembly','clock','steps','brick-walk','front'].includes(list.value)
   const gate=['portal','gate-sign','entrance','corner'].includes(list.value)
   const shade=['south','shade','deck'].includes(list.value)
-  compare.parentElement.hidden=!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
-  compare.href='/references/compare/#'+(shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
+  const southwest=['crossing','southwest'].includes(list.value)
+  compare.parentElement.hidden=!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
+  compare.href='/references/compare/#'+(southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail

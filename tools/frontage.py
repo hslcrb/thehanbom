@@ -201,3 +201,26 @@ def build(box,rod,arc,V,F,M,UV,palette):
         for mat,z,h,r in [('Metal',0,.792,.061),('Ivory',.676,.719,.064),
                           ('Tyre',.792,.832,.067),('Rack',.83,.851,.053)]:
             rod(mat,(x,y,z),(x,y,h),r,10)
+
+    # Round 30 km/h sign facing the approach by the corner shop.
+    def speed_sign(x,y,angle):
+        n=len(V)
+        for z in (2.234,2.53):
+            box('Rack',x,y+.124,z,.104,.24,.055)
+        rod('Zinc',(x,y+.193,2.415),(x,y+.253,2.415),.382,32)
+        for mat,r,b in [('FrameRed',.379,y+.254),('Ivory',.308,y+.258)]:
+            first=len(V)
+            for i in range(32):
+                theta=i*math.tau/32
+                V.append((x+r*math.cos(theta),-b,2.415+r*math.sin(theta)))
+            F.append(tuple(range(first,first+32)))
+            M.append(list(palette).index(mat))
+            UV.extend([(0,0)]*32)
+        lettering('30',x,y+.265,2.415,.434,.28,'Dark',V,F,M,UV,palette)
+        for k in range(n,len(V)):
+            east,south,h=V[k]
+            u,w=east-x,-south-y
+            V[k]=(x+u*math.cos(angle)+w*math.sin(angle),
+                  -y+u*math.sin(angle)-w*math.cos(angle),h)
+    speed_sign(91.68,62.37,1.615)
+    speed_sign(89.92,75.13,-1.5266)

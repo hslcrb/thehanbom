@@ -248,3 +248,22 @@ test('the gate forecourt has a walking line past the cars and the shop planting'
  for(let a=55.5;a<74;a+=.1)assert.equal(blocked(a,64.56),false,a)
  for(let b=58;b<65;b+=.1)assert.equal(blocked(62.95,b),false,b)
 })
+
+test('the southwest view keeps the street checks separate from the 16 campus landmarks',async()=>{
+ const {default:view}=await import('../southwest-camera.json',{with:{type:'json'}})
+ const [,,[x,z,h,yaw,pitch],,vertical,aspect]=spots.find(s=>s[1]==='southwest')
+ const camera=new PerspectiveCamera(vertical,aspect,.16,24000)
+ camera.position.set(x,h,z)
+ camera.rotation.set(pitch,yaw,0,'YXZ')
+ camera.updateMatrixWorld()
+ const error=([a,b,c,u,v])=>{
+  const q=position(a,b,c).project(camera)
+  assert.ok(Math.max(Math.abs(q.x),Math.abs(q.y),Math.abs(q.z))<1)
+  return Math.hypot((q.x+1)*350-u,(1-q.y)*227.5-v)
+ }
+ const fit=view.points.map(error).sort((a,b)=>a-b)
+ assert.equal(fit.length,16)
+ assert.equal(((fit[7]+fit[8])/2).toFixed(2),'5.33')
+ assert.equal(fit.at(-1).toFixed(2),'16.36')
+ assert.deepEqual(view.checks.map(error).map(n=>n.toFixed(2)),['19.53','36.01'])
+})
