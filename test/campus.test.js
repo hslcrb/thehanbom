@@ -35,3 +35,12 @@ test('a walk fits between the relocated hall and the annex, and underneath the s
  for(let b=46;b<56;b+=.2)assert.equal(blocked(-3.4,b),false,b)
  for(const pt of [[-44,30],[-35,35],[10,35],[44,58]])assert.equal(blocked(...pt),false,pt.join())
 })
+
+test('school stop roof stays off the driving lane and the entrance stays walkable',()=>{
+ for(let b=55;b<80;b+=.1)assert.equal(blocked(43,b),false,'gate at '+b)
+ assert.equal(blocked(27.7,64.8),true,'bench')
+ assert.equal(blocked(29.9,65.55),true,'middle post')
+ assert.equal(blocked(35.6,66.62),true,'lamp')
+ assert.equal(blocked(33,63.2),true,'new fence')
+ for(let a=23;a<47;a+=.1)assert.equal(blocked(a,67.5),false)
+})

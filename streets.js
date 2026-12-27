@@ -275,5 +275,20 @@ export function streets(){
   }
   marks.needsUpdate=true
  }
- return {shader,index,blocked,update}
+ // Keep the non-repeating wear in the GLB, then add blade-scale colour
+ // variation from the already resident grass tile when looking down on foot.
+ function turf(material){
+  material.onBeforeCompile=program=>{
+   program.uniforms.fineGrass={value:grass}
+   program.fragmentShader='uniform sampler2D fineGrass;\n'+program.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    float detailWeight=1.-smoothstep(4.,28.,length(vViewPosition));
+    vec3 fibre=texture2D(fineGrass,vMapUv*vec2(22.75,11.7)).rgb;
+    vec3 fleck=texture2D(fineGrass,vMapUv.yx*vec2(21.42,41.65)).rgb;
+    float brightness=dot(fibre*.61+fleck*.39,vec3(.25,.58,.17));
+    diffuseColor.rgb*=mix(1.,clamp(.61+brightness*2.45,.58,1.51),detailWeight);
+   `)
+  }
+ }
+ return {shader,index,blocked,update,turf}
 }

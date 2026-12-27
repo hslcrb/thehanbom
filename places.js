@@ -44,7 +44,8 @@ export const spots=[
  ['수원시청 정문','city-hall-gate',cityHallWalkView],
  ['운동장 남측','south',campusView(3,15.2,1.73,Math.PI-.176,.112),null,65],
  ['서수원우체국','post-office',campusView(59,91,1.73,Math.PI-.315,.212)],
- ['수원기후변화체험교육관','dodream',campusView(-101,192,1.73,-.32,.12)]
+ ['수원기후변화체험교육관','dodream',campusView(-101,192,1.73,-.32,.12)],
+ ['한봄고 정류장','school-stop',campusView(37.6,80,1.73,0,.12),null,64]
 ]
 
 export function replaced([h,x,z]){
@@ -90,7 +91,10 @@ export function landmarkCollision(x,z){
  return hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
  (Math.abs(a)<6&&b<4&&b>0)||
  (a>37.5&&a<53&&b>8&&b<54)||
- (Math.abs(b-58)<.44&&a>=-55&&a<=55&&(a<40||a>47))||
+ (Math.abs(b-63.2)<.48&&a>=-55&&a<=55&&(a<40||a>47))||
+ (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
+ (Math.abs(b-65.55)<.23&&Math.abs((a-29.9)/3.25-Math.round((a-29.9)/3.25))<.072&&Math.abs(a-29.9)<3.49)||
+ (Math.hypot(a-35.6,b-66.62)<.24)||
  (Math.abs(a-33)<.33&&b>=18&&b<=50)||(Math.abs(a)<39&&Math.abs(a)>6&&b>7&&b<11)
 }
 

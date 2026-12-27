@@ -428,17 +428,60 @@ for x in (-35,10):
  box('White',x,35,2.48,.14,7.1,.12)
 # Street edge and gate. The exact opening width is approximate.
 for x in (39,48):
- box('Metal',x,58,0,1.38,1.3,2.85)
- box('Stone',x,58,2.85,1.53,1.42,.16)
- box('Panel',x,58.67,.76,.95,.05,1.46)
- box('Green',x,58.71,1.02,.39,.04,.95)
- box('Frame',x,58,3,.082,.08,2.1)
+ box('Metal',x,63.2,0,1.38,1.3,2.85)
+ box('Stone',x,63.2,2.85,1.53,1.42,.16)
+ box('Panel',x,63.87,.76,.95,.05,1.46)
+ box('Green',x,63.91,1.02,.39,.04,.95)
+ box('Frame',x,63.2,3,.082,.08,2.1)
 for x in range(-55,55):
  if 38<=x<=49:continue
- box('Metal',x,58,0,.055,.055,1.48)
- box('Stone',x,58,0,1.01,.22,.24)
- box('Frame',x,58,1.39,1.01,.054,.066)
- for j in range(1,5):box('Frame',x+j*.2,58,.17,.026,.025,1.22)
+ box('Metal',x,63.2,0,.055,.055,1.48)
+ box('Stone',x,63.2,0,1.01,.22,.24)
+ box('Frame',x,63.2,1.39,1.01,.054,.066)
+ for j in range(1,5):box('Frame',x+j*.2,63.2,.17,.026,.025,1.22)
+# Low masonry piers and sliding barrier at the southern school edge.
+for x in [-51,-43,-35,-27,-19,-11,-3,5,13,21,29,37,50]:
+ box('Brick',x,63.2,.02,.61,.54,1.52)
+ box('Stone',x,63.2,1.54,.68,.64,.1)
+for x in (37.2,49.75):
+ for step in range(9):
+  a=x+step*.154
+  rod('Stainless',(a,63.64,.11),(a+.33,63.64,1.4),.032)
+  rod('Stainless',(a,63.61,1.4),(a+.33,63.61,.11),.032)
+# Dark curved shelter adjacent to the OSM 02085 bus stop, with a shallow seat.
+# The published site photo predates the red cladding on the east wing.
+arc('Metal',29.9,65.13,2.49,2.51,6.88,.23,True)
+for x in (26.65,29.90,33.15):
+ for b0 in (64.34,65.55):
+  box('Metal',x,b0,.045,.099,.1,2.5)
+  box('Foil',x,b0,.02,.152,.164,.28)
+ rod('Stainless',(x,64.34,2.12),(x,65.03,2.63),.047)
+ box('Foil',x,65.12,2.4,.134,2.34,.094)
+ arc('Stainless',x,65.13,2.568,2.53,.073,.23,True)
+box('Dark',29.9,66.36,2.47,6.95,.085,.186)
+for x in [27.44,29.79,32.141]:
+ box('Frame',x,65.71,2.42,1.21,.193,.046)
+for x in [27.69,30.2,32.71]:
+ box('Metal',x,64.81,.017,.121,.48,.42)
+ rod('Stainless',(x,64.58,.36),(x,64.45,.91),.045)
+for z in [.43,.645,.792]:
+ box('Wood',30.2,64.86 if z==.43 else 64.52,z,5.45,.49 if z==.43 else .075,.12)
+# Green municipal plaque and brushed metal notice-board frame.
+for x in [27.2,32.3]:
+ box('Foil',x,64.37,1.06,1.01,.108,1.13)
+ box('Frame',x,64.44,1.12,.9,.04,1.01)
+ box('Teal',x,64.47,1.97,.9,.03,.161)
+ for i in range(7):box('Metal',x,64.47,1.22+i*.1,.74,.03,.018)
+# Roadside lamp with a curved arm on the western side of the gate.
+rod('Stainless',(35.6,66.62,.03),(35.6,66.62,5.47),.071,10)
+rod('Metal',(35.6,66.62,.04),(35.6,66.62,.73),.119,10)
+for i in range(11):
+ def bend(k):
+  a=(k/11)*math.pi
+  return 35.12+.48*math.cos(a),66.62,5.26+.36*math.sin(a)
+ rod('Metal',bend(i),bend(i+1),.025,6)
+rod('Metal',(34.64,66.62,5.26),(34.64,66.62,5.08),.02)
+rod('Ivory',(34.64,66.62,5.08),(34.64,66.62,4.84),.137,12)
 for x in range(-38,39,8):
  if abs(x)<8:continue
  for y in (7.7,10.2):box('Wood',x,y,0,.1,.1,3.1)

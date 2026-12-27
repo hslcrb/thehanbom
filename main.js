@@ -134,12 +134,13 @@ async function start(){
    if(!o.isMesh)return
    o.castShadow=o.receiveShadow=true
    if(o.material.map)o.material.map.anisotropy=low?2:8
+   if(o.material.name==='Grass'&&origin===school)roads.turf(o.material)
    if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
   })
   scene.add(group);buildings.push(group)
  }
- place(model,school)
  const roads=streets()
+ place(model,school)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
  const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
@@ -162,7 +163,7 @@ async function start(){
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
