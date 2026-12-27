@@ -10,7 +10,7 @@ export function elevation(data){
  const base=raw(-55,68)
  return (x,z)=>T.MathUtils.lerp(base,raw(x,z),T.MathUtils.smoothstep(Math.hypot(x+55,z-68),105,200))
 }
-export function terrain(scene,height){
+export function terrain(scene,height,shader){
  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
   const x=i*10240,z=j*10240-5120
   const geom=new T.PlaneGeometry(10240,10240,256,256).rotateX(-Math.PI/2)
@@ -20,7 +20,7 @@ export function terrain(scene,height){
   const map=new T.TextureLoader().load('/map'+i+j+'.webp')
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   const ground=new T.Mesh(geom,new T.MeshLambertMaterial({map}))
-  ground.position.set(x,0,z);ground.receiveShadow=true;scene.add(ground)
+  ground.material.onBeforeCompile=shader;ground.position.set(x,0,z);ground.receiveShadow=true;scene.add(ground)
  }
 }
 function facade(){

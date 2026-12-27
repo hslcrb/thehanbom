@@ -24,6 +24,7 @@ export function landscape(scene,height,data){
    const gap=k==='f'?10:k==='g'?16:25
    for(let j=gap*.5;j<d;j+=gap){
     const offset=k<0?(-k*.5+2)*(random()>.5?1:-1):random()*8-4
+    if(Math.hypot(x+dx*j/d+55,z+dz*j/d-92)<83)continue
     plant(x+(dx*j+dz*offset)/d,z+(dz*j-dx*offset)/d,6+random()*8)
    }
   }

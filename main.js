@@ -1,3 +1,4 @@
+import {streets} from './streets.js'
 import {landscape} from './landscape.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -30,9 +31,10 @@ async function start(){
   if(o.material.name==='Glass'){o.material.metalness=.56;o.material.envMapIntensity=1.6}
   if(o.material.name==='Grass')o.material.color.set(0x82ae64)
  })
- terrain(scene,height)
+ const roads=streets()
+ terrain(scene,height,roads.shader)
  let stream=()=>{},trees=()=>{}
- fetch('/suwon.json').then(r=>r.json()).then(data=>{stream=city(scene,height,data);trees=landscape(scene,height,data)})
+ fetch('/suwon.json').then(r=>r.json()).then(data=>{roads.index(data);stream=city(scene,height,data);trees=landscape(scene,height,data)})
  const spots=[['한봄고등학교',-55,68],['수원역',2560,-708],['화성행궁',3826,-2575],['팔달문',4135,-1960],['수원시청',5117,-324],['만석공원',2469,-4585],['수원월드컵경기장',5896,-3043],['광교호수공원',8039,-1818],['수원 전경',4800,0]]
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
@@ -54,6 +56,12 @@ async function start(){
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,base,105);yaw=.16}
+  if(roads.blocked(p.x,p.z)){
+   search:for(let r=2;r<300;r+=2)for(let i=0;i<24;i++){
+    const x=p.x+r*Math.cos(i*Math.PI/12),z=p.z+r*Math.sin(i*Math.PI/12)
+    if(!roads.blocked(x,z)){p.x=x;p.z=z;break search}
+   }
+  }
   mode(true)
  }
  $('#help').onclick=()=>$('#guide').showModal()
@@ -90,6 +98,7 @@ async function start(){
   const z=clamp(p.z-side*Math.sin(yaw)-fwd*Math.cos(yaw),-10230,10230)
   const a=(x+55)*.987-(z-68)*.159,b=(x+55)*.159+(z-68)*.987
   if(walking&&((Math.abs(a)<47&&b<.6&&b>-20)||(Math.abs(a)<6&&b<4&&b>0)||(a< -42&&a>-64&&b>14&&b<56)))return
+  if(walking&&roads.blocked(x,z))return
   p.x=x;p.z=z
  }
  canvas.onwheel=e=>{
@@ -106,6 +115,7 @@ async function start(){
   cam.rotation.set(pitch,yaw,0,'YXZ')
   scene.fog.density=.00065/(1+alt/470)
   sun.target.position.set(p.x,p.y-alt,p.z);sun.position.copy(sun.target.position).add(new T.Vector3(98,evening?42:140,88))
+  if(alt<300)roads.update(p)
   trees(p);stream(p,Math.min(3800,1300+alt))
   $('#coords').textContent=(37.26-p.z/111000).toFixed(5)+'° N   '+(126.97+p.x/88700).toFixed(5)+'° E'
   $('output').textContent='지상 '+Math.round(alt)+' m'
