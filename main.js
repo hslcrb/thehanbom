@@ -29,7 +29,7 @@ async function start(){
   if(!o.isMesh)return
   o.castShadow=o.receiveShadow=true
   if(o.material.name==='Glass'){o.material.metalness=.56;o.material.envMapIntensity=1.6}
-  if(o.material.name==='Grass')o.material.color.set(0x82ae64)
+  if(o.material.name==='Grass')o.material.color.set(0xb0da79)
  })
  const roads=streets()
  terrain(scene,height,roads.shader)
@@ -47,8 +47,8 @@ async function start(){
  }
  function jump(i){
   const [name,x,z]=spots[i];mode(false)
-  p.set(x+(i?0:25),0,z+(i===8?3600:i?220:78))
-  yaw=i?0:.31;alt=i===8?7200:i?184:19;pitch=i===8?-1.09:i?-.68:-.15
+  p.set(x+(i?0:-21),0,z+(i===8?3600:i?220:78))
+  yaw=i?0:-.26;alt=i===8?7200:i?184:23;pitch=i===8?-1.09:i?-.68:-.195
   $('#place').textContent=name;select.value=-1
  }
  jump(0)
@@ -97,7 +97,7 @@ async function start(){
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)
   const z=clamp(p.z-side*Math.sin(yaw)-fwd*Math.cos(yaw),-10230,10230)
   const a=(x+55)*.987-(z-68)*.159,b=(x+55)*.159+(z-68)*.987
-  if(walking&&((Math.abs(a)<47&&b<.6&&b>-20)||(Math.abs(a)<6&&b<4&&b>0)||(a< -42&&a>-64&&b>14&&b<56)))return
+  if(walking&&((Math.abs(a)<47&&b<.6&&b>-20)||(Math.abs(a)<6&&b<4&&b>0)||(a< -42&&a>-64&&b>14&&b<56)||(a>37.5&&a<53&&b>8&&b<54)))return
   if(walking&&roads.blocked(x,z))return
   p.x=x;p.z=z
  }

@@ -14,9 +14,6 @@ export function landscape(scene,height,data){
    plant(-55+x*.987+j*.159,68-x*.159+j*.987,8+random()*6)
   }
  }
- for(const x of [-41,44])for(let j=8;j<=50;j+=7)
-  plant(-55+x*.987+j*.159,68-x*.159+j*.987,6+random()*4)
- for(let i=-4;i<=4;i++)if(Math.abs(i)>1)plant(-55+i*9+1,77-i*1.43,5+random()*3)
  for(const [k,...p] of data){
   if(k!=='f'&&k!=='g'&&!(k<=-11))continue
   for(let i=2;i<p.length;i+=2){
