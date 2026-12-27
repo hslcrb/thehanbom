@@ -73,12 +73,12 @@ sun.energy = 3.3
 sun.angle = .023
 sun.color = (1,.88,.69)
 place('Afternoon',sun,(-3,-4,5),(0,0,0))
-for x in (-3.02,-1.03,.96,2.95):
-    for y in (-2.47,0,2.47):
+for x in class_shell.lamp_rows:
+    for y in class_shell.lamp_columns:
         panel = bpy.data.lights.new('Diffuser','AREA')
         panel.energy = 28
         panel.shape = 'RECTANGLE'
-        panel.size, panel.size_y = 1.18,.26
+        panel.size, panel.size_y = 1.47,.26
         panel.color = (.925,.96,1)
         place('Diffuser',panel,(x,y,2.896),(x,y,0))
 wash = bpy.data.lights.new('Board wash','AREA')

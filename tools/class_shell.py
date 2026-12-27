@@ -230,12 +230,41 @@ def drape(c,side,width):
     panel.location = (c+side*(width/2+.079),-D+.14,H-.073)
     panel.scale.x = .22
 
+# Centre estimates from the ceiling projection in docs/classroom.md.
+lamp_rows = (-2.48,.98,3.25)
+lamp_columns = (-3.05,-.46,2.14)
+
+def projector():
+    x,y = -.48,.96
+    rod('RoomRim',(x,y,H-.129),(x,y,H),.032,16)
+    box('RoomAluminium',x,y,H-.02,.185,.142,.02)
+    box('RoomVent',x,y,H-.145,.21,.24,.042)
+    box('RoomTrim',x,y,H-.249,.274,.359,.103)
+    box('RoomFascia',x,y,H-.261,.259,.345,.018)
+    box('RoomVent',x+.138,y-.045,H-.227,.013,.206,.051)
+    for i in range(19):
+        box('RoomAluminium',x+.146,y-.141+.0104*i,H-.225,.006,.003,.048)
+    for side in (-1,1):
+        for i in range(11):
+            box('RoomLouver',x-.107+.011*i,y+side*.18,H-.22,.006,.004,.047)
+    for mat,dx,r in [('RoomRim',.177,.047),('RoomBlack',.182,.035),('RoomFrost',.185,.024)]:
+        rod(mat,(x-.136,y-.083,H-.194),(x-dx,y-.083,H-.194),r,18)
+    for cable in range(3):
+        last = (x+.14,y-.084,H-.196)
+        for i in range(17):
+            t = i*pi/16
+            q = (x+.068+.12*sin(t)+cable*.019,y+.056*cos(t)+cable*.021,H-.033-.063*(1+cos(t)))
+            rod('RoomBlack',last,q,.006,6)
+            last = q
+
 def ceiling():
-    for x in (-3.02,-1.03,.96,2.95):
-        for y in (-2.47,0,2.47):
-            box('RoomReveal',x,y,H-.025,1.28,.326,.025)
-            box('RoomAluminium',x,y,H-.036,1.26,.32,.017)
-            box('RoomLight',x,y,H-.04,1.19,.265,.01)
+    for x in lamp_rows:
+        for y in lamp_columns:
+            box('RoomReveal',x,y,H-.025,1.57,.326,.025)
+            box('RoomAluminium',x,y,H-.036,1.55,.32,.017)
+            box('RoomLight',x,y,H-.04,1.48,.265,.01)
+    projector()
+    finish("Ceiling lights and projection")
     # Cassette air conditioner and four outlet vanes.
     box('RoomTrim',0,0,H-.078,.911,.911,.078)
     box('RoomFascia',0,0,H-.086,.855,.855,.01)
@@ -247,7 +276,9 @@ def ceiling():
         for mat,w,d,h in [('RoomVent',.672,.07,.088),('RoomLouver',.662,.023,.095)]:
             box(mat,0,s*.363,H-h,w,d,.012)
             box(mat,s*.363,0,H-h,d,w,.012)
-    for x,y in [(-2.04,0),(2,1.2),(-1.33,-1.6)]:
+    ac = finish('Air conditioner')
+    ac.location = (-.24,-.98,0)
+    for x,y in [(-.68,-3.12),(2,1.2),(.055,.278)]:
         for mat,r,z in [('RoomTrim',.123,.023),('RoomLouver',.105,.028),('RoomFascia',.068,.055)]:
             rod(mat,(x,y,H-z),(x,y,H),r,28)
     for x in (-1.98,1.86):
@@ -267,4 +298,4 @@ def build():
         hand.location = (0,-D+.051,2.32)
         hand.rotation_euler.y = angle*pi/180
     ceiling()
-    finish('Acoustic ceiling and fittings')
+    finish('Ceiling outlets')
