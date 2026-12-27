@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Scene,TextureLoader,Texture,ShaderLib} from 'three'
+import {Scene,TextureLoader,Texture,ShaderLib,Matrix4,Vector3} from 'three'
 import {landscape,schoolPlantingBlocked} from '../landscape.js'
 
 const school={x:-55,y:1.7,z:95}
@@ -24,7 +24,7 @@ function sample(t,avoid) {
 
 test('Hanbom keeps its gate clear and instances the bark and crown together',t=>{
   const {scene}=sample(t)
-  assert.equal(scene.children.length,8)
+  assert.equal(scene.children.length,11)
   const [wood,leaves,eastWood,eastLeaves]=scene.children.filter(m=>m.name==='나무 근경')
   assert.equal(wood.material.map.name,'/tree-bark.webp')
   assert.equal(leaves.material.map.name,'/leaf-cluster.webp')
@@ -149,4 +149,55 @@ test('the south planting fits between the drain and fence, leaving court and veh
   tick({...school,z:510})
   assert.equal(floor.visible,false)
   assert.equal(scene.getObjectByName('남측 생울타리'),undefined)
+})
+
+test('front beds and clipped crowns leave the classroom aisle, stairs and portico clear',t=>{
+  const {scene,tick}=sample(t)
+  const [wood,crowns]=scene.children.filter(m=>m.name==='본관 조경수')
+  const beds=scene.getObjectByName('본관 낮은 관목')
+  assert.equal(wood.count,8)
+  assert.deepEqual(wood.instanceMatrix.array,crowns.instanceMatrix.array)
+  assert.equal(beds.geometry,scene.getObjectByName('남측 생울타리').geometry)
+  assert.equal(crowns.material,beds.material)
+  assert.equal(crowns.customDepthMaterial,beds.customDepthMaterial)
+  const locations=new Set(),mat=new Matrix4(),point=new Vector3()
+  const c=Math.cos(.16),s=Math.sin(.16)
+  let triangles=0
+  for(const m of [wood,crowns,beds]){
+    triangles+=m.count*m.geometry.index.count/3
+    const vertices=m.geometry.attributes.position
+    for(let i=0;i<m.count;i++){
+      m.getMatrixAt(i,mat)
+      const [x,,z]=mat.elements.slice(12)
+      assert.ok(schoolPlantingBlocked(x,z))
+      if(m!==crowns){
+        const key=[x,z].join(',')
+        assert.ok(!locations.has(key))
+        locations.add(key)
+      }
+      for(let j=0;j<vertices.count;j++){
+        point.fromBufferAttribute(vertices,j).applyMatrix4(mat)
+        const a=Math.abs((point.x+55)*c-(point.z-68)*s)
+        const b=(point.x+55)*s+(point.z-68)*c
+        assert.ok(a>6.33&&a<33.2&&b>.4&&b<4.85,'front clearance at '+a+','+b)
+        if(b>3.15)assert.ok(point.y>1.74)
+        if(b<1.67&&point.y<1.88){
+          assert.ok(Math.abs(a-12.75)>.54&&Math.abs(a-26.4)>.54,'condenser clearance')
+        }
+      }
+    }
+  }
+  assert.ok(triangles<6300)
+  assert.ok(beds.count>100)
+  for(let a=-36;a<37;a+=.2)for(let b=.6;b<12;b+=.2){
+    const u=Math.abs(a)
+    if(u<6.5||u>33||b>3||Math.abs(u-12.75)<.8||Math.abs(u-26.4)<.8){
+      assert.ok(!schoolPlantingBlocked(...world(a,b)))
+    }
+  }
+  tick({...school,z:285},2)
+  assert.equal(scene.getObjectByName('본관 조경수'),undefined)
+  assert.equal(scene.getObjectByName('본관 낮은 관목'),undefined)
+  tick(school,3)
+  assert.deepEqual(beds.instanceMatrix.array,scene.getObjectByName('본관 낮은 관목').instanceMatrix.array)
 })

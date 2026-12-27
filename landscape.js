@@ -111,6 +111,21 @@ function treePrototype(wind,variant,shared) {
     }
     return [mergeGeometries(leaves),...shared[1].slice(1)]
   }
+  // Clipped crowns along the south-facing classrooms. Grow up a clear stem,
+  // then fan out into a ring and a shallower cap just above the awning.
+  if(variant==='trimmed'){
+    const fork=new T.Vector3(.008,.51,-.007)
+    limb(new T.Vector3(0,-.012,0),fork,.021,.015,7)
+    limb(fork,new T.Vector3(0,.82,0),.016,.007,5)
+    for(let i=0;i<10;i++){
+      const a=2.4*i,r=i<6 ? .25 : .128
+      const bud=new T.Vector3(Math.cos(a)*r,(i<6 ? .622 : .744)+random()*.04,Math.sin(a)*r)
+      limb(fork,bud,.009,.004,4)
+      for(let j=-3;j<=3;j++)spray(bud,a+j*.81,.36+random()*1.23,.235+random()*.065)
+    }
+    crown(new T.Vector3(.01,.795,.015),.73)
+    return [wood,leaves].map((parts,i)=>[mergeGeometries(parts),...shared[i].slice(1)])
+  }
   // Slim stems staked in threes and a sparse, spreading upper crown.
   // The reference allows a tree habit to be inferred, not a species.
   if(variant==='pine'){
@@ -181,11 +196,22 @@ const hedgeLines=[
   [-39.2,-23.1,58.72],[-22.3,-12.1,60.14],[-11.2,9.9,58.58],
   [11.4,21.7,58.82],[23.2,32.5,60.4],[32.9,35.7,58.99]
 ]
+// The brick aisle behind the stands occupies b=3..7. Keep the approach to
+// both staircases, the portico and four condenser units free of planting.
+const frontTrees=[
+  [-31.1,2.46,3.53,.94],[-22.87,2.4,3.86,1.01],[-16.3,2.51,3.61,.98],[-8.45,2.42,3.81,.93],
+  [8.48,2.44,3.93,.92],[16.61,2.51,3.72,1.03],[22.62,2.48,3.64,.98],[30.33,2.37,3.54,.93]
+]
+const frontBeds=[[6.78,11.68],[13.8,25.36],[27.45,32.27]]
 const cos=Math.cos(school.angle),sin=Math.sin(school.angle)
 const world=(a,b)=>[school.x+a*cos+b*sin,school.z-a*sin+b*cos]
 export function schoolPlantingBlocked(x,z){
-  if(x< -90||x>0||z<115||z>145)return false
+  if(x< -90||x>0||z<63||z>145)return false
   const [a,b]=local(x,z)
+  if(b>.55&&b<3){
+    if(Math.abs(b-1.13)<.49&&frontBeds.some(([l,r])=>Math.abs(a)>l&&Math.abs(a)<r))return true
+    return frontTrees.some(([u,v])=>Math.abs(a-u)<.84&&b>1.56&&b<v+.38)
+  }
   if(b<57.2||b>66)return false
   for(const [left,right,line] of hedgeLines){
     if(a>left-.25&&a<right+.25&&Math.abs(b-line)<.66)return true
@@ -266,6 +292,7 @@ export function landscape(scene,height,data,avoid=()=>false){
   const wind={value:0}
   const prototype=treePrototype(wind)
   const pines=treePrototype(wind,'pine',prototype)
+  const trimmed=treePrototype(wind,'trimmed',prototype)
   const hedge=treePrototype(wind,'hedge',prototype)
   const path=southPath(height)
   scene.add(path)
@@ -322,12 +349,28 @@ export function landscape(scene,height,data,avoid=()=>false){
     }
   }
 
+  // Use a separate stream so the layout of existing trees stays reproducible.
+  const beds=rng(817)
+  for(const [a,b,h,w] of frontTrees)plant(...world(a,b),h,w,'trimmed')
+  for(const sign of [-1,1])for(const [left,right] of frontBeds){
+    for(let a=left+.22;a<right-.14;a+=.37+.085*beds()){
+      plant(...world(sign*a,1.15+.1*beds()),.646+.125*beds(),.96,'border')
+    }
+  }
+
+  // Return the low planting around each trunk without filling the aisle.
+  for(const [a,b] of frontTrees)for(const offset of [-.47,0,.47]){
+    plant(...world(a+offset,b-(offset===0 ? .12 : .43)),.56+.16*beds(),1.05,'border')
+  }
+
   function populate(i,j,id) {
     const rand=rng(id*24571+123)
-    const trees=[]
+    const trees=[],trim=rng(311)
     function add(x,z,h,width=1,kind='tree'){
       if(avoid(x,z))return
-      trees.push({x,z,y:height(x,z)+(kind==='hedge' ? .057 : -.18),h,width,kind,angle:rand()*Math.PI*2,tint:rand()})
+      const front=kind==='trimmed'||kind==='border',roll=front?trim:rand
+      const base=front ? .06 : kind==='hedge' ? .057 : -.18
+      trees.push({x,z,y:height(x,z)+base,h,width,kind,angle:roll()*Math.PI*2,tint:roll()})
     }
     for(const entry of streets.get(id)||[])add(...entry)
     if(mask){
@@ -365,6 +408,8 @@ export function landscape(scene,height,data,avoid=()=>false){
       mesh.setMatrixAt(i,tmp.matrix)
       if(!near||material.vertexColors){
         if(kind==='hedge')tint.setRGB(.76+t*.35,.87+t*.26,.51+t*.32)
+        else if(kind==='trimmed')tint.setRGB(.48+t*.25,.65+t*.16,.47+t*.22)
+        else if(kind==='border')tint.setRGB(.65+t*.5,.76+t*.25,.4+t*.26)
         else if(kind==='pine')tint.setRGB(.47+t*.28,.58+t*.15,.59+t*.26)
         else tint.setRGB(.67+t*.48,.76+t*.29,.69+(1-t)*.44)
         mesh.setColorAt(i,tint)
@@ -377,9 +422,17 @@ export function landscape(scene,height,data,avoid=()=>false){
     tile.meshes.push(mesh)
   }
   function build(tile,p,level) {
-    const near=[],far=[],staked=[],low=[]
+    const near=[],far=[],staked=[],low=[],crowns=[],border=[]
+    const showFront=level===2&&path.position.distanceTo(p)<155
     for(const tree of tile.trees){
-      if(level===2 && Math.hypot(tree.x-p.x,tree.z-p.z,tree.y-p.y)<125){
+      if(tree.kind==='trimmed'||tree.kind==='border'){
+        // Keep these small forms together. Generic distant tree cards would
+        // fill in the open space below the clipped crowns.
+        if(showFront){
+          if(tree.kind==='trimmed')crowns.push(tree)
+          else border.push(tree)
+        }
+      }else if(level===2 && Math.hypot(tree.x-p.x,tree.z-p.z,tree.y-p.y)<125){
         if(tree.kind==='pine')staked.push(tree)
         else if(tree.kind==='hedge')low.push(tree)
         else near.push(tree)
@@ -388,6 +441,8 @@ export function landscape(scene,height,data,avoid=()=>false){
     for(const [geometry,material,depth] of prototype)batch(tile,geometry,material,near,depth)
     for(const [geometry,material,depth] of pines)batch(tile,geometry,material,staked,depth,'남측 지주목')
     batch(tile,hedge[0],hedge[1],low,hedge[2],'남측 생울타리')
+    for(const [geometry,material,depth] of trimmed)batch(tile,geometry,material,crowns,depth,'본관 조경수')
+    batch(tile,hedge[0],hedge[1],border,hedge[2],'본관 낮은 관목')
     batch(tile,crossed,tile.material,far,false)
     tile.level=level
     tile.lastX=p.x;tile.lastZ=p.z;tile.lastY=p.y
