@@ -16,6 +16,7 @@ import {stadiumLights} from './night-stadium.js'
 import {stationLights} from './night-station.js'
 import {fortressVenues,fortressViews,fortressLift,fortressBlocked,fortressFootprint,fortressClear} from './fortress.js'
 import {commandPosts} from './command-posts.js'
+import {windowTour} from './window-tour.js'
 import {wallTour} from './wall-tour.js'
 import {ramparts} from './rampart-mesh.js'
 import {hwahongWater} from './hwahong.js'
@@ -301,7 +302,7 @@ async function start(){
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
-  if(title==='한봄고등학교')group.prepend(new Option('본관에서 교실까지 자동 걷기',-3))
+  if(title==='한봄고등학교')group.prepend(new Option('본관에서 교실까지 자동 걷기',-3),new Option('창가를 따라 자동 조망',-4))
   if(title==='수원화성')group.prepend(new Option('성곽 자동 조망',-2))
   select.append(group)
  }
@@ -314,6 +315,15 @@ async function start(){
  }
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
+ const glide=windowTour($('#window-play'),$('#window-seek'),state=>{
+  p.x=state.x;p.z=state.z;alt=state.alt;yaw=state.yaw;pitch=state.pitch
+  viewAngle(state.fov,1.5)
+ })
+ function showWindows(){
+  jump(spots.findIndex(s=>s[1]==='study-window'))
+  history.replaceState(null,'','#window-tour')
+  glide.start()
+ }
  const room=classroom({loader,campus:campusScene,renderer,low,layer,
   swapWindow:outside=>jump(spots.findIndex(s=>s[1]===(outside?'class-window':'study-window'))),
   exitLobby:x=>{
@@ -390,6 +400,7 @@ async function start(){
  $('#basketball').onclick=()=>{if(!hoops.active)practice()}
  function mode(w){
   reading.leave()
+  glide.stop()
   room.leave()
   feet=0
   tour.stop()
@@ -462,6 +473,7 @@ async function start(){
  }
  $('#train').onclick=()=>{if(!train.active&&!train.pending)ride()}
  const initial=()=>{
+  if(location.hash==='#window-tour'){showWindows();return}
   if(location.hash==='#school-walk'){visit();return}
   if(location.hash==='#wall-tour'){flyWalls();return}
   const shot=basketballLink(location.hash)
@@ -488,7 +500,7 @@ async function start(){
   else jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
  }
  initial();window.onhashchange=initial
- select.onchange=()=>{if(select.value==='-3')visit();else if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
+ select.onchange=()=>{if(select.value==='-4')showWindows();else if(select.value==='-3')visit();else if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>reading.active?jump(mallIds[0]):room.active?jump(0):mode(false)
  $('#walk').onclick=()=>{
   if(room.active){room.manual();return}
@@ -506,6 +518,11 @@ async function start(){
  })
  window.onkeydown=e=>{
   if(e.target.matches('select,input')||$('dialog[open]'))return
+  if(room.exterior&&e.code==='Space'){
+   e.preventDefault()
+   if(!e.repeat)glide.toggle()
+   return
+  }
   if(tour.active&&e.code==='Space'){
    e.preventDefault()
    if(!e.repeat)tour.toggle()
@@ -558,6 +575,7 @@ async function start(){
   if(!old)return
   const d=pointers.size===2?distance():0
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  glide.stop()
   if(pointers.size===2){
    if(bus.active&&d>0)bus.zoom(d/Math.max(1,distance()))
    else if(auto.active&&d>0)auto.zoom(d/Math.max(1,distance()))
@@ -585,6 +603,7 @@ async function start(){
  const walkBlocked=(x,z)=>footBlocked(x,z)||bus.blocks(x,z)||cars.blocks(x,z)
  function move(side,fwd){
   if(!side&&!fwd)return
+  glide.stop()
   if(reading.active){reading.move(side*.65,fwd*.65,yaw);return}
   if(room.active){room.move(side*.54,fwd*.54,yaw);return}
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)
@@ -649,7 +668,9 @@ async function start(){
    const side=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x
    const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
    const length=Math.max(1,Math.hypot(side,fwd))
+   if(keys.has('KeyE')||keys.has('KeyQ'))glide.stop()
    move(side*speed/length,fwd*speed/length)
+   glide.update(!progress.hidden||room.pending?0:dt)
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
   }
   // The enclosed library fills the viewport. Do not redraw the entire city behind it.

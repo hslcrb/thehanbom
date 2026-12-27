@@ -334,3 +334,10 @@
 @media(max-width:370px){
  #class-controls:not([hidden]){max-width:96vw;gap:2px;flex-wrap:wrap;justify-content:center}
 }
+body:not(.at-window) #window-play{display:none}
+#window-play{background:#cef791;color:#142723;white-space:nowrap}
+#window-seek{accent-color:#cef791;width:clamp(88px,18vw,220px)}
+@media(max-width:540px){
+ .at-window #class-controls:not([hidden]){flex-wrap:wrap;width:min(96vw,350px)}
+ #window-seek{order:1;width:90%;margin:3px 0}
+}

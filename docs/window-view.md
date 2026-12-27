@@ -4,6 +4,8 @@
 
 [![3층 창 두 묶음 너머로 보이는 책상과 칠판, 사물함](views/study-window.jpg)](https://twin.thehanbom.rhee.life/#study-window)
 
+[**창가를 따라 24초 자동 조망**](https://twin.thehanbom.rhee.life/#window-tour)을 누르면 정면에서 출발해 7초에 칠판 쪽, 16초에 책상 쪽을 지나 돌아온다. 스페이스는 일시 정지와 재생, 진행 막대는 원하는 위치로 이동한다. 화면을 끌거나 이동 키를 누르면 그 자리에서 직접 조작할 수 있다. 자동 조망에서도 커튼과 조명은 직접 조절한다.
+
 창밖에서 **X**를 누르면 교실 창가에서 운동장을 내려다본다. 다시 누르면 창밖으로 돌아온다. **F**는 교실 조명, **C**는 커튼이다. 교실 안에서 **B**로 칠판에 크게 그린 뒤 창밖으로 나와 오른쪽에서 바라봐도 같은 그림이 보인다. 칠판의 그림은 창을 닫거나 새로 고치면 사라진다.
 
 | [교실 오른쪽에서 본 낮](https://twin.thehanbom.rhee.life/#study-side) | [같은 자리에서 본 저녁 8시 30분](https://twin.thehanbom.rhee.life/?time=20:30#study-side) |
@@ -41,8 +43,12 @@
 
 [![중앙 현관 너머로 보이는 교명과 양쪽 선반](views/entry-close.jpg)](https://twin.thehanbom.rhee.life/#entry-close)
 
-[현관](https://twin.thehanbom.rhee.life/#entry-close) 앞에 서면 유리의 시트와 금속 손잡이 너머로 [로비](school-lobby.md)의 옥색 벽과 선반이 보인다. **본관 입장**으로 들어가 계단을 오를 수 있다. 유리문 개폐와 입장 순간의 보행은 생략했다.
+[현관](https://twin.thehanbom.rhee.life/#entry-close) 앞에 서면 유리의 시트와 금속 손잡이 너머로 [로비](school-lobby.md)의 옥색 벽과 선반이 보인다. **본관 입장**으로 들어가 계단을 오를 수 있다. 유리문 개폐와 입장 순간의 보행은 생략했다. [저녁에는](https://twin.thehanbom.rhee.life/?time=20:30#entry-close) 로비 조명으로 두 선반의 윤곽이 드러난다.
+
+![저녁 현관과 교명 벽](views/entry-night.jpg)
 
 [창문 카메라](../window-view.js)는 눈에서 유리 영역 네 모서리로 뻗은 선으로 실내의 투영 범위를 정한다. 방문자가 옆으로 움직이면 가까운 창틀과 먼 책상 사이의 각도가 달라진다. 실내를 본 뒤 유리에 약한 하늘 반사와 색을 더한다. 시선만 돌릴 때는 직전 화면을 재사용한다. 눈의 위치나 시각, 조명, 커튼, 칠판 그림이 바뀌면 다시 그린다. 가까이 접근하거나 해당 시점을 열 때 실내 파일을 불러온다. 먼 거리와 다른 교실에는 간략한 창문 표현을 쓴다.
+
+웹의 카메라 경로는 Blender에서 4프레임마다 위치, 방향과 렌즈를 읽어 [시점 145개](../window-track.json)로 저장한 뒤 사이를 보간한다. 웹에서는 화면 비율에 따라 세로 화각을 보정한다. 경로를 다시 만들 때는 `blender -b tools/Window.blend --python-exit-code 1 -P tools/window_track.py`를 사용한다.
 
 NumPy와 SciPy가 있는 환경에서 저장소 루트의 `python tools/fit_sashes.py`로 표를 재현할 수 있다. `node --test test/window-view.test.js test/school-elevation.test.js`는 시점 투영, 화면 갱신, 실제 모델의 창틀과 유리 16칸, 현관 통로와 부속을 검사한다.
