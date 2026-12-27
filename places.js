@@ -5,6 +5,7 @@ import {classroomViews} from './classroom-layout.js'
 import {fortressViews} from './fortress.js'
 import {streetsideView} from './streetside.js'
 import profile from './school-profile.json' with {type:'json'}
+import sashes from './sashes-camera.json' with {type:'json'}
 import southwest from './southwest-camera.json' with {type:'json'}
 import fence from './fence-camera.json' with {type:'json'}
 import tiles from './tiles-camera.json' with {type:'json'}
@@ -38,6 +39,16 @@ function campusView(a,b,alt,yaw,pitch){
  const c=Math.cos(school.angle),s=Math.sin(school.angle)
  return [school.x+a*c+b*s,school.z-a*s+b*c,alt,school.angle+yaw,pitch]
 }
+
+export const frontageViews=[
+ ['교실 창문 밖','study-window',campusView(14.02,6.72,11.47,.025,-.097),null,46],
+ ['창 너머 칠판','study-side',campusView(17.79,2.54,10.98,.80,-.094),null,55],
+ ['창 너머 책상','study-desks',campusView(11.62,1.58,11.32,-.107,-.35),null,65],
+ ['운동장에서 본 교실 창문','sashes',campusView(...sashes.pose),null,sashes.pose[5],4/3],
+ ['본관 교명','school-sign',campusView(30.5,13.5,19.43,-.005,.039),null,39],
+ ['동쪽 계단실','east-stair',campusView(60,-10.4,15.4,1.36,-.016),null,49],
+ ['본관 유리문','entry-close',campusView(.22,4.45,1.73,.053,.009),null,62]
+]
 
 // name, permalink, camera pose (X,Z,height above ground,yaw,pitch), map pin
 export const spots=[
@@ -114,7 +125,8 @@ export const spots=[
  ...classroomViews(campusView),
  ...passageViews(campusView),
  ...starfieldViews,
- ...libraryViews
+ ...libraryViews,
+ ...frontageViews
 ]
 
 export function replaced([h,x,z]){

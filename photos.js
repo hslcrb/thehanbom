@@ -2,6 +2,13 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ sashes:['2020년 운동장에서 본 교실 창문',blog('w1000np','222176081871'),'2층부터 5층까지 창 52곳을 표시하고, 이 중 28곳으로 시점을 맞췄습니다.'],
+ 'school-sign':['본관 상단의 교명과 방패형 표지','https://www.goegh.kr/msgb-m/na/ntt/selectNttInfo.do?mi=3255&nttSn=1235686','2026년 9월 행사 사진의 배경에 방패형 외곽과 돌출 글자가 보입니다. 꽃무늬는 단순화했고 글꼴은 추정입니다.'],
+ 'east-stair':['본관 동쪽 벽과 세로 창',blog('pgj5987','222411569454'),'밝은 외장재의 수평 줄눈과 위쪽 적색 띠를 살폈습니다. 원형 표지의 크기와 높이는 추정입니다.'],
+ 'entry-close':['본관 중앙의 출입문',blog('gang_gangstar','224164717126'),'현관 상부, 문을 가로지르는 시트와 손잡이를 살폈습니다. 문짝 폭과 높이는 추정입니다.'],
+ 'study-window':['외벽에서 본 교실과 창틀',blog('w1000np','222176081871'),'운동장 쪽 창문 묶음과 윗창을 대조했습니다. 두 묶음 안쪽에 교실 한 칸을 배치했습니다. 실제 학급 위치는 확인하지 못했습니다.'],
+ 'study-side':['창가에서 보이는 칠판과 화면',blog('com2636','222886061804'),'창 안쪽의 두 줄 난간과 교실 배치를 살폈습니다. 외부에서 들여다보는 각도는 게임에서 정했습니다.'],
+ 'study-desks':['교실 창가와 책상',blog('morning_ginger','223145465371'),'가구 위치와 커튼 색을 살폈습니다. 좌석 수와 배치는 여러 시기의 자료로 추정했습니다.'],
  starfield:['화서역에서 바라본 스타필드 수원',blog('lucky_ducky378','224522886637'),'곡선 모서리, 밝은 수평 띠와 높은 유리창을 비교했습니다. 건물 외곽은 지도 기준이고 높이와 세부 입면은 추정했습니다.'],
  'starfield-entry':['스타필드 수원 입구와 불빛',blog('mojo_aegu','223335022856'),'화서역 쪽 유리문과 곡선형 벤치, 낮은 조명과 석재 마감을 참고했습니다.'],
  'starfield-roof':['스타필드 옥상과 외곽선',blog('thrcara-jeju','224249113342'),'옥상 가장자리와 설비를 살펴봤습니다. 천창의 중심과 설비 위치는 사진과 층별 안내도를 바탕으로 추정했습니다.'],
@@ -126,7 +133,8 @@ export function referencePanel(spots,jump){
  function render(){
   const [name,url,detail]=photos[list.value]
   const compare=document.querySelector('#compare')
-  const front=['field','assembly','clock','steps','brick-walk','front'].includes(list.value)
+  const windows=['sashes','school-sign','east-stair'].includes(list.value)||list.value.startsWith('study-')
+  const front=['entry-close','field','assembly','clock','steps','brick-walk','front'].includes(list.value)
   const gate=['portal','gate-sign','entrance','corner'].includes(list.value)
   const shade=['south','shade','deck'].includes(list.value)
   const southwest=['crossing','southwest'].includes(list.value)
@@ -135,8 +143,8 @@ export function referencePanel(spots,jump){
   const classroom=list.value.startsWith('class')
   const indoor=list.value==='gym'
   const court=['court','court-floor','tiles','fence'].includes(list.value)
-  compare.parentElement.hidden=!books&&!lobby&&!classroom&&!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
-  compare.href='/references/compare/#'+(books?'library':lobby?'school-shelf':classroom?'class-board':court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
+  compare.parentElement.hidden=!windows&&!books&&!lobby&&!classroom&&!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
+  compare.href='/references/compare/#'+(windows?'sashes':books?'library':lobby?'school-shelf':classroom?'class-board':court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail

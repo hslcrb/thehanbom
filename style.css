@@ -323,3 +323,14 @@
 :is(.indoors:has(#chalk:disabled),.in-library) #progress:not([hidden]){top:50%;right:50%;transform:translate(50%,-50%);background:#102423ef;border:1px solid #fff3;border-radius:24px;padding:12px 19px;white-space:nowrap;pointer-events:none}
 .in-library section:before{content:'사진 기반 재구성 · 크기와 배치는 추정'}
 #library-sit{background:#cef791;color:#142723}
+.at-window :is(#seat,#sit,#chalk){display:none}
+#look-out{background:#d7eeff;color:#162a35;white-space:nowrap}
+.at-window section:before{content:'사진 기반 재구성 · 교실 위치는 추정';font-size:12px;text-shadow:0 1px 5px #111}
+@media(max-width:750px),(pointer:coarse){
+ .at-window section{top:71px}
+ #class-controls button,#class-controls select{padding-inline:5px}
+ #seat{max-width:74px}
+}
+@media(max-width:370px){
+ #class-controls:not([hidden]){max-width:96vw;gap:2px;flex-wrap:wrap;justify-content:center}
+}

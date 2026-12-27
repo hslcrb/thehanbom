@@ -51,7 +51,8 @@ import {streets} from './streets.js'
 import {landscape,schoolPlantingBlocked} from './landscape.js'
 import {city,elevation,terrain} from './city.js'
 import {water,flattenLakes} from './water.js'
-import {school,campusLift,gate,stadium,palace,palaceFootprint,palacePassage,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
+import {windowView,besideWindow} from './window-view.js'
+import {frontageViews,school,campusLift,gate,stadium,palace,palaceFootprint,palacePassage,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
 import {atlas} from './atlas.js'
 
 const $=s=>document.querySelector(s),canvas=$('#world'),clamp=T.MathUtils.clamp
@@ -104,6 +105,7 @@ async function start(){
  scene.environmentIntensity=.58
  scene.fog=new T.FogExp2(0xafbec4,.00065)
  scene.userData.night={value:0}
+ const layer=scene.userData.lesson=windowView(renderer,low)
  const setSky=horizon(scene)
  const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight(0xd8eaff,0xffdeb2,.72)
  scene.add(sun,hemi,sun.target)
@@ -295,7 +297,7 @@ async function start(){
  select.add(new Option('장소 이동',-1))
  const classroomIds=[...indoorViews,...hallViews].map(([,slug])=>spots.findIndex(s=>s[1]===slug))
  const mallIds=starfieldViews.map(v=>spots.indexOf(v)),readingIds=libraryViews.map(v=>spots.indexOf(v))
- const groups=[['한봄고등학교',[0,...classroomIds,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['스타필드 수원',[...mallIds,...readingIds]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
+ const groups=[['한봄고등학교',[0,...classroomIds,...frontageViews.map(v=>spots.indexOf(v)),20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['스타필드 수원',[...mallIds,...readingIds]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -312,7 +314,8 @@ async function start(){
  }
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
- const room=classroom({loader,campus:campusScene,renderer,low,
+ const room=classroom({loader,campus:campusScene,renderer,low,layer,
+  swapWindow:outside=>jump(spots.findIndex(s=>s[1]===(outside?'class-window':'study-window'))),
   exitLobby:x=>{
    mode(true)
    const c=Math.cos(school.angle),s=Math.sin(school.angle)
@@ -435,6 +438,7 @@ async function start(){
   if(spots[i][4])viewAngle(spots[i][4],spots[i][5])
   p.set(x,height(x,z)+h,z)
   if(books)reading.enter(slug)
+  else if(besideWindow(slug))room.observe()
   else if(indoor)room.enter(slug)
   else if(walking&&footBlocked(p.x,p.z))land()
   yaw=angle;alt=walking&&h>=2?1.73:h;pitch=tilt
@@ -689,7 +693,7 @@ async function start(){
   updateRail(p)
   updateWire(p.x,p.z,alt)
   updateVenues()
-  $('#class-go').hidden=room.active||game.active||hoops.active||tour.active||auto.active||train.active||bus.active||
+  $('#class-go').hidden=room.active||room.exterior||game.active||hoops.active||tour.active||auto.active||train.active||bus.active||
    !nearMall()&&p.distanceTo(campusScene.position)>112
   if(!$('#class-go').hidden){
    const label=nearMall()?'도서관 입장':nearEntry()?'본관 입장':'교실로'
@@ -708,6 +712,7 @@ async function start(){
    }
   }
   compass(bus.active?bus.vehicle:auto.active?auto.car:p,alt,auto.active?auto.car.yaw:yaw)
+  room.viewFromYard(dt,cam,moment,sun)
   renderer.render(scene,cam)
   if(room.active)room.render(cam)
   requestAnimationFrame(render)

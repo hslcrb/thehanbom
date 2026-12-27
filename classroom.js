@@ -49,9 +49,10 @@ function chalkboard(material){
  $('chalk').disabled=false
 }
 
-export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby}){
+export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby,layer,swapWindow}){
  const [a,b]=roomOrigin,angle=campus.rotation.y,c=Math.cos(angle),s=Math.sin(angle)
- let active=false,request,world,p,eye,seat=-1,lights=true,closed=false
+ let exterior=false,active=false,request,world,p,eye,seat=-1,lights=true,closed=false
+ let approached=false
  let guided=false,paused=false,distance=0,zone
  const select=$('seat'),slider=$('passage-seek'),play=$('passage-play')
  for(let i=0;i<desks.length;i++)select.add(new Option((i+1)+'번 자리',i))
@@ -130,6 +131,14 @@ export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby}){
   $('curtains').setAttribute('aria-pressed',String(closed))
  }
  $('outside').onclick=toSchool
+ $('look-out').onclick=()=>swapWindow(exterior)
+ function observe(){
+  exterior=true
+  document.body.classList.add('at-window')
+  $('class-controls').hidden=false
+  $('look-out').textContent='교실 안'
+  load()
+ }
  function enter(slug){
   active=true
   document.body.classList.add('indoors')
@@ -139,7 +148,10 @@ export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby}){
   zone=locationId()
   setSeat(slug==='class-seat'?12:-1)
   controls()
-  if(world){world.enable(true);return}
+  load()
+ }
+ function load(){
+  if(world){world.enable(active);return}
   if(request)return
   const textures=new T.TextureLoader()
   request=Promise.all([loader.loadAsync('/classroom.glb'),textures.loadAsync('/class-light.webp'),
@@ -151,13 +163,17 @@ export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby}){
    if(active)world.enable(true)
   }).catch(error=>{
    console.error(error)
-   if(active)toSchool()
+   if(active||exterior)toSchool()
    $('room-error').hidden=false
    setTimeout(()=>{$('room-error').hidden=true},8000)
   }).finally(()=>{request=null})
  }
  function leave(){
-  if(!active)return
+  layer?.hide()
+  if(!active&&!exterior)return
+  document.body.classList.remove('at-window')
+  $('look-out').textContent='창문 밖'
+  exterior=false
   active=guided=false
   world?.enable(false)
   $('class-controls').hidden=$('passage-controls').hidden=true
@@ -182,14 +198,32 @@ export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby}){
   world?.update(dt,moment,sun,lights,closed,doorTravel(p))
  }
  function key(e){
-  if(!active)return false
+  if(!active&&!exterior)return false
+  if(exterior&&e.code==='Space')return false
   const id=e.code==='Escape'?'outside':!$('class-controls').hidden?
-   {Space:'sit',KeyF:'lamps',KeyC:'curtains',KeyB:'chalk'}[e.code]:e.code==='Space'?'passage-play':null
+   {Space:'sit',KeyF:'lamps',KeyC:'curtains',KeyB:exterior?null:'chalk',KeyX:'look-out'}[e.code]:e.code==='Space'?'passage-play':null
   if(!id)return false
   e.preventDefault()
   if(!e.repeat)$(id).click()
   return true
  }
- return {enter,leave,move,update,key,render:cam=>world?.render(cam),manual,start,
-  get active(){return active},get pending(){return active&&!world}}
+ function viewFromYard(dt,cam,moment,sun){
+  if(active)return
+  if(!world){
+   if(!approached&&!request&&cam.position.distanceToSquared(campus.position)<27*27){
+    const dx=cam.position.x-campus.position.x,dz=cam.position.z-campus.position.z
+    const x=c*dx-s*dz,z=s*dx+c*dz,h=cam.position.y-campus.position.y
+    const threshold=z>1&&z<7&&Math.abs(x)<4.5&&h<4
+    const classroom=z>.38&&z<9&&Math.abs(x-a)<6.5&&Math.abs(h-roomOrigin[2]-1.8)<2.5
+    if(threshold||classroom){approached=true;load()}
+   }
+   return
+  }
+  if(cam.position.distanceToSquared(world.origin)>65*65){layer.hide();return}
+  world.update(dt,moment,sun,lights,closed)
+  world.exterior(layer,cam,moment[0],lights)
+ }
+ return {enter,observe,leave,move,update,key,viewFromYard,render:cam=>world?.render(cam),manual,start,
+  get exterior(){return exterior},
+  get active(){return active},get pending(){return (active||exterior||approached&&!!request)&&!world}}
 }

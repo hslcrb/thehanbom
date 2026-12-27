@@ -267,5 +267,10 @@ export function roomRenderer(group,campus,renderer,low,field,passage,passageFiel
   renderer.render(inside,camera)
   renderer.autoClear=true
  }
- return {enable,update,render,origin,board:mats.BoardChalk}
+ function exterior(layer,cam,minutes,lights){
+  sun.target.position.set(0,1.4,0)
+  sun.position.copy(direction).add(sun.target.position)
+  layer.capture(cam,inside,origin,rotation,[minutes,lights,opening.toFixed(4),mats.BoardChalk.map.version].join('/'))
+ }
+ return {enable,update,render,exterior,origin,board:mats.BoardChalk}
 }

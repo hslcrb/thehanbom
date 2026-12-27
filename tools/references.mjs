@@ -6,6 +6,7 @@ import {photos} from '../photos.js'
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
  ['한봄고 본관 로비와 계단, 복도','school-lobby','school-lobby school-shelf school-stairs school-landing school-gallery school-corridor class-door','school-walk school-lobby lobby-camera school-stairs school-corridor'],
+ ['본관 창틀과 현관 유리문','study-window','study-window study-side study-desks sashes school-sign east-stair entry-close','window-view school-sashes school-cladding school-threshold'],
  ['한봄고 교실과 칠판, 창가','classroom','classroom class-seat class-rear class-window class-board','classroom class-board class-rear pupil-desk'],
  ['한봄고 야외 농구장과 슛 연습','basketball','tiles fence','basketball court court-surface basketball-ball hoops'],
  ['한봄고 체육관과 배구 서브 연습','volleyball','gym','gym'],
@@ -57,6 +58,7 @@ const sections=[
  ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
 ]
 const notes={
+ 'study-window':'운동장에서 찍은 사진의 창 모서리 52곳을 대조했습니다. 현관 유리 너머의 로비와 3층 창 너머의 교실을 볼 수 있습니다. 교실 층수와 위치는 추정입니다.',
  'school-lobby':'2021년 실내 사진 네 장에서 옥색 교명 벽과 책장, 금속 손잡이를 대조했습니다. 로비에서 계단과 복도를 지나 교실까지 걸을 수 있습니다. 층과 동선은 추정입니다.',
  basketball:'한봄고 운동장의 농구대 세 개를 살펴보세요. 사진에서 펜스 쪽 연습 코트와 이동식 골대를 구분했습니다. 공의 돌기와 바닥의 눈금은 참고 사진을 보고 직접 만들었습니다.',
  train:'수원역에서 광운대행 열차에 탑니다. 사진에서 확인한 311×95편성의 정면, 실내 좌석과 손잡이를 살펴보세요. C를 눌러 시점을 바꿀 수 있습니다.',
@@ -74,7 +76,7 @@ const notes={
  parcels:'주차장의 포장과 농지, 운동장 경계를 비교했습니다. 지도에 표면 정보가 부족한 주차장에는 아스팔트를 적용했습니다.'
 }
 const sources=new Set(),viewpoints=new Set()
-const hosts=new Set(['www.starfield.co.kr','www.heritage.go.kr','www.swcf.or.kr','www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
+const hosts=new Set(['www.starfield.co.kr','www.heritage.go.kr','www.swcf.or.kr','www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.goegh.kr','www.enewstoday.co.kr',
  'www.suwonilbo.kr','www.kyeonggi.com','cnbnews.com','news-s.kr','www.joongboo.com','www.kyeongin.com',
  'www.m-i.kr','www.kns.tv','commons.wikimedia.org','brunch.co.kr','namu.wiki','shop1.phinf.naver.net','www.crowdpic.net','unsplash.com','www.gettyimagesbank.com'])
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

@@ -21,6 +21,15 @@ article{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,27%);gap:2
 section{min-width:0}
 figure{margin:0;position:relative;overflow:hidden;background:#162420;border-radius:15px}
 img,svg{display:block;width:100%;height:auto}
+#frame{position:relative}
+#local-layer{position:absolute;inset:0;height:100%;pointer-events:none}
+#local-layer[hidden]{display:none}
+#local-box{border-top:1px solid #ffffff30;padding-top:12px;margin:16px 0;font-size:14px;color:#c8dacf}
+#local-box button{font-size:14px;padding:8px 13px}
+#local-box p{margin:6px 0 0}
+#mix-controls:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:10px}
+#mix{flex:1;min-width:52px;accent-color:#d7ffa1;cursor:pointer}
+#ratio{font-variant-numeric:tabular-nums}
 svg{position:absolute;inset:0;pointer-events:none}
 g{filter:drop-shadow(0 1px 1px #000)}
 g.dim{opacity:.25}
@@ -54,12 +63,22 @@ footer{border-top:1px solid #ffffff30;margin-top:26px;padding:20px 0 30px;color:
 <body>
 <nav><span>한봄　/　SUWON 3D</span><a href="/references/">사진 자료실로 돌아가기</a></nav>
 <main>
-<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#fence">농구장 펜스</a><a href="#tiles">연습 코트</a><a href="#school-shelf">로비 선반</a><a href="#class-board">교실 칠판</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a><a href="#library">별마당도서관</a></div></div>
+<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#sashes">본관 창틀</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#fence">농구장 펜스</a><a href="#tiles">연습 코트</a><a href="#school-shelf">로비 선반</a><a href="#class-board">교실 칠판</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a><a href="#library">별마당도서관</a></div></div>
 <article>
 <section>
-<figure><div id="frame"><img id="render" alt=""><svg id="overlay" aria-hidden="true"></svg></div></figure>
+<figure><div id="frame"><img id="render" alt=""><img id="local-layer" alt="이 기기에서 고른 비교용 사진" hidden><svg id="overlay" aria-hidden="true"></svg></div></figure>
 <div class="control"><div class="legend"><span>사진 기준점</span><span>3D 모델 위치</span></div><div class="legend"><button id="zoom" aria-pressed="false">3배 확대</button><button id="show" aria-pressed="true">표시 끄기</button></div></div>
 <p id="hint"></p><a id="photo" target="_blank" rel="noopener noreferrer">사진 원문 열기 ↗</a><a id="visit">3D 탐방 시작 →</a>
+<div id="local-box">
+<input id="local-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<button id="choose">내 사진 겹쳐 보기</button>
+<button id="forget" hidden>사진 닫기</button>
+<div id="mix-controls" hidden>
+<label for="mix">모델</label><input id="mix" aria-label="사진 불투명도" type="range" min="0" max="100" value="50">
+<span>사진 <output id="ratio" for="mix">50%</output></span>
+</div>
+<p id="local-note" role="status"></p>
+</div>
 </section>
 <aside>
 <div id="size"></div>
@@ -75,6 +94,52 @@ const frames={{frames}}
 const el=id=>document.getElementById(id)
 const svg=el('overlay')
 const buttons=()=>Array.from(el('marks').querySelectorAll('button'))
+// Local-only overlay. Decode the selected raster in the browser and detach
+// it when changing views. Reference statistics come from the published marks.
+const local=el('local-layer'),file=el('local-file'),mix=el('mix')
+let version=0
+function forget(message){
+ version++
+ local.hidden=el('mix-controls').hidden=el('forget').hidden=true
+ local.removeAttribute('src')
+ file.value=''
+ el('local-note').textContent=message||'같은 구도의 JPG, PNG, WebP를 고르세요. 기기에서만 열리며 시점을 바꾸면 닫힙니다.'
+}
+function blend(){
+ local.style.opacity=mix.value/100
+ el('ratio').textContent=mix.value+'%'
+}
+mix.oninput=blend
+el('forget').onclick=()=>forget()
+el('choose').onclick=()=>file.click()
+file.onchange=async()=>{
+ const selected=file.files[0]
+ if(!selected)return
+ if(!['image/jpeg','image/png','image/webp'].includes(selected.type)){
+  forget('JPG, PNG 또는 WebP 파일을 선택하세요.')
+  return
+ }
+ forget('사진을 여는 중입니다.')
+ const token=version
+ const url=URL.createObjectURL(selected)
+ try{
+  local.src=url
+  await local.decode()
+  if(token!==version)return
+  const {width,height}=svg.viewBox.baseVal
+  const mismatch=Math.abs(local.naturalWidth*height/(local.naturalHeight*width)-1)>.01
+  if(mismatch){
+   forget('구도가 맞으려면 모델과 가로세로 비율이 같아야 합니다. '+width+' × '+height+' 비율의 사진을 선택하세요.')
+   return
+  }
+  mix.value=50
+  blend()
+  local.hidden=el('mix-controls').hidden=el('forget').hidden=false
+  el('local-note').textContent='막대를 움직여 비교하세요. 표시된 수치는 원문 사진에서 측정했으며 선택한 사진은 이 기기에서만 열립니다.'
+ }catch{
+  if(token===version)forget('파일을 읽지 못했습니다. 다른 JPG, PNG 또는 WebP 파일을 선택하세요.')
+ }finally{URL.revokeObjectURL(url)}
+}
 let active=-1,zoomed=false
 function zoom(on){
  zoomed=on
@@ -109,12 +174,13 @@ function focusPoint(i){
  })
 }
 function draw(){
+ forget()
  const frame=frames.find(f=>location.hash==='#'+f.slug)??frames[0]
  const {width,height,marks,checks,slug}=frame
  const all=[...marks,...checks]
  const img=el('render')
  img.src=slug+'.jpg'
- img.alt=slug==='library'?'스타필드 수원 6층에서 별마당도서관의 계단과 발코니 서가를 내려다본 게임 화면':slug==='school-shelf'?'동쪽 선반과 회색 문을 바라본 게임 화면':slug==='class-board'?'한봄고 교실에서 칠판과 TV를 바라본 게임 화면':
+ img.alt=slug==='sashes'?'운동장에서 본 본관 2층부터 5층까지의 교실 창문과 계단실':slug==='library'?'스타필드 수원 6층에서 별마당도서관의 계단과 발코니 서가를 내려다본 게임 화면':slug==='school-shelf'?'동쪽 선반과 회색 문을 바라본 게임 화면':slug==='class-board'?'한봄고 교실에서 칠판과 TV를 바라본 게임 화면':
   slug==='fence'?'동관 옆 보행로에서 펜스와 농구대, 본관을 바라본 게임 화면':
   slug==='tiles'?'본관 앞 연습 코트에서 이동식 골대와 그늘막을 바라본 게임 화면':
   slug==='floor'?'체육관 무대와 배구 코트 끝선이 함께 보이는 게임 화면':
@@ -126,7 +192,8 @@ function draw(){
  el('max').textContent=frame.max.toFixed(2)+' px'
  el('photo').href=frame.url
  el('visit').href=frame.visit
- el('hint').textContent=slug==='library'?
+ el('hint').textContent=slug==='sashes'?
+  '원문에서 주차 차량 뒤로 본관이 보이는 사진을 찾으세요. 서쪽부터 창 묶음을 세어 짝수 열 28곳으로 시점을 맞췄습니다. 홀수 열 24곳의 차이는 중앙값 1.69픽셀, 최대 2.85픽셀입니다. 당시 동관은 공사 중이었고 운동장 바닥도 지금과 달랐습니다.':slug==='library'?
   '사진 원문에서 큰 푸른 구체가 왼쪽 위에 보이는 정면 전경을 찾으세요. 시점 보정에 쓴 서가 12곳의 오차 중앙값은 9.23픽셀, 계단 6곳은 14.96픽셀입니다. 별도로 비교한 구형등 5개의 위치와 높이는 사진에서 추정했습니다.':slug==='school-shelf'?
   '2021년 로비 글의 세 번째 사진에서 선반과 출입구 16곳으로 시점을 맞췄습니다. 따로 표시한 여섯 곳 중 천장등은 사진과 약 '+Math.round(checks[5].error)+'픽셀 차이 납니다. 선반 깊이와 천장 높이는 추정했습니다.':
   slug==='class-board'?

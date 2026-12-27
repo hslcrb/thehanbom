@@ -3,6 +3,7 @@
 import {PerspectiveCamera,Vector3} from 'three'
 import {readFileSync,copyFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {photos} from '../photos.js'
+import sashes from '../sashes-camera.json' with {type:'json'}
 import assembly from '../assembly-camera.json' with {type:'json'}
 import front from '../front-camera.json' with {type:'json'}
 import gate from '../gate-camera.json' with {type:'json'}
@@ -68,6 +69,7 @@ frames.push(['class-board',895,512,classroom,[
  '필기면 왼쪽 위','필기면 오른쪽 위','필기면 오른쪽 아래','필기면 왼쪽 아래',
  '교훈 중심','태극기 중심','오른쪽 표찰 중심','칠판등 왼쪽 끝','칠판등 첫 이음부','칠판등 둘째 이음부','칠판등 오른쪽 끝'
 ],['TV 오른쪽 아래','TV 오른쪽 위','교탁 상판 오른쪽 앞','교탁 왼쪽 앞발','디지털 시계 중심']])
+frames.push(['sashes',800,600,sashes,sashes.labels,sashes.verify])
 frames.push(['library',743,557,library,library.labels,library.verify])
 export const markCount=frames.reduce((total,frame)=>total+frame[3].points.length,0)
 export function measure([slug,width,height,{pose,points,checks=[]},labels,verify=[],source={}]){
