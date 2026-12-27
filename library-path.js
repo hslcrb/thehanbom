@@ -1,5 +1,6 @@
 // Coordinates inside Starfield Suwon. Y in the plan runs up the bleachers,
 // Z measures height above the 4F parquet. Heading 0 faces the stairs.
+import {default as calibration} from './library-camera.json' with {type:'json'}
 import reading from './library-reading.json' with {type:'json'}
 import {starfieldWorld} from './starfield.js'
 
@@ -37,7 +38,7 @@ export function insideLibrary(p){
  if(y>=end-.01&&level===5&&side(x,stairs.right))return true
  if(y>=end-.01&&level===5&&side(x,stairs.left))return true
  if(Math.hypot(w-5.91,y-12.03)<.67)return false
- if(Math.abs(y)>=end+.35)return true
+ if(y<=-end-.25||y>=end+.35)return true
  return w>10.23
 }
 export function libraryHeight({x,y,level}){
@@ -77,17 +78,19 @@ export function standing(i){
  if(y>first&&x<0)return point((stairs.left[0]+stairs.left[1])/2,y)
  return point((stairs.right[0]+stairs.right[1])/2,y)
 }
+const [east,south,,bearing,tilt,vertical]=calibration.pose
 export const libraryCameras=[
- ['별마당도서관','library',point(0,-11.88,6),0,-.188,65],
+ ['별마당도서관','library',point(east,-south,6),bearing,tilt,vertical],
  ['별마당 중앙 계단','library-stairs',point(0,-8.6),0,.40,69],
- ['별마당 서가','library-books',point(-1.45,-5.49),-1.23,.32,68],
+ ['별마당 서가','library-books',point(-1.45,-5.49),-1.34,.32,68],
+ ['서가 가까이','library-detail',point(5.40,-6.25),-1.78,-.066,49],
  ['별마당 천창','library-sky',point(.32,-4.88),.04,1.13,74],
  ['별마당 무대와 객석','library-landing',point(0,11.93,5),Math.PI,-.26,65],
- ['별마당 7층 전망','library-top',point(0,-11.86,7),0,-.50,66],
+ ['별마당 7층 전망','library-top',point(0,-11.46,7),0,-.385,66],
  ['별마당 계단 좌석','library-seat',chair(4)[0],chair(4)[1],chair(4)[2],66]
 ]
 export const libraryViews=libraryCameras.map(([name,slug,p,yaw,pitch,fov])=>{
  const [x,z]=starfieldWorld(p.x,p.y)
  const eye=slug==='library-seat'?chair(4)[3]:libraryHeight(p)+1.61
- return [name,slug,[x,z,libraryBase+eye,libraryAngle+yaw,pitch],null,fov,1.5]
+ return [name,slug,[x,z,libraryBase+eye,libraryAngle+yaw,pitch],null,fov,slug==='library'?743/557:1.5]
 })
