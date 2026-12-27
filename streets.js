@@ -18,7 +18,7 @@ function offsetLine(ctx,path,offset){
  if(started)ctx.lineTo(px+nx*offset,pz+nz*offset)
 }
 
-// A 512 metre square mask travels with the player. Surface colour is evaluated
+// A 256 metre square mask travels with the player. Surface colour is evaluated
 // from continuous metre coordinates, so moving the mask never moves textures.
 export function streets(){
  const center=new T.Vector2(-99999,-99999)
@@ -72,8 +72,8 @@ export function streets(){
    // Satellite colours retain the position of tree shadows, water and fields.
    float tint=clamp(dot(ground,vec3(.32,.52,.16))+.79,.76,1.32);
    diffuseColor.rgb=mix(ground,land*variation*tint,.88*nearWeight*(1.-mask.b));
-   if(length(local)<256.){
-    vec4 m=texture2D(marks,local*vec2(1.,-1.)/512.+.5);
+   if(length(local)<128.){
+    vec4 m=texture2D(marks,local*vec2(1.,-1.)/256.+.5);
     vec3 road=texture2D(asphalt,meter/5.1).rgb;
     road*=vec3(.78,.81,.89)*variation;
     vec2 brick=rotated*vec2(2.,4.);
@@ -86,7 +86,7 @@ export function streets(){
     vec2 ink=mix(smoothstep(vec2(.16),vec2(.52),m.gb),m.gb,smoothstep(5.,20.,distanceXZ));
     vec3 paint=vec3(.98,.64,.08)*ink.x+vec3(.86,.88,.83)*ink.y;
     vec3 finish=mix(walk,road,m.r)+paint*(.71+road.r);
-    diffuseColor.rgb=mix(diffuseColor.rgb,finish,m.a*(1.-smoothstep(150.,252.,length(local))));
+    diffuseColor.rgb=mix(diffuseColor.rgb,finish,m.a*(1.-smoothstep(80.,126.,length(local))));
    }
   }
   `)
@@ -121,7 +121,7 @@ export function streets(){
   return false
  }
  function update(p){
-  if(!cells.size||Math.hypot(p.x-center.x,p.z-center.y)<95)return
+  if(!cells.size||Math.hypot(p.x-center.x,p.z-center.y)<36)return
   center.set(Math.round(p.x),Math.round(p.z))
   const nearby=new Set()
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
@@ -129,7 +129,7 @@ export function streets(){
    for(const path of cells.get(id)||[])if(path[0]<0)nearby.add(path)
   }
   ctx.resetTransform();ctx.clearRect(0,0,2048,2048)
-  ctx.setTransform(4,0,0,4,1024-center.x*4,1024-center.y*4)
+  ctx.setTransform(8,0,0,8,1024-center.x*8,1024-center.y*8)
   ctx.lineJoin='round';ctx.lineCap='round'
   function draw(path,offset,width,mask){
    offsetLine(ctx,path,offset)
@@ -148,7 +148,7 @@ export function streets(){
    if(w<11)continue
    const key=[path[1],path[2],path.at(-2),path.at(-1)].join(',')
    const [one,count]=laneData[key]||[0,0]
-   const fallback=one?Math.round(w/3.6):2*Math.round(w/7)
+   const fallback=one?Math.round(w/3.6):2*Math.floor(w/6.4)
    const lanes=Math.max(1,Math.min(count||fallback,Math.floor(w/2.5)))
    for(const sign of [-1,1]){
     draw(path,sign*(w*.5-.39),.17,'#ff00ff')

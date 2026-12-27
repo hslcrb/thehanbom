@@ -1,3 +1,4 @@
+import {motoring} from './motoring.js'
 import {horizon} from './horizon.js'
 import {football} from './football.js'
 import * as T from 'three'
@@ -126,6 +127,7 @@ async function start(){
   raw.forEach((path,i)=>{if(path[0]>0)types.set(path,labels[i])})
   const data=raw.filter(item=>!replaced(item))
   roads.index(data)
+  auto.index(raw)
   stream=city(scene,height,data.filter(p=>!palaceFootprint(p)),types)
   trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
@@ -143,6 +145,7 @@ async function start(){
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
  const game=football(scene,height)
+ const auto=motoring(scene,loader,height,blocked,file=>fetchAsset(file).then(r=>r.json()))
  let field='campus',lastScore=0
  function showMatch(playing){
   document.body.classList.toggle('playing',playing)
@@ -176,6 +179,12 @@ async function start(){
  $('#reset').onclick=()=>resetPlayer(game.reset())
  $('#swap').onclick=()=>play(field==='campus'?'stadium':'campus')
  function mode(w){
+  if(auto.active){
+   p.x=auto.car.x;p.z=auto.car.z
+   yaw=auto.car.yaw
+   $('#place').textContent=$('#roadname').textContent
+  }
+  auto.leave()
   if(game.active){
    showMatch(false)
    if(location.hash.startsWith('#football-'))history.replaceState(null,'',field==='campus'?'#hanbom':'#pitch')
@@ -199,7 +208,19 @@ async function start(){
   $('#place').textContent=name;select.value=-1
   history.replaceState(null,'','#'+slug)
  }
+ function drive(tour=false){
+  if(auto.active||auto.pending)return
+  mode(false)
+  auto.start(p.x,p.z,yaw,tour)
+ }
+ $('#drive').onclick=()=>drive()
  const initial=()=>{
+  if(location.hash==='#drive'||location.hash==='#drive-tour'){
+   const tour=location.hash==='#drive-tour'
+   jump(0)
+   drive(tour)
+   return
+  }
   if(location.hash==='#football-campus')play('campus')
   else if(location.hash==='#football-stadium')play('stadium')
   else jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
@@ -208,20 +229,27 @@ async function start(){
  select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
-  if(game.active){mode(true);return}
+  if(game.active||auto.active){mode(true);return}
   if(walking)return
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
   land()
  }
  $('#help').onclick=()=>$('#guide').showModal()
  const compass=atlas(jump,(x,z)=>{
-  p.x=x;p.z=z;mode(false);alt=260;pitch=-1.25;yaw=0
+  mode(false);p.x=x;p.z=z;alt=260;pitch=-1.25;yaw=0
   $('#place').textContent='수원시'
   history.replaceState(null,'',location.pathname)
  })
  $('#light').onclick=()=>lighting(!evening)
  window.onkeydown=e=>{
   if(e.target.matches('select')||$('dialog[open]'))return
+  if(auto.active&&['Space','KeyR','KeyT'].includes(e.code)){
+   e.preventDefault()
+   if(e.code==='Space')keys.add(e.code)
+   if(!e.repeat&&e.code==='KeyR')auto.reset()
+   if(!e.repeat&&e.code==='KeyT')auto.toggleTour()
+   return
+  }
   if(game.active&&['Space','KeyR'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat){
@@ -252,8 +280,10 @@ async function start(){
   const d=pointers.size===2?distance():0
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
   if(pointers.size===2){
-   if(!walking&&d>0)alt=clamp(alt*d/Math.max(1,distance()),2,9500)
+   if(auto.active&&d>0)auto.zoom(d/Math.max(1,distance()))
+   else if(!walking&&d>0)alt=clamp(alt*d/Math.max(1,distance()),2,9500)
   }else{
+   if(auto.active){auto.rotate(e.clientX-old.x,e.clientY-old.y);return}
    yaw-=(e.clientX-old.x)*.004
    pitch=clamp(pitch-(e.clientY-old.y)*.004,-1.56,1.48)
   }
@@ -275,6 +305,7 @@ async function start(){
   else{p.x=x;p.z=z}
  }
  canvas.onwheel=e=>{
+  if(auto.active){auto.zoom(1+Math.sign(e.deltaY)*.11);return}
   if(walking)return
   const amount=-Math.sign(e.deltaY)*Math.max(3,alt*.14)
   move(0,amount*Math.cos(pitch));alt+=amount*Math.sin(pitch)
@@ -295,17 +326,26 @@ async function start(){
  function render(){
   const dt=Math.min(.1,clock.getDelta())
   const speed=dt*(walking?2.8:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?2.65:1)
-  if(!$('dialog[open]')){
+  const paused=!!$('dialog[open]')
+  if(paused)keys.clear()
+  if(auto.active){
+   const side=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x
+   const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
+   const state=auto.drive(paused?0:dt,paused?0:fwd,paused?0:side,keys.has('Space'),cam,evening)
+   alt=state.alt;yaw=state.yaw
+  }else if(!paused&&!auto.pending){
    const side=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x
    const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
    const length=Math.max(1,Math.hypot(side,fwd))
    move(side*speed/length,fwd*speed/length)
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
-  }else keys.clear()
-  const [lateral,forward]=local(p.x,p.z)
-  const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
-  p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z):0)
-  cam.rotation.set(pitch,yaw,0,'YXZ')
+  }
+  if(!auto.active){
+   const [lateral,forward]=local(p.x,p.z)
+   const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
+   p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z):0)
+   cam.rotation.set(pitch,yaw,0,'YXZ')
+  }
   // Preserve depth precision on the high overview without clipping at ground level.
   const near=alt>500?10:alt>80?1:.16
   if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
@@ -326,14 +366,14 @@ async function start(){
     $('#goals').animate([{transform:'scale(1.5)',color:'#fff'},{transform:'scale(1)'}],{duration:480})
    }
   }
-  compass(p,alt,yaw)
+  compass(auto.active?auto.car:p,alt,auto.active?auto.car.yaw:yaw)
   renderer.render(scene,cam)
   requestAnimationFrame(render)
  }
  render();$('#loading').remove()
  cityAssets().catch(err=>{
   console.error(err)
-  cityError=true
+  cityError=true;auto.index(null)
  })
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='로딩 실패 · WebGL 2 및 네트워크를 확인하세요'})

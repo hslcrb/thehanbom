@@ -69,3 +69,42 @@
  .playing footer div{font-size:9px}
  #actions{flex-direction:column;gap:7px}
 }
+
+#driveinfo,#cluster,#drivetools,#brake{position:fixed;z-index:2}
+#driveinfo,#cluster{background:#0b2223e0;color:white;border:1px solid #fff4;border-radius:20px;padding:14px 19px}
+#driveinfo{top:42%;left:50%;transform:translate(-50%,-50%);font-size:14px}
+#cluster{left:3%;bottom:68px;min-width:172px;font-size:13px}
+#cluster div{margin:3px 0 5px;color:#d8e2db}
+#kph{font-size:42px;color:white;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#gear{margin-left:8px;color:#cef791}
+#trip{letter-spacing:.07em;color:#dee8e5}
+#drivetools{display:flex;gap:6px;top:90px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#drivetools button{padding:8px 13px;font-size:12px;background:#0c2525df}
+#drivetools #tour{color:#d9ffae}
+#brake{display:none;background:#223531e6;border:2px solid #ffa899;color:white;touch-action:none}
+.driving section,.driving footer span{display:none}
+.driving footer:before{content:'W 가속　 S 후진　 A / D 조향　 스페이스 제동　 T 자동 주행　 R 재시작'}
+@media(pointer:coarse),(max-width:750px){
+ #drivetools{top:64px}
+ #drivetools button{font-size:11px;padding:8px 10px}
+ #cluster{bottom:auto;top:113px;font-size:11px;min-width:128px;padding:9px 13px}
+ #kph{font-size:28px}
+ #trip{font-size:10px}
+ #brake{display:block;bottom:62px;right:6%;width:68px;height:68px;font-size:16px}
+ .driving aside{bottom:146px}
+ .driving footer:before,.driving output{display:none}
+ .driving #map{width:80px;height:80px}
+ .driving #progress{top:108px}
+}
+@media(max-width:440px){
+ header{display:flex;justify-content:space-between}
+ nav button{padding:8px 6px}
+}
+@media(max-width:372px){.badge{display:none}}
+@media(max-height:500px){
+ .driving footer:before{display:none}
+ #drivetools{top:62px}
+ #cluster{top:64px;left:2%;bottom:auto;font-size:10px;min-width:102px;padding:8px}
+ #brake{bottom:38px}
+ .driving aside{bottom:115px}
+}
