@@ -64,7 +64,7 @@ function filter(){
  const sources=new Set()
  for(const card of cards){
   const titleMatch=key(card.querySelector('h2').textContent).includes(q)
-  const all=!q||titleMatch||key(card.querySelector('p').textContent).includes(q)
+  const all=!q||titleMatch||key(card.querySelector('p').textContent+' '+card.dataset.places).includes(q)
   card.style.order=q&&titleMatch?-1:0
   let matches=0
   for(const row of card.querySelectorAll('li')){
