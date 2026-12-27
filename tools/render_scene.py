@@ -77,6 +77,21 @@ scene.camera.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y')
 scene.camera.data.lens=lens
 scene.camera.data.clip_end=5000
 if Path(src).stem=='Hanbom':
+    if 'East parking' not in scene.objects:
+        place('East parking',bpy.data.cameras.new('East parking'),(46.21,-50.5,1.73),(42.43,-39.54,1.61)).data.lens=19
+    # Broad ceiling fill for the covered parking camera. Keep the same sun
+    # as the overview. The number of real fixtures is unknown.
+    for j in range(3):
+        name='Parking fill '+str(j+1)
+        if name not in scene.objects:
+            source=bpy.data.lights.new(name,'AREA')
+            source.energy=105
+            source.shape='RECTANGLE'
+            source.size=10
+            source.size_y=11.5
+            source.color=(.89,.95,1)
+            y=-20.5-j*12.7
+            place(name,source,(45,y,3.05),(45,y,0))
     # Match the vertical FOV and pose in places.js, using Blender +Y for north.
     ref_name='Aerial reference'
     camera=scene.objects.get(ref_name)

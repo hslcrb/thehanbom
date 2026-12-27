@@ -24,8 +24,8 @@ test('the camera agrees with the Blender frame at the 13 measured image landmark
   return Math.hypot((q.x+1)*320-u,(1-q.y)*213.5-v)
  }).sort((a,b)=>a-b)
  assert.equal(distances.length,13)
- assert.ok(Math.abs(distances[6]-7.532)<.02)
- assert.ok(Math.abs(distances.at(-1)-19.186)<.02)
+ assert.ok(Math.abs(distances[6]-4.873)<.02)
+ assert.ok(Math.abs(distances.at(-1)-16.27)<.02)
 })
 test('a walk fits between the relocated hall and the annex, and underneath the shade',()=>{
  for(const [a,b] of [[-68,18],[-60,43],[-49.5,33],[-46,45],[-41,54],[-9.8,47.73],[3,54.63]]){
@@ -42,10 +42,19 @@ test('school stop roof stays off the driving lane and the entrance stays walkabl
  assert.equal(blocked(29.9,65.55),true,'middle post')
  assert.equal(blocked(35.6,66.62),true,'lamp')
  assert.equal(blocked(33,63.2),true,'new fence')
+ for(const a of [39,48])for(const b of [62.5,63.8])assert.equal(blocked(a,b),true,'gate pier')
  for(let a=23;a<47;a+=.1)assert.equal(blocked(a,67.5),false)
 })
 
-test('the south bays of the east wing open to the gate between parking columns',()=>{
- for(let b=42;b<63;b+=.1)assert.equal(blocked(45,b),false,b)
- for(const p of [[43.2,52.54],[47.3,47.38],[51.38,42.2],[45,39],[39,52]])assert.equal(blocked(...p),true)
+test('the covered aisle and east footpath stay open the length of the bays',()=>{
+ for(let b=14.38;b<63;b+=.09){
+  assert.equal(blocked(45,b),false,'lane '+b)
+  assert.equal(blocked(54.87,b),b>62.72,'pavement and fence '+b)
+ }
+ for(let a=45;a<55;a+=.1)assert.equal(blocked(a,58),false,"turn to gate at "+a)
+ for(const p of [[42.26,51.9],[47.74,44.34],[53.53,36.78],[45,13],[36.08,25],[53.92,31],
+    [39.83,17.88],[50.17,22.92],[34,8],[60,63.2]])assert.equal(blocked(...p),true,p.join())
+ for(const pt of [[39.83,22.92],[50.17,17.88],[54.87,53.8],[46.21,50.5],[33.9,24]]){
+  assert.equal(blocked(...pt),false,pt.join())
+ }
 })

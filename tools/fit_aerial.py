@@ -13,8 +13,8 @@ from scipy.optimize import least_squares
 data=np.array([
  [-46,1,19.4,52,175],[-40,1,19.4,100,174],[46,1,19.4,403,159],
  [0,.72,11,272,204],[-39,-3.3,21,88,160],[40,1,19.4,389,160],
- [38,9,12.53,386,193],[38,53,12.44,558,216],[52,53,12.44,613,207],
- [38,53,3.4,558,270],[-51.4,53.43,13.87,103,304],[-40.6,54.55,12.31,232,296],
+ [36,3,11.44,386,193],[36,52.5,11.35,558,216],[55,52.5,11.35,613,207],
+ [36,52.5,3.15,558,270],[-51.4,53.43,13.87,103,304],[-40.6,54.55,12.31,232,296],
  [-50.8,12.93,13.87,35,231],
 ])
 def project(params,xyz):
@@ -37,12 +37,21 @@ def fit(points):
  print("Per-point errors (pixels)",np.round(error,2))
  return sol.x
 if __name__=='__main__':
- print('Current hall and stair')
+ print('Current east wing, hall and stair')
  pose=fit(data)
  if '--save' in sys.argv:
   path=Path(__file__).resolve().parent.parent / 'school-camera.json'
   path.write_text(json.dumps({'pose':np.round(pose,7).tolist(),'points':data.tolist()},indent=2)+'\n')
- print('Previous hall and stair, same reference points and fitting procedure')
+ print('Previous east wing, same reference points and fitting procedure')
  old=data.copy()
- old[-3:,:3]=[[-42.4,55,13.87],[-38,55,12.14],[-42.4,15,13.87]]
+ old[6:10,:3]=[[38,9,12.53],[38,53,12.44],[52,53,12.44],[38,53,3.4]]
  fit(old)
+
+ # Independent pose from the nine landmarks outside the east wing.
+ other=np.r_[0:6,10:13]
+ print('Camera using only the main building and west hall')
+ camera=fit(data[other])
+ for label,ref in [('Previous',old),('Current',data)]:
+  held=ref[6:10]
+  error=np.linalg.norm(project(camera,held)-held[:,3:],axis=1)
+  print(label,'east wing mean error with that camera:',np.mean(error))

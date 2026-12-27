@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync,readFileSync} from 'node:fs'
-import {Box3,Scene,Texture,TextureLoader,Vector3} from 'three'
+import {Raycaster,Box3,Scene,Texture,TextureLoader,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {terrain,elevation,city} from '../city.js'
 import {spots} from '../places.js'
@@ -62,6 +62,28 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
   }
  }))
  const {scene}=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
+ if(file==='campus.glb'){
+  scene.updateMatrixWorld()
+  const hit=(x,h,z,dx,dy,dz)=>{
+   const ray=new Raycaster(new Vector3(x,h,z),new Vector3(dx,dy,dz))
+   return ray.intersectObject(scene)[0]
+  }
+  // Check the delivered mesh as well as the separate game collision tests.
+  const aisle=hit(45,1.73,61,0,0,-1)
+  assert.ok(aisle.distance>46&&aisle.distance<48)
+  assert.ok(hit(54.87,1.73,60,0,0,-1).distance>45)
+  for(const [x,mat] of [[39,'Ceiling'],[45,'Soffit'],[54.55,'Chequer']]){
+   const cell=hit(x,1.73,19.1,0,1,0)
+   assert.ok(Math.abs(cell.point.y-3.15)<.005)
+   assert.equal(cell.object.material.name,mat)
+   assert.ok(cell.object.material.map)
+  }
+  for(const x of [36.47,42.26,47.74,53.53]){
+   const column=hit(x,.61,53.5,0,0,-1)
+   assert.equal(column.object.material.name,'Hazard')
+   assert.ok(column.object.material.map)
+  }
+ }
  let textured=false
  scene.traverse(node=>{
   if(!node.isMesh)return

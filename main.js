@@ -1,3 +1,5 @@
+import {corner,cornerBlocked} from './corner.js'
+import {parking} from './parking.js'
 import {farmland} from './farmland.js'
 import {traffic} from './traffic.js'
 import {railway,railwayClear} from './tracks.js'
@@ -153,11 +155,13 @@ async function start(){
  const parcels=parcelAtlas()
  const roads=streets(parcels)
  place(model,school)
+ buildings.push(corner(scene,height,low))
+ parking(model.scene)
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
  const fields=farmland(scene,height,low)
- const blocked=(x,z)=>landmarkCollision(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>landmarkCollision(x,z)||cornerBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  const cars=traffic(scene,height,low,blocked)
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
@@ -200,7 +204,7 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||cornerBlocked(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&!bus.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false

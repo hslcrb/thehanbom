@@ -73,6 +73,23 @@ export function keepClear(x,z){
  return palaceFootprint([1,x,z])||Math.hypot(x-gate.x,z-gate.z)<36||Math.hypot(x-stadium.x,z-stadium.z)<150
 }
 
+// Bay numbers count from the north wall. Parked cars are illustrative.
+export const parked=[
+ [39.83,1,0],[39.83,2,2],[39.83,5,0],[39.83,6,4],[39.83,7,1],
+ [50.17,3,5],[50.17,4,4],[50.17,6,0],[50.17,8,3],[50.17,9,7],[50.17,11,3]
+].map(([a,i,tint])=>({a,b:14.1+2.52*(i+.5),tint}))
+
+function annexBlocked(a,b){
+ if(a<33.62||a>55.44||b<1||b>52.72)return false
+ if(b<14.26)return a>35.78||(a>33.68&&b>4.5&&b<10.62)
+ if(Math.abs(a-36.08)<.23||Math.abs(a-53.92)<.23)return true
+ const row=(b-14.1)/7.56
+ if(Math.abs(row-Math.round(row))<.066&&
+   [36.47,42.26,47.74,53.53].some(x=>Math.abs(a-x)<.48))return true
+ if(parked.some(car=>Math.abs(car.a-a)<2.4&&Math.abs(car.b-b)<1.14))return true
+ return Math.abs(Math.abs(a-45.5)-9.69)<.22&&[29.2,45.96,51.8].some(y=>Math.abs(y-b)<.23)
+}
+
 export function landmarkCollision(x,z){
  const dx=x-stadium.x,dz=z-stadium.z
  if(Math.abs(dx)<130&&Math.abs(dz)<130){
@@ -94,14 +111,12 @@ export function landmarkCollision(x,z){
  const hall=hallX> -69.98&&hallX< -50.94&&b>12.83&&b<53.9
  const annex=a> -49.29&&a< -40.35&&b>40.62&&b<54.78
  const lockers=hallX> -51.14&&hallX< -48.62&&b>15.1&&b<41.8
- const parkingColumn=[43.2,47.3,51.38].some(x=>Math.abs(x-a)<.43)&&
-   [42.2,47.38,52.54].some(z=>Math.abs(z-b)<.45)
- const eastWing=a>37.5&&a<=52.5&&b>8&&b<53.24&&(b<41.24||a<42.38||parkingColumn)
  const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
  return hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
  (Math.abs(a)<6&&b<4&&b>0)||
- eastWing||
- (Math.abs(b-63.2)<.48&&a>=-55&&a<=55&&(a<40||a>47))||
+ annexBlocked(a,b)||
+ (Math.abs(b-63.2)<.93&&Math.abs(Math.abs(a-43.5)-4.5)<.94)||
+ (Math.abs(b-63.2)<.48&&a>=-55&&a<=61.5&&(a<40||a>47))||
  (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
  (Math.abs(b-65.55)<.23&&Math.abs((a-29.9)/3.25-Math.round((a-29.9)/3.25))<.072&&Math.abs(a-29.9)<3.49)||
  (Math.hypot(a-35.6,b-66.62)<.24)||
