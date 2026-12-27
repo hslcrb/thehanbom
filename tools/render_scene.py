@@ -14,6 +14,8 @@ poses = {
     'Hanbom': ((-26,-114,31),(0,-12,8),37),
     'Stadium': ((188,-279,245),(0,0,14),28),
     'CityHall': ((-84,-110,45),(-3,10,14),34.6),
+    'Gwonseon': ((-7,-191,54),(15,-42,10),32),
+    'Bus88': ((10.2,11.6,4.2),(0,.6,1.49),37),
     'Hwaseo': ((-225,-315,94),(0,0,60),31),
     'Tapdong': ((-17,13,74),(-21,-134,9),27),
     'Station': ((277,322,182),(-15,15,10),31),
@@ -87,7 +89,7 @@ if Path(src).stem=='Hanbom':
     camera.data.sensor_fit='VERTICAL'
     camera.data.sensor_height=24
     camera.data.lens=12/tan(radians(vertical/2))
-if Path(src).stem in ('Tapdong','Hwaseo') and 'Forecourts' not in scene.objects:
+if Path(src).stem in ('Tapdong','Hwaseo','Bus88') and 'Forecourts' not in scene.objects:
     # The embedded city uses terrain. Supply a ground plane for F12 renders
     # in the standalone file, below the parking stripes.
     bpy.ops.mesh.primitive_plane_add(size=2,location=(-22,-135,0))
@@ -97,6 +99,9 @@ if Path(src).stem in ('Tapdong','Hwaseo') and 'Forecourts' not in scene.objects:
     if Path(src).stem=='Hwaseo':
         slab.scale=(230,230,1)
         slab.location=(0,0,0)
+    if Path(src).stem=='Bus88':
+        slab.scale=(32,32,1)
+        slab.location=(0,0,-.002)
     paving=bpy.data.materials.new('Paving')
     paving.use_nodes=True
     tree=paving.node_tree
