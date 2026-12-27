@@ -1,23 +1,40 @@
-// Distribute the editable scenes without loading them into a play session.
-// Only the named models, local screenshots, documentation and camera setup ship.
+// Distribute editable scenes independently from web gameplay. Only named assets ship.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { zipSync } from 'three/addons/libs/fflate.module.js'
 
-const files = [
-  'tools/Hanbom.blend', 'tools/Stadium.blend', 'tools/Palace.blend', 'tools/Paldalmun.blend',
-  'tools/Station.blend', 'tools/Vehicle.blend',
-  'tools/render_scene.py', 'tools/fit_aerial.py', 'school-camera.json', 'DEVLOG.md', 'README.md',
-  ...['station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water'].map(n => 'docs/'+n+'.md'),
-  ...['aerial','north','driving','station','hall','hanbom','front','paldalmun','haenggung','bigbird','gwanggyo'].map(n => 'docs/views/'+n+'.jpg')
-]
-const entries = Object.fromEntries(files.map(path => ['hanbom-blender/'+path, readFileSync(path)]))
-// Blender sources are already compressed. Fix the ZIP timestamp so local
-// builds and Workers Builds have identical digests independent of timezone.
-const zip = zipSync(entries, {level:0, mtime:new Date(1980,0,1)})
-if (zip.length > 25 * 1024 * 1024) throw Error('Blender archive exceeds Workers static asset limit')
+const models = names => names.map(n => 'tools/'+n+'.blend')
+const docs = names => names.map(n => 'docs/'+n+'.md')
+const views = names => names.map(n => 'docs/views/'+n+'.jpg')
+const bundles = {
+  'hanbom-blender': [
+    ...models(['Hanbom','Stadium','Palace','Paldalmun','Station','Vehicle']),
+    'tools/render_scene.py', 'tools/fit_aerial.py', 'school-camera.json', 'DEVLOG.md', 'README.md',
+    ...docs(['station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water']),
+    ...views(['aerial','north','driving','station','hall','front','paldalmun','haenggung','bigbird','gwanggyo'])
+  ],
+  'suwon-blender': [
+    ...models(['CityHall','Tapdong']),
+    'tools/render_scene.py',
+    ...docs(['cityhall','tapdong']),
+    ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop'])
+  ]
+}
+
 mkdirSync('dist/downloads', {recursive:true})
-writeFileSync('dist/downloads/hanbom-blender.zip', zip)
-const digest = createHash('sha256').update(zip).digest('hex')
-writeFileSync('dist/downloads/SHA256SUMS', digest+'  hanbom-blender.zip\n')
-console.log('Blender source archive', zip.length, 'bytes', digest)
+const checksums = []
+for (const [name, files] of Object.entries(bundles)) {
+  const entries = Object.fromEntries(files.map(path => {
+    // Blender sources and JPEGs are already compressed.
+    const level = /\.(blend|jpg)$/.test(path) ? 0 : 6
+    return [name+'/'+path,[readFileSync(path),{level}]]
+  }))
+  // ZIP dates are local civil times. Keep the same bytes in every time zone.
+  const zip = zipSync(entries, {mtime:new Date(1980,0,1)})
+  if (zip.length > 25 * 1024 * 1024) throw Error(name+' exceeds Workers static asset limit')
+  writeFileSync('dist/downloads/'+name+'.zip', zip)
+  const digest = createHash('sha256').update(zip).digest('hex')
+  checksums.push(digest+'  '+name+'.zip')
+  console.log(name, zip.length, 'bytes', digest)
+}
+writeFileSync('dist/downloads/SHA256SUMS', checksums.join('\n')+'\n')

@@ -1,5 +1,13 @@
 # 한봄고 맞은편 공공시설 네 곳
 
+| [학교 운동장](https://twin.thehanbom.rhee.life/#south) | [학교 앞 정류장](https://twin.thehanbom.rhee.life/#school-stop) |
+|---|---|
+| ![운동장 차양과 건너편 탑동](views/south.jpg) | ![정류장과 교문](views/school-stop.jpg) |
+| [서수원우체국](https://twin.thehanbom.rhee.life/#post-office) | [기후변화체험교육관](https://twin.thehanbom.rhee.life/#dodream) |
+| ![우체국 앞마당](views/post-office.jpg) | ![두드림](views/dodream.jpg) |
+
+위 이미지는 웹 탐방의 실행 화면이다.
+
 [한봄고 운동장에서 남쪽을 본 사진](https://blog.naver.com/pgj5987/222411569454)에서 왼쪽의 우체국과 무대 지붕 위로 보이는 한국전력 건물을 확인했다. 두 건물의 방향과 창 배열을 가까이서 찍은 사진과 대조했다. 아래 표의 지도 링크는 각 건물의 바닥 외곽선이다. 원본 지도 자료는 [© OpenStreetMap 기여자, ODbL 1.0](https://www.openstreetmap.org/copyright)에서 왔다.
 
 | 시설과 지도 | 사진으로 확인한 형태 | 모델에서 추정한 부분 |

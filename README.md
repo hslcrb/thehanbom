@@ -18,6 +18,8 @@
 | [수원역과 AK플라자](https://twin.thehanbom.rhee.life/#station) | [수원역 대합실](https://twin.thehanbom.rhee.life/#station-hall) |
 | ![수원역 전경](docs/views/station.jpg) | ![수원역 대합실과 채광창](docs/views/hall.jpg) |
 
+[수원시청 정문](https://twin.thehanbom.rhee.life/#city-hall-gate)에서 현판 쪽으로 걸으면 본관 입구에 닿는다. [운동장 남측](https://twin.thehanbom.rhee.life/#south)에서는 흰색 차양 너머로 서수원우체국과 한국전력공사를 볼 수 있다. [학교 앞 정류장](https://twin.thehanbom.rhee.life/#school-stop)에서 교문을 통과하면 동관 아래의 주차 공간까지 걸을 수 있다.
+
 [수원역 광장](https://twin.thehanbom.rhee.life/#station-plaza)에서 중앙 계단 방향으로 걸으면 대합실로 들어갈 수 있다.
 
 ## 조작
@@ -26,7 +28,7 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 21개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 26개 시점이 있다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 사진이 실린 페이지를 새 탭에서 열거나 해당 시점으로 이동한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [운전](docs/driving.md) | W 가속, S 감속과 후진, A/D 조향, 스페이스 제동, T 한봄고 자동 주행, R 출발점 복귀 |
@@ -36,11 +38,11 @@
 
 수원시 경계를 포함한 20.48km × 20.48km 영역에 OpenStreetMap의 도로와 건물, 40m 간격 고도, 10m 위성 영상과 토지 피복 분류를 결합했다. 광역 데이터의 건물 윤곽 55,910개 중 첫 꼭짓점이 수원시 안에 있는 것은 37,081개다. 수원시 전체 건물의 공식 집계가 아니며, 전용 모델 주변의 겹치는 윤곽은 표시하지 않는다.
 
-한봄고, 수원역, 화성행궁, 팔달문, 수원월드컵경기장은 사진과 지도를 참고해 Blender로 만들었다. 시내 일반 건물은 지도에서 얻은 윤곽에 추정 높이와 용도별 재질을 적용했다. 사진 연도와 자료 해상도가 서로 달라 현재 상태와 다를 수 있다. 실내 탐방은 수원역 중앙 대합실에 한정된다. 플레이어가 운전하는 차량 외의 교통과 보행자는 구현하지 않았다. [도로 시설과 신호](docs/crossings.md), 날씨와 식생은 일부 추정하거나 연출했다.
+한봄고, 학교 건너편 탑동의 공공건물 4곳, 수원역, 수원시청, 화성행궁, 팔달문, 수원월드컵경기장은 사진과 지도를 참고해 Blender로 만들었다. 시내 일반 건물은 지도에서 얻은 윤곽에 추정 높이와 용도별 재질을 적용했다. 사진 연도와 자료 해상도가 서로 달라 현재 상태와 다를 수 있다. 실내 탐방은 수원역 중앙 대합실에 한정된다. 플레이어가 운전하는 차량 외의 교통과 보행자는 구현하지 않았다. [도로 시설과 신호](docs/crossings.md), 날씨와 식생은 일부 추정하거나 연출했다.
 
 ## 개발 환경과 Blender
 
-[**Blender 원본 6개와 제작기 다운로드**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
+[**한봄고·수원역 등 원본 6개와 제작기**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [**수원시청과 탑동 원본 2개**](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
 
 ZIP 안의 `tools` 폴더에서 원하는 장면을 열고 F12를 눌러 렌더링한다. 각 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다. [Blender에서 항공사진 구도 열기](DEVLOG.md#17--항공사진과-시점-대조)를 참고한다.
 
@@ -60,6 +62,8 @@ npm run dev
 | [Palace.blend](tools/Palace.blend) | [화성행궁](docs/palace.md) |
 | [Paldalmun.blend](tools/Paldalmun.blend) | [팔달문](docs/paldal.md) |
 | [Station.blend](tools/Station.blend) | [수원역](docs/station.md) |
+| [CityHall.blend](tools/CityHall.blend) | [수원시청과 광장](docs/cityhall.md) |
+| [Tapdong.blend](tools/Tapdong.blend) | [탑동 공공건물 4곳](docs/tapdong.md) |
 | [Vehicle.blend](tools/Vehicle.blend) | [주행 차량](docs/vehicle.md) |
 | [Stadium.blend](tools/Stadium.blend) | [수원월드컵경기장](docs/stadium.md) |
 
