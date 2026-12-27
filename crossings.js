@@ -55,7 +55,7 @@ function fixture(kind) {
 
 // Each nearby group has its own pair of road axes. Average angles modulo
 // a quarter-turn, so a diagonal junction does not straddle a compass bin.
-function signalAxes(rows) {
+export function signalAxes(rows) {
   const axes=new Map(), unseen=new Set(rows)
   for(const first of rows) {
     if(!unseen.delete(first)) continue
@@ -78,7 +78,7 @@ function signalAxes(rows) {
 
 // Simulated seconds only. Lens 1 is red, 2 is amber, 3 is green.
 // The third physical lens is reserved for a turn arrow and stays dark.
-function litLens(seconds) {
+export function litLens(seconds) {
   const t=seconds%42
   return t<16?3:t<19?2:1
 }
