@@ -118,36 +118,232 @@ for s in [-1,1]:
     for i in (9.76,12.31,15.29):
         flag(s*i,-4,5.55)
 
-# A new blue dragon motif on painted planks. The source is a serpentine
-# centreline with layered scales, antlers and two rows of curling clouds.
-for i in range(14):
-    box('emerald' if i%2 else 'turquoise',0,(i-6.5)*.184,3.952,2.57,.182,.04)
-def dot(m,x,y,z,r):
-    for i in range(10):
-        face(m,[(x,y,z)]+[(x+r*cos(a*pi/5),y+r*sin(a*pi/5),z) for a in [i,i+1]])
-for i in range(7):
-    for y in (-1,1):
-        x=(i-3)*.35
-        dot('indigo',x,y*(1.04+.07*cos(i)),3.947,.179)
-        dot('turquoise',x,y*(1.04+.07*cos(i)),3.944,.156)
-        dot('red' if i%2 else 'ivory',x,y*(1.04+.07*cos(i)),3.942,.084)
-for i in range(69):
-    t=i/68
-    x,y,z=-.93+1.81*t,.63*sin(t*2.77*pi),3.939-t*.033
-    for r,m in [(.15,'gold'),(.13,'indigo'),(.082,'blue'),(.041,'turquoise')]:
-        dot(m,x,y,z-r**-1*.000019,r*(.51+.49*t))
-    if i%2==0:dot('red',x,y-.13,z-.002,.026)
-for s in [-1,1]:
-    for i in range(5):
-        beam('gold',(.8+s*.109,.38+i*.111,3.883),
-             (.8+s*(.18+i*.035),.47+i*.113,3.88),.023)
-dot('gold',.8,.33,3.88,.24)
-dot('blue',.8,.33,3.876,.216)
-for s in [-1,1]:
-    dot('ivory',.8+s*.103,.31,3.87,.078)
-    dot('dark',.8+s*.1,.298,3.866,.04)
-dot('red',.8,.117,3.86,.14)
-dot('gold',.8,-.19,3.86,.121)
+# A new blue dragon motif on painted planks. Its axial curves, scales, plumage,
+# five-colour clouds and brush wear are drawn locally, without a photo texture.
+def blue_dragon(filename):
+    from math import cos,sin,pi
+    import numpy as np
+    from PIL import Image,ImageDraw
+    seed=np.random.default_rng(1796)
+    art=Image.new('RGB',(2400,2400),'#17896d')
+    d=ImageDraw.Draw(art)
+    ink='#202631'
+    cream='#ffdfab'
+    cinnabar='#a33715'
+    def point(p):
+        return tuple(round(2*q) for q in p)
+    def poly(points,paint,edge=ink,w=1):
+        pts=list(map(point,points))
+        d.polygon(pts,paint)
+        if edge:d.line(pts+pts[:1],edge,round(w*2),joint='curve')
+    def spot(x,y,r,paint,edge=ink):
+        d.ellipse([point((x-r,y-r)),point((x+r,y+r))],paint,edge,3)
+    def curve(points):
+        # Catmull-Rom interpolant, also used for variable-width limbs.
+        p=np.array([points[0],*points,points[-1]],float)
+        t=np.arange(18)[:,None]/18
+        q=[b+.5*t*((c-a)+t*(2*a-5*b+4*c-e+t*(3*b-a-3*c+e)))
+           for a,b,c,e in zip(p,p[1:],p[2:],p[3:])]
+        return np.vstack([*q,p[-1]])
+    def stroke(points,c,w):
+        d.line(list(map(point,curve(points))),c,round(2*w),joint='curve')
+    def flame(points,rim=ink,colour='#db5725',inside='#f7ce8d',width=12):
+        q=curve(points)
+        for k,c in enumerate((rim,colour,inside)):
+            for i,(a,b) in enumerate(zip(q,q[1:])):
+                r=(1-i/len(q))**.67*width*(1-.37*k)
+                d.line([point(a),point(b)],c,max(1,round(2*r)))
+    # Clouds range from tightly wound dark blue spirals to large orange lobes.
+    def cloud(x,y,r,style):
+        edge,low,mid,hi=[
+            ('#192543','#162559','#224d9a','#4e93bf'),
+            ('#193932','#136756','#18a686','#63e4ce'),
+            ('#57281b','#983612','#e16d26','#ffb56a'),
+            ('#64381c','#a26923','#e1a231','#ffd77a')
+        ][style]
+        for a,b,k in [(-1,.2,.83),(-.4,-.82,.69),(.74,-.49,.76),(.64,.52,.75),(0,0,.99)]:
+            u=x+a*r
+            v=y+b*r
+            for f,c in ((1,edge),(.937,low),(.82,mid)):
+                spot(u,v,r*k*f,c,None)
+            q=[(u+cos(t)*(1-t/11)*r*k*.83,v+sin(t)*(1-t/11)*r*k*.83) for t in np.arange(.0,10,.093)]
+            for offset,c,w in [(0,edge,.096),(-.058,hi,.055)]:
+                d.line([point((px,py+offset*r)) for px,py in q],c,round(r*w*2))
+    for c in [(469,346,49,3),(596,989,57,1),(63,99,80,1),(904,103,108,0),(594,65,81,2),
+              (33,534,87,3),(274,679,106,1),(1114,741,112,2),
+              (25,915,104,0),(776,565,83,3),(1100,342,74,1),
+              (571,1249,121,0),(824,1119,85,1),(829,904,69,0)]:
+        cloud(*c)
+
+    def scales(path,rows=7,belly=True):
+        # Lay scales by travelled distance, so a bend does not stretch the pattern.
+        q=curve(path)
+        lengths=np.r_[0,np.linalg.norm(np.diff(q[:,:2],axis=0),axis=1).cumsum()]
+        def sample(s):
+            return np.array([np.interp(s,lengths,c) for c in q.T])
+        L=lengths[-1]
+        for k,col in [(1.04,ink),(1.,'#123f77')]:
+            axis=np.gradient(q[:,:2],axis=0)
+            edge=np.stack([-axis[:,1],axis[:,0]],axis=1)
+            edge*=q[:,2:]*k/np.linalg.norm(edge,axis=1)[:,None]
+            l,r=q[:,:2]-edge,q[:,:2]+edge
+            for a,b,c,e in zip(l,l[1:],r,r[1:]):
+                poly([a,b,e,c],col,None)
+        s=0
+        j=0
+        while s<L:
+            x,y,r=sample(s)
+            dx,dy=(sample(min(s+3,L))-sample(max(0,s-3)))[:2]
+            a,b=dx/np.hypot(dx,dy),dy/np.hypot(dx,dy)
+            def at(f,g):
+                return x+r*(a*f-b*g),y+r*(b*f+a*g)
+            if belly:
+                # Striped belly, jade edging and red dorsal spines.
+                for v,c in [(-.9,cream if j%2 else '#953f27'),(-.723,'#298779')]:
+                    poly([at(-.196,v-.104),at(.116,v-.094),at(.211,v+.145),at(-.115,v+.139)],c)
+                poly([at(.21,.782),at(-.136,.919),at(-.44,1.29),at(-.02,1.054),at(.2,1.)],
+                     '#b64319',ink,1.2)
+            step=(1.56 if belly else 1.92)/rows
+            for i in range(rows):
+                g=(-.675 if belly else -.925)+step*(i+.5)
+                k=.098*(i%2)
+                def sh(f,p):
+                    return at(k+f,g+p*step)
+                poly([sh(.15,.59),sh(-.079,.61),sh(-.166,.4),sh(-.21,0),
+                      sh(-.166,-.4),sh(-.079,-.61),sh(.15,-.59)],'#66bad1','#182f57')
+                col=('#14459c','#1d60c9','#246dd8','#193985')[int(seed.integers(4))]
+                poly([sh(.19,.52),sh(-.068,.52),sh(-.158,.15),sh(-.13,-.27),sh(-.055,-.48),sh(.19,-.43)],col,None)
+                poly([sh(-.12,-.33),sh(-.014,-.36),sh(-.076,.18)],'#62c1ea',None)
+            s+=max(2.7,r*.207)
+            j+=1
+
+    # Tail folds around the smaller cloud. The rear and front paws pass behind
+    # different turns of the body. White claws and red streamers echo the eaves.
+    def paw(path,heading):
+        scales(path,4,False)
+        x,y,r=path[-1]
+        for i in range(-2,3):
+            a=heading+i*.55
+            def p(f,g):
+                return (x+r*(f*cos(a)-g*sin(a)),y+r*(g*cos(a)+f*sin(a)))
+            poly([p(.52,-.21),p(1.45,-.27),p(2.21,.44),p(1.26,.216),p(.68,.23)],
+                 '#f8eacf',ink,1.5)
+            stroke([p(.6,0),p(1.3,-.08),p(2.,.32)],'#a3ad9e',2)
+        spot(x,y,r*.76,'#21549f')
+        for k in range(7):
+            spot(x+r*.49*cos(k*.9),y+r*.47*sin(k*.9),r*.23,'#3093d0')
+        spot(x-3,y-5,r*.33,'#3093d0')
+    scales([(1022,1083,6),(973,1010,18),(834,885,28),(728,908,32),
+            (785,980,34),(919,966,39),(965,866,47),(880,804,45),(684,783,46)],5)
+    for j in range(-3,4):
+        flame([(949+j*7,1015-j*6),(988+j*7,1037-j*10),(1039+j*9,1103-j*15)],ink,'#94aea9',cream,12)
+    paw([(733,378,41),(842,415,36),(888,500,30),(932,515,35)],1.1)
+    paw([(683,596,49),(534,572,37),(565,458,35)],-2.1)
+    scales([(538,481,62),(652,553,57),(694,766,47),(807,751,52),(1011,564,58),(1034,446,54),(944,401,59),
+            (691,422,63),(574,288,82),(392,127,85),(247,191,90),(235,385,90)])
+    paw([(208,321,57),(341,515,42),(429,441,42),(513,474,39)],.22)
+    paw([(203,209,45),(94,294,37),(183,470,30),(121,514,33)],2.14)
+    scales([(221,343,89),(235,385,90),(301,517,87),(517,555,82),(624,470,83),(638,248,85),
+            (745,198,79),(793,301,81),(696,482,84),(474,627,79),(359,704,73),(394,841,69)])
+    for q in [[(350,568),(283,507),(273,462),(72,276)],[(497,621),(549,553),(598,550),(763,454)],
+              [(805,738),(727,759),(684,739),(603,691)],[(723,302),(663,295),(647,239),(615,53)]]:
+        flame(q,width=22)
+        x,y=q[0]
+        spot(x,y,18,'#a73818')
+        spot(x+1,y+1,12,'#ec823b')
+
+    # Head in profile, with paired golden eyes, antlers, a vermilion pearl and
+    # fine tapering streamers. The drawing uses original brush contours.
+    for k in range(2):
+        x=375+k*99
+        q=[(x,852),(x-51,738),(x-129,703),(x-194,532)]
+        flame(q,ink,'#ba4f19','#f1ba6e',29)
+        flame([q[1],(x+3,663),(x-19,598)],ink,'#e4863d',cream,16)
+    for j in range(61):
+        a=j/60
+        x=314+145*sin(a*pi)
+        y=801+a*199
+        flame([(x,y),(x+81+23*cos(30*a),y+46),(568-360*a+37*sin(14*a),931+a*180),
+                   (555-380*a+48*cos(a*14),967+a*200+58*sin(18*a))],
+                  '#19382b','#208474','#91d4a1',13)
+    scales([(366,735,59),(373,776,61),(402,844,85),(350,898,104),(241,929,64)],7,False)
+    for i in range(11):
+        x=344-8*i
+        flame([(x,789+5*i),(x+65,737+7*i),(x+125,720+12*i),(x+184,711+9*i)],
+              '#472c23','#de563c',cream,11)
+    poly([(170,969),(252,899),(403,948),(346,986),(231,1051),(132,1021)],'#b44624',ink,4)
+    poly([(173,969),(247,925),(365,948),(221,1006)],'#64221d')
+    for j in range(7):
+        x=191+21*j
+        poly([(x,957-j*3),(x+16,951-j*3),(x+7,982-j*6)],'#f1daae')
+        poly([(x+17,1016-j*9),(x+33,1004-j*9),(x+11,988-j*9)],'#e5d6ae')
+    for j in range(10):
+        sweep=6*j
+        stroke([(172,1003),(227,1040+sweep*.2),(383,952+sweep),(489,903+sweep)],
+               (cream,'#8b4121','#a65a23')[j%3],4)
+    for x,y,r in [(292,852,37),(395,903,42)]:
+        for a,c in [(1.12,'#42281b'),(.97,'#d88b23'),(.75,'#f4cb5c')]:
+            spot(x,y,r*a,c,None)
+        spot(x-r*.34,y-r*.05,r*.27,ink)
+        spot(x-r*.39,y-r*.10,r*.109,'#fff6c8',None)
+        for i in range(4):
+            flame([(x-r,y-r*.27),(x,y-r*1.25),(x+75,y-46-i*15),(x+123,y-115+i*7)],
+                  ink,'#3f9985','#8ec49d',13)
+        for k in range(9):
+            a=.17+k*.28
+            stroke([(x+.78*r*cos(a),y+.78*r*sin(a)), (x+.97*r*cos(a),y+.97*r*sin(a))],'#80231d',2)
+    for i in range(7):
+        flame([(326+i*3,917),(418,939+3*i),(461+i*16,922+8*i),(498+i*14,843+9*i)],
+              ink,'#e3f0cb','#cee79d',9)
+    for x,y in [(210,918),(253,902)]:
+        spot(x,y,44,cinnabar)
+        spot(x+3,y-2,39,'#f48642')
+        stroke([(x+7,y-28),(x+24,y-7),(x+17,y+11),(x-8,y+19),(x+1,y+3)],'#92371f',9)
+        stroke([(x-23,y-5),(x-20,y-22),(x-2,y-23)],'#f9c965',8)
+    for j in range(2):
+        flame([(201,909),(122,881+j*106),(136,753+j*266),(216,675+j*445)],ink,'#d57241',cream,12)
+    for i in range(7):
+        x=110+19*i
+        flame([(154,1006),(x,1015+i*9),(x-82,1082+i*7)],ink,'#e6471a','#fcc55f',14)
+    spot(137,1023,42,cinnabar)
+    spot(139,1019,36,'#ff932b',None)
+    spot(131,1008,12,'#ffe59c',None)
+
+    # Age the pigments with grain along the planks, worn board edges and dry brush.
+    n=1408
+    def field(nx,ny):
+        a=seed.standard_normal((ny,nx)).astype('f')
+        return np.asarray(Image.fromarray(a).resize((n,n),3))
+    img=np.asarray(art.resize((n,n),1),float)
+    # The slight meander of a painted line across weathered wood.
+    y,x=np.indices((n,n))
+    img=img[np.clip(y+(field(143,131)*1.6).astype(int),0,n-1),
+            np.clip(x+(field(127,106)*1.45).astype(int),0,n-1)]
+    a=field(12,13)*.072+field(42,66)*.067+field(15,n)*.052+field(n,n)*.081
+    flecks=np.clip(field(318,337)*.58+field(n,n)*.55-1.08,0,.81)
+    painted=img*(1+a[:,:,None])+flecks[:,:,None]*[106,80,43]
+    result=Image.fromarray(np.clip(painted,0,255).astype('uint8'))
+    result.resize((1280,1280),1).save(filename,quality=89,subsampling=1,optimize=True)
+
+# Use system Python for Pillow, then pack the original JPEG into the .blend.
+import tempfile,inspect,subprocess
+with tempfile.TemporaryDirectory() as tmp:
+    path=os.path.join(tmp,'Cheongnyong.jpg')
+    subprocess.run(['python3','-',path],text=True,check=True,
+                   input=inspect.getsource(blue_dragon)+'\nimport sys\nblue_dragon(sys.argv[1])')
+    mural=bpy.data.images.load(path)
+    mural.pack()
+material('Cheongnyong','ffffff',mural)
+palette[:]=materials
+# Image left faces south from the east-dragon camera. The stone vault clips
+# the ceiling beyond 1.18 m from its axis. Each board has a narrow dark joint.
+box('wood',0,0,3.967,2.55,2.57,.032)
+for i in range(13):
+    y0=-1.28+2.56*i/13
+    y1=y0+2.56/13-.004
+    h=3.949+.0025*cos(i*2.4)
+    face('Cheongnyong',[(1.183,y0,h),(-1.183,y0,h),(-1.183,y1,h),(1.183,y1,h)],
+         0,9*i/13,(9,9/13))
 
 box('gold',0,-4.73,7.61,3.48,.19,.98)
 box('black',0,-4.79,7.65,3.38,.16,.9)
