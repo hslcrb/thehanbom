@@ -14,10 +14,10 @@ const bundles = {
     ...views(['aerial','north','driving','station','hall','front','paldalmun','haenggung','bigbird','gwanggyo'])
   ],
   'suwon-blender': [
-    ...models(['CityHall','Tapdong']),
+    ...models(['CityHall','Tapdong','Hwaseo']),
     'tools/render_scene.py',
-    ...docs(['cityhall','tapdong']),
-    ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop'])
+    ...docs(['cityhall','tapdong','hwaseo','infill']),
+    ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop','hwaseo','jidong'])
   ]
 }
 

@@ -169,3 +169,28 @@ Blender에서는 Hanbom.blend를 열고 오른쪽 위 아웃라이너에서 **Ae
 [수원시청](https://github.com/hslcrb/thehanbom/blob/main/docs/cityhall.md)의 본관과 별관은 기존 지도에 독립된 건물 태그가 없어 자동 생성에서 빠졌었다. 건물 외곽선과 여러 방향에서 본 사진으로 별관, 정문, 진입로와 조경을 만들었다. 정문에서 청사 현관 앞까지 약 49m를 걸을 수 있고 실내는 연결하지 않았다.
 
 [한봄고와 주요 장소 6개 장면](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip)과 [탑동·수원시청 2개 장면](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip)을 분리해 각각 Workers의 정적 파일 제한인 25MiB 이내로 만들었다. 두 파일과 [검증값](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)을 같은 디렉터리에 저장한 뒤 `sha256sum -c SHA256SUMS`로 온전하게 받았는지 검사할 수 있다.
+
+## 20 · 지도에 있는 층수로 창문 줄 맞추기
+
+도시 외벽에서 층수를 높이 ÷ 3.15m로 계산하니, 지도에서 18층으로 표기한 48m 아파트에 창이 15줄만 보였다. 지도 자료를 다시 읽어 미터 높이와 지상층 수를 별도로 처리했다. 25층처럼 단위가 있는 표기도 읽고, 한 윤곽에 여러 동의 층수가 함께 적힌 경우에는 단일 층수를 지정하지 않았다. 높이가 유효하고 층수를 읽기 어려운 경우에는 미터 높이를 유지한다.
+
+| 20.48km 사각형 안 기존 건물 윤곽 55,910개 | 윤곽 수 |
+|---|---:|
+| 높이와 단일 지상층 수가 모두 있음 | 8,585 |
+| 높이만 있음 | 38 |
+| 단일 지상층 수만 있음 | 2,080 |
+| 둘 다 유효한 값이 없음 | 45,207 |
+
+단일 지상층 수 10,665개 중 7,831개가 높이에서 역산한 층수와 달랐다. 최초 꼭짓점이 수원시 경계 안에 있는 37,081개로 좁히면 층수는 4,470개, 미터 높이는 3,561개에 있다. 지도 태그가 현재의 건축물대장이나 실측값과 일치하는지는 확인하지 못했다.
+
+`tools/map.py`가 `public/suwon.json`과 같은 순서로 `public/storeys.bin`을 만든다. 한 행당 한 바이트이며 최상위 비트는 유효한 높이 표기, 나머지 7비트는 지상층 수를 나타낸다. 0은 단일 층수 자료가 없음을 뜻한다. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+수원 아파트 외관·전경 관련 이미지 후보 192건에서 [화서역](https://blog.naver.com/hs01e/224485479091), [정자동](https://blog.naver.com/tack2080/221768701186), [호매실동과 금곡동](https://blog.naver.com/present-today/223395194735) 사진을 비교했다. [화서역 파크푸르지오](https://github.com/hslcrb/thehanbom/blob/main/docs/hwaseo.md)는 14개 동을 따로 만들었다. 수원시 공동주택현황과 대조한 범위, 동별 수치와 가정은 별도 문서에 적었다.
+
+## 21 · 지동의 주택과 옥상
+
+공개 이미지 후보 115건 중 [노을빛전망대](https://blog.naver.com/kiy8915/220023239623), [지동 옥상에서 본 주택](https://blog.naver.com/ji_dong479/20139018771), [골목에서 보이는 지붕](https://blog.naver.com/suwonloves/223839032847)을 대조했다. 20절과 이 절의 검색 결과에는 중복 사진과 무관한 장소도 섞여 있다. [지동 전경](https://twin.thehanbom.rhee.life/#jidong)은 지도상의 전망대 위치 부근에서 동북쪽을 본다. 시점 높이 47m는 연출값이다. 가까운 주택은 옥상 테두리를 세우고 지붕 삼각형 안에 들어가는 경우 계단실과 덮개를 놓는다. 옥상 색과 계단실 위치는 개별 건물마다 확인하지 못했다.
+
+[Overture Maps 건물 테마와 Qian Shi 외의 동아시아 건물 자료](https://github.com/hslcrb/thehanbom/blob/main/docs/infill.md)에서 기존 지도와 겹치지 않는 윤곽 9,114개를 추가했다. OSM 관계 2409182로 경계를 만들고 첫 꼭짓점의 포함 여부를 확인하니 추가분 중 4,591개가 수원시 안에 있었다. 두 자료를 합친 광역 윤곽은 65,024개, 같은 기준으로 시 안에는 41,672개다. 필터에서 빠진 집과 촬영 시기에 따른 차이로 실제 주택 사진에 비해 집 사이가 넓게 비어 보이는 구역이 있다. 실측 자료나 공식 건물 총계로 사용할 수 없다.
+
+보충 자료는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공한다. © Overture Maps Foundation, © OpenStreetMap contributors, [Qian Shi 외 (2023)](https://doi.org/10.5281/zenodo.8174931), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 선별, 좌표 변환, 단순화와 높이 추정을 거쳤다.
