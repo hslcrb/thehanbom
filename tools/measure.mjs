@@ -9,6 +9,7 @@ import gate from '../gate-camera.json' with {type:'json'}
 import stage from '../stage-camera.json' with {type:'json'}
 import southwest from '../southwest-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
+import gym from '../gym-camera.json' with {type:'json'}
 
 const frames=[
  ['aerial',640,427,school,
@@ -35,8 +36,17 @@ frames.push(['southwest',700,455,southwest,[
  '동관 주차층 남동쪽 천장','체육관 지붕 남동쪽','민트색 별동 북서쪽','민트색 별동 북동쪽',
  '별동 계단실 남동쪽','별동 계단실 남서쪽','운동장 그늘막 앞 아치 정점'
 ],['횡단보도 중심','학교 쪽 정지선 중점']])
+frames.push(['stage',1170,878,gym,[
+ '주 전광판 왼쪽 아래','주 전광판 오른쪽 아래','주 전광판 오른쪽 위','주 전광판 왼쪽 위',
+ '무대 앞판 왼쪽 위','무대 앞판 오른쪽 위',
+ '띠 전광판 왼쪽 아래','띠 전광판 오른쪽 아래','띠 전광판 오른쪽 위','띠 전광판 왼쪽 위'
+],['상단 막의 교표 중심','왼쪽 스피커 하단 중앙','오른쪽 스피커 하단 중앙'],{
+ image:'volleyball-stage',visit:'/gym/#stage',
+ url:'http://www.dbdt.co.kr/bbs/board.php?bo_table=product&wr_id=151'
+}])
 export const markCount=frames.reduce((total,frame)=>total+frame[3].points.length,0)
-export function measure([slug,width,height,{pose,points,checks=[]},labels,verify=[]]){
+export function measure([slug,width,height,{pose,points,checks=[]},labels,verify=[],source={}]){
+ const {image='measure-'+slug,visit='/#'+slug,url=photos[slug][1]}=source
  const [x,z,h,yaw,pitch,vertical]=pose
  const cam=new PerspectiveCamera(vertical,width/height,.16,24000)
  cam.position.set(x,h,z)
@@ -53,14 +63,14 @@ export function measure([slug,width,height,{pose,points,checks=[]},labels,verify
  const half=marks.length/2
  const numbers=marks.map(m=>m.error).sort((a,b)=>a-b)
  const median=(numbers[Math.floor(half)]+numbers[Math.ceil(half)-1])/2
- return {slug,width,height,url:photos[slug][1],marks,checks:project(checks,verify),median,max:numbers.at(-1)}
+ return {slug,width,height,url,visit,image,marks,checks:project(checks,verify),median,max:numbers.at(-1)}
 }
 
 export function report(root){
  const dir=root+'/compare'
  mkdirSync(dir,{recursive:true})
  const content=frames.map(measure)
- for(const {slug} of content)copyFileSync('docs/views/measure-'+slug+'.jpg',dir+'/'+slug+'.jpg')
+ for(const {slug,image} of content)copyFileSync('docs/views/'+image+'.jpg',dir+'/'+slug+'.jpg')
  const html=readFileSync('tools/measure.html','utf8').replace('{{frames}}',JSON.stringify(content))
  writeFileSync(dir+'/index.html',html)
 }
