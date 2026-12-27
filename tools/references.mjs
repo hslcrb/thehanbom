@@ -6,6 +6,9 @@ import {photos} from '../photos.js'
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
  ['한봄고 체육관과 배구 서브 연습','volleyball','gym','gym'],
+ ['수원역에서 화서역까지 1호선','train','suwon-platform','line-one commuter'],
+ ['화서역과 2번 승강장','hwaseo-stop','hwaseo-stop hwaseo-platform','hwaseo-stop'],
+ ['서호육교와 경부선 전차선','seoho-bridge','seoho-bridge','rail-bridges catenary'],
  ['수원 야경과 문화유산 조명','night-gate','paldalmun paldal-north bongsudang sinpungnu school-stop','night night-windows',true],
  ['정다운 다리와 호수 야경','night-water','jeongdaun boardwalk manseok','night-water',true],
  ['야간 경기의 지붕과 그라운드','night-stadium','bigbird pitch','night-stadium',true],
@@ -41,6 +44,8 @@ const sections=[
  ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
 ]
 const notes={
+ train:'수원역에서 광운대행 열차에 탑니다. 사진에서 확인한 311×95편성의 정면, 실내 좌석과 손잡이를 살펴보세요. C를 눌러 시점을 바꿀 수 있습니다.',
+ 'seoho-bridge':'화서역 남쪽에서 철로를 가로지르는 흰 아치 두 개와 그 아래 네 선로를 확인해 보세요. 케이블과 전차선 기둥 간격은 추정했습니다.',
  volleyball:'주 전광판의 화면 크기와 무대로 사진 구도를 맞췄습니다. 교내 대회와 훈련 장면의 네트와 바닥을 살펴보세요. 창 수와 조명은 추정했습니다.',
  'night-gate':'팔달문 돌벽과 단청, 화성행궁 격자문에 비치는 조명을 비교했습니다. 한봄고의 점등 상태와 도시의 창 불빛은 추정했습니다.',
  'night-water':'신대호수 정다운 다리를 따라 구형 조명과 수면에 비친 불빛을 살펴보세요. 조명 간격과 수위는 추정했습니다.',
@@ -94,7 +99,7 @@ const cards=sections.map(([title,image,slugs,files,evening=false],i)=>{
   const by=u.host==='blog.naver.com'?u.pathname.split('/')[1]:u.host.replace(/^www\./,'')
   return '<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><span>'+escape(label)+'</span><small>'+escape(by)+' ↗</small></a></li>'
  }).join('')
- const visit=image==='volleyball'?home+'gym/':home+(evening?'?time=20:30':'')+'#'+slug
+ const visit=image==='train'?home+'#train-front':image==='volleyball'?home+'gym/':home+(evening?'?time=20:30':'')+'#'+slug
  return '<article id="'+image+'" data-places="'+escape(aliases)+'"><a class="image" href="'+visit+'"><img loading="'+(i<2?'eager':'lazy')+'" alt="'+title+' 게임 화면" src="'+image+'.jpg"><span>'+(evening?'20시 30분 야경':'3D 탐방')+' ↗</span></a>'+
   '<div class="info"><h2>'+title+'</h2><p>'+escape(text)+'</p><a class="doc" href="'+repo+doc+'" target="_blank" rel="noopener noreferrer">제작 과정과 한계 ↗</a>'+
   '<details><summary>원문 '+entries.size+'건</summary><ul>'+links+'</ul></details></div></article>'

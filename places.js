@@ -11,7 +11,9 @@ import {gwonseonView,gwonseonWalkView,healthCenterWalkView} from './gwonseon.js'
 import {tapdongBlocked} from './tapdong.js'
 import {cityHallView,cityHallWalkView} from './cityhall.js'
 import reference from './school-camera.json' with {type:'json'}
-import {stationView,stationWalkView,stationHallView} from './station.js'
+import {seohoBridgeView} from './rail-bridges.js'
+import {hwaseoStopView,hwaseoStopPlatformView} from './hwaseo-stop.js'
+import {suwonPlatformView,stationView,stationWalkView,stationHallView} from './station.js'
 // Coordinates on the Suwon grid: metres east and south of 126.97 E, 37.26 N.
 export const school={x:-55,z:68,angle:.16}
 // Paired heads on the east crossing. See docs/frontage.md.
@@ -94,7 +96,11 @@ export const spots=[
  ['카페 동쪽 출입구','cafe',campusView(95.12,32.65,1.73,2.382,.22),null,62],
  ['정다운 다리','jeongdaun',[9040,-3095,8,-.55,-.38]],
  ['봉수당 앞마당','bongsudang',[3842,-2434.15,1.73,1.51,.075],null,50],
- ['팔달문 북쪽','paldal-north',[4140,-1992,5.7,-2.934,.084],null,52]
+ ['팔달문 북쪽','paldal-north',[4140,-1992,5.7,-2.934,.084],null,52],
+ ['수원역 1호선 승강장','suwon-platform',suwonPlatformView,null,63],
+ ['화서역','hwaseo-stop',hwaseoStopView,[1743,-2652],51],
+ ['화서역 1호선 승강장','hwaseo-platform',hwaseoStopPlatformView,null,65],
+ ['서호육교','seoho-bridge',seohoBridgeView,null,59]
 ]
 
 export function replaced([h,x,z]){

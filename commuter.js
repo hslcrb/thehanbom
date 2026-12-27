@@ -69,6 +69,7 @@ export function commuter(model,height){
    for(const {part,dx,dz} of doors)part.position.z=dz*Math.max(0,opening*dx)
    inside.visible=i<4
   }
+  beam.visible=night>.04
   beam.intensity=40+night*650
  }
  return {root,cars,front,update}

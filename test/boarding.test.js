@@ -5,7 +5,7 @@ import {DoubleSide,Raycaster,Texture,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {platformDoors,commuter} from '../commuter.js'
 import {runLength,railPoint,railWorld,railOffset} from '../line-one.js'
-import {station} from '../station.js'
+import {station,stationLift,stationBlocked,suwonPlatformView} from '../station.js'
 import {hwaseoStop,hwaseoStopBlocked,hwaseoStopClear,hwaseoStopFootprint,
  hwaseoStopLift,hwaseoStopPlatformView} from '../hwaseo-stop.js'
 
@@ -117,5 +117,23 @@ test('the collector clears the Suwon slab and the Hwaseo footway over the railwa
     assert.ok(!hit,'d = '+d+', material '+hit?.object.material.name)
    }
   }
+ }
+})
+
+test('Suwon walking route follows the north end without stepping onto rails or into the hall',()=>{
+ const [x,z,h]=suwonPlatformView
+ assert.equal(stationLift(x,z),1.46)
+ assert.equal(stationBlocked(x,z),false)
+ assert.ok(Math.abs(h-1.73-stationLift(x,z))<1e-6)
+ for(let d=124;d<177;d+=.25){
+  const aisle=railWorld(d,railOffset(d)+3)
+  const gate=railWorld(d,railOffset(d)+1.88)
+  assert.equal(stationLift(aisle.x,aisle.z),1.46)
+  assert.equal(stationBlocked(aisle.x,aisle.z),false)
+  assert.ok(stationBlocked(gate.x,gate.z))
+ }
+ for(const d of [122,178]){
+  const limit=railWorld(d,railOffset(d)+3)
+  assert.ok(stationBlocked(limit.x,limit.z))
  }
 })

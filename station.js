@@ -17,6 +17,11 @@ export const stationView=view(-57,231,68,-22,41,-.253)
 export const stationWalkView=view(-56,139,1.73,-39.35,67,.24)
 export const stationHallView=view(-31,22,1.73,-35,-8,.17)
 
+export const suwonPlatformView=view(-141.4,-25.94,3.19,-145.4,-24.74,.143)
+function platformDistance(u,v){
+ return v+28.3212+.0193*(u+171.2984)
+}
+
 // Match only the three OSM ways rebuilt by tools/station.py.
 export function stationFootprint([h,x,z]){
  return h>0&&((x===2560&&z===-708)||(x===2613&&z===-845)||(x===2524&&z===-666))
@@ -30,8 +35,9 @@ export function stationClear(x,z){
 }
 
 export function stationLift(x,z){
- if(Math.abs(x-2665)>155||Math.abs(z+623)>155)return 0
+ if(Math.abs(x-2665)>188||Math.abs(z+623)>188)return 0
  const [u,v]=stationLocal(x,z)
+ if(u>=-178&&u< -121&&platformDistance(u,v)>1.73&&platformDistance(u,v)<8.32)return 1.46
  if(u< -62||u> -10||v< -46||v>81)return 0
  if(v>56&&Math.abs(u+36)>9.05)return 0
  return Math.min(6.3,(81-v)*.252)
@@ -41,7 +47,16 @@ export function stationBlocked(x,z){
  if(Math.abs(x-2665)>295||Math.abs(z+623)>295)return false
  const [u,v]=stationLocal(x,z)
  if(u< -222||u>234)return false
- // Elevated island platforms are visual only. Keep pedestrians off track beds.
+ // Northern outdoor end, under the platform canopy. The hall is
+ // separately accessible one level up from the plaza.
+ if(u> -177.35&&u< -123){
+  const side=platformDistance(u,v)
+  if(side>2.41&&side<7.85){
+   const bay=(-u-125.5)/10
+   return (Math.abs(side-4.93)<.71&&Math.abs(bay-Math.round(bay))<.073)||
+     (Math.abs(side-5.07)<.85&&Math.min(Math.abs(u+137.14),Math.abs(u+167.14))<1.62)
+  }
+ }
  if((u< -120||u>127)&&v> -56&&v<39)return true
  if(u>127)return false
  // The main doors are reached from the eastern forecourt.

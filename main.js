@@ -1,3 +1,8 @@
+import {railService,trainView} from './train.js'
+import {railwaySample} from './line-one.js'
+import {railBridges} from './rail-bridges.js'
+import {catenary} from './catenary.js'
+import {hwaseoStop,hwaseoStopFootprint,hwaseoStopBlocked,hwaseoStopLift,hwaseoStopClear} from './hwaseo-stop.js'
 import {stadiumLights} from './night-stadium.js'
 import {stationLights} from './night-station.js'
 import {monumentLights} from './floodlights.js'
@@ -132,12 +137,13 @@ async function start(){
  sunlightPanel(lighting,slug=>jump(spots.findIndex(s=>s[1]===slug)))
  // Load the detailed venues as they approach the camera. Flight between
  // destinations reuses the same decoded scenes.
- const buildings=[]
+ const buildings=[],stations={}
  let towers
  const venues=[
   {site:school,file:'tapdong'},
   {site:gwonseon,file:'gwonseon'},
   {site:station,file:'station'},
+  {site:hwaseoStop,file:'hwaseo-stop'},
   {site:hwaseo,file:'hwaseo'},
   {site:cityHall,file:'cityhall'},
   {site:gate,file:'paldal'},
@@ -155,11 +161,16 @@ async function start(){
     venue.state='loading'
     loader.loadAsync('/'+venue.file+'.glb').then(model=>{
      place(model,venue.site)
+     if(venue.site===hwaseoStop||venue.site===station)stations[venue.file]=model.scene
      if(venue.file==='station')stationLights(model.scene,scene.userData.night)
      else if(venue.file==='stadium')stadiumLights(model.scene,scene.userData.night)
      else monumentLights(model.scene,venue.file,scene.userData.night)
      venue.state='loaded'
-    }).catch(e=>{venue.state='error';console.error(e)})
+    }).catch(e=>{
+     venue.state='error'
+     if(venue.site===station)stations.unavailable=true
+     console.error(e)
+    })
    }
    pending ||= venue.state==='loading'
    failed ||= venue.state==='error'
@@ -177,6 +188,9 @@ async function start(){
    if(!o.isMesh)return
    o.castShadow=o.receiveShadow=true
    if(o.material.map)o.material.map.anisotropy=low?2:8
+   if((origin===station&&o.material.name==='psd')||(origin===hwaseoStop&&o.material.transparent)){
+    o.material.depthWrite=false;o.material.forceSinglePass=true;o.castShadow=false
+   }
    if(origin===school&&!schoolMaterials.has(o.material)){
     schoolMaterials.add(o.material)
     schoolWindows(scene,o.material,low)
@@ -197,15 +211,17 @@ async function start(){
  buildings.push(viaduct,corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
  const updateParking=parking(model.scene,low)
  const updateRail=railway(scene,height,low)
+ buildings.push(...railBridges(scene,height,low))
+ const updateWire=catenary(scene,railwaySample(height),low)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,s=>{roads.shader(s);lamps.shader(s)},prefix)
  Promise.all([fetchAsset('/outskirts.bin').then(r=>r.arrayBuffer()),texture.loadAsync('/outskirts.webp')])
   .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
   .catch(e=>console.warn('Regional terrain unavailable',e))
  const fields=farmland(scene,height,low)
- const blocked=(x,z)=>streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||hwaseoStopBlocked(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  const footBlocked=(x,z)=>streetsideWalkBlocked(x,z)||blocked(x,z)
- const cars=traffic(scene,height,low,blocked)
+ const cars=traffic(scene,height,low,(x,z)=>blocked(x,z)||railwayClear(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
   const [usage,storeys,raw,infill]=await Promise.all([
@@ -225,7 +241,7 @@ async function start(){
    const count=attributes[i]&127
    if(count)levels.set(path,count)
   })
-  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!cityHallFootprint(item)&&!gwonseonFootprint(item))
+  const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!hwaseoStopFootprint(item)&&!cityHallFootprint(item)&&!gwonseonFootprint(item))
   // Overture provides these separate footprints without a use or floor count.
   // Assign low-rise cladding and keep the OSM-only driving graph unchanged.
   for(const path of infill){
@@ -247,14 +263,14 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
-  if(!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
+  if(!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
+ const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -263,13 +279,14 @@ async function start(){
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
  const game=football(scene,height)
- const auto=motoring(scene,loader,height,(x,z)=>blocked(x,z)||stationLift(x,z)>0,file=>fetchAsset(file).then(r=>r.json()))
+ const auto=motoring(scene,loader,height,(x,z)=>blocked(x,z)||stationLift(x,z)>0||hwaseoStopLift(x,z)>0||railwayClear(x,z),file=>fetchAsset(file).then(r=>r.json()))
  const bus=busService(scene,loader,height,blocked,([x,z],angle,name)=>{
   mode(true)
   p.set(x,height(x,z)+1.73,z)
   yaw=angle;pitch=.02
   $('#place').textContent=name
  },file=>fetchAsset(file).then(r=>r.json()))
+ const train=railService(scene,loader,height,stations,viewAngle,end=>jump(end?65:63))
  let field='campus',lastScore=0
  function showMatch(playing){
   document.body.classList.toggle('playing',playing)
@@ -303,6 +320,12 @@ async function start(){
  $('#reset').onclick=()=>resetPlayer(game.reset())
  $('#swap').onclick=()=>play(field==='campus'?'stadium':'campus')
  function mode(w){
+  if(train.active){
+   const [name,,[x,z,,angle]]=spots[train.nearHwaseo?65:63]
+   if(w){p.x=x;p.z=z;yaw=angle}
+   $('#place').textContent=w?name:'경부선'
+  }
+  train.leave()
   if(bus.active){
    const vehicle=bus.vehicle
    if(w){
@@ -335,11 +358,11 @@ async function start(){
  }
  function jump(i){
   const [name,slug,[x,z,h,angle,tilt]]=spots[i]
-  mode(h<2)
+  mode(h<2||slug==='suwon-platform'||slug==='hwaseo-platform')
   if(spots[i][4])viewAngle(spots[i][4],spots[i][5])
   p.set(x,height(x,z)+h,z)
   if(walking&&footBlocked(p.x,p.z))land()
-  yaw=angle;alt=h;pitch=tilt
+  yaw=angle;alt=walking&&h>=2?1.73:h;pitch=tilt
   $('#place').textContent=name;select.value=-1
   history.replaceState(null,'','#'+slug)
  }
@@ -354,7 +377,17 @@ async function start(){
   bus.start(ref)
  }
  $('#bus').onclick=()=>{if(!bus.active&&!bus.pending)board()}
+ function ride(view=0){
+  mode(false)
+  train.start(view)
+ }
+ $('#train').onclick=()=>{if(!train.active&&!train.pending)ride()}
  const initial=()=>{
+  const view=trainView(location.hash)
+  if(view>=0){
+   jump(63);ride(view)
+   return
+  }
   if(/^#bus(-[0-9]{5})?$/.test(location.hash)){
    const ref=location.hash.slice(5)
    jump(0)
@@ -375,7 +408,7 @@ async function start(){
  select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
-  if(bus.active||game.active||auto.active){mode(true);return}
+  if(train.active||bus.active||game.active||auto.active){mode(true);return}
   if(walking)return
   if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
   land()
@@ -389,6 +422,11 @@ async function start(){
  })
  window.onkeydown=e=>{
   if(e.target.matches('select,input')||$('dialog[open]'))return
+  if(train.active&&['Space','KeyC'].includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat)(e.code==='Space'?train.togglePause():train.switchView())
+   return
+  }
   if(bus.active&&['Space','KeyC'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)(e.code==='Space'?bus.togglePause():bus.toggleView())
@@ -435,6 +473,7 @@ async function start(){
    else if(auto.active&&d>0)auto.zoom(d/Math.max(1,distance()))
    else if(!walking&&d>0)alt=clamp(alt*d/Math.max(1,distance()),2,9500)
   }else{
+   if(train.active){train.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(bus.active){bus.rotate(e.clientX-old.x,e.clientY-old.y);return}
    if(auto.active){auto.rotate(e.clientX-old.x,e.clientY-old.y);return}
    yaw-=(e.clientX-old.x)*.004
@@ -459,6 +498,7 @@ async function start(){
   else{p.x=x;p.z=z}
  }
  canvas.onwheel=e=>{
+  if(train.active)return
   if(bus.active){bus.zoom(1+Math.sign(e.deltaY)*.11);return}
   if(auto.active){auto.zoom(1+Math.sign(e.deltaY)*.11);return}
   if(walking)return
@@ -484,9 +524,13 @@ async function start(){
   const speed=dt*(walking?2.8:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?2.65:1)
   const paused=!!$('dialog[open]')
   if(paused)keys.clear()
-  const stepTime=paused?0:dt*bus.pace
+  const stepTime=paused?0:dt*(train.active?train.pace:bus.pace)
   elapsed+=stepTime
-  if(bus.active){
+  if(train.active){
+   const power=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')
+   const state=train.update(paused?0:dt,power,cam)
+   alt=state.alt;yaw=state.yaw
+  }else if(bus.active){
    const state=bus.update(stepTime,elapsed,cam,evening)
    if(state){alt=state.alt;yaw=state.yaw}
   }else if(auto.active){
@@ -494,21 +538,21 @@ async function start(){
    const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
    const state=auto.drive(paused?0:dt,paused?0:fwd,paused?0:side,keys.has('Space'),cam,evening)
    alt=state.alt;yaw=state.yaw
-  }else if(!paused&&!auto.pending&&!bus.pending){
+  }else if(!paused&&!train.pending&&!auto.pending&&!bus.pending){
    const side=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x
    const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
    const length=Math.max(1,Math.hypot(side,fwd))
    move(side*speed/length,fwd*speed/length)
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
   }
-  if(!bus.active&&!auto.active){
+  if(!train.active&&!bus.active&&!auto.active){
    const [lateral,forward]=local(p.x,p.z)
    const stair=walking?campusLift(lateral,forward):0
-   p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z):0)
+   p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z)+hwaseoStopLift(p.x,p.z):0)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }
   // Preserve depth precision on the high overview without clipping at ground level.
-  const near=alt>500?10:alt>80?1:.16
+  const near=train.active&&alt<4?.058:alt>500?10:alt>80?1:.16
   if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
   scene.fog.density=.00045/(1+alt/470)
   const tx=Math.round(p.x/4)*4,tz=Math.round(p.z/4)*4
@@ -516,12 +560,13 @@ async function start(){
   sun.position.copy(sun.target.position).add(direction)
   if(alt<300)roads.update(p)
   if(alt<720)parcels.update(p,moment[1])
-  if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending)
-  cars.update(p,stepTime,elapsed,evening,walking,bus.vehicle,auto.active||auto.pending||bus.active||bus.pending)
+  if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending||train.active)
+  cars.update(p,stepTime,elapsed,evening,walking,bus.vehicle,auto.active||auto.pending||bus.active||bus.pending||train.active)
   lamps.update(p)
   signals(p,elapsed)
   updateParking(p)
   updateRail(p)
+  updateWire(p.x,p.z,alt)
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   fields(p);trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)

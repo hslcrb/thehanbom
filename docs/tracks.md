@@ -15,6 +15,10 @@
 | [수원역에서 화서역](https://blog.naver.com/joltek/222210353632) | 위에서 내려다본 병행 선로의 방향 |
 | [화서 서호육교 출사](https://blog.naver.com/kimhr91/90132841024) | 자갈 도상 사이의 간격과 햇빛에 반사되는 레일 |
 
+## 수원역과 화서역 사이
+
+[1호선](line-one.md) 운행 구간은 원래 추출에서 비어 있던 교량 두 곳까지 이어 붙였다. 수원역 안에서 달리는 상행선은 역 모델과 d=216m에서 연결된다. d=2,460m까지 네 가닥의 본선은 지형에 완만한 경사를 주고 중심선을 4m 간격으로 다시 나눴다. [전차선](catenary.md)과 [교량](rail-bridges.md)은 별도 모듈이 그린다. 아래의 추출 기준은 `tracks.json`의 원본 범위에 해당한다.
+
 ## 지도의 범위와 빠진 구간
 
 선형은 [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)의 한국 추출본에 근거한다. 파생 데이터 `tracks.json`은 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)을 따른다. [북쪽 경부선](https://www.openstreetmap.org/way/473928806)과 [남쪽 경부선](https://www.openstreetmap.org/way/625376935)을 포함해 40개 way에서 99개 구간을 추출했다. 나란히 놓인 선로를 각각 더한 길이가 약 28.9 km다.
