@@ -1,17 +1,46 @@
 """blender -b -t 4 -P tools/campus.py"""
 import bpy as b,math,os,random
+import numpy as np
 from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
 random.seed(16)
 V=[];F=[];M=[];UV=[]
-palette={'Brick':'a86848','Stone':'ded9cc','Metal':'364353','Frame':'d5d9d5','Glass':'456579','Curtain':'82979c','Teal':'397770','Road':'89867c','Gold':'eac584','White':'faf7eb','Clay':'aa4834','Grass':'6a8c47','Wood':'846549','Dark':'202630'}
-palette.update(Red='b62f47',Green='08784c',Mint='9ce5db',Blue='4074ac',Navy='253962',Panel='c2c2ca')
-textures=dict(Brick='red_brick_03',Stone='concrete_wall_004',Grass='grass_path_2',Road='asphalt_02')
+palette={'Brick':'a86848','Stone':'ded9cc','Metal':'364353','Frame':'d5d9d5','Glass':'3a4a52','Curtain':'999d99','Teal':'397770','Road':'89867c','Gold':'eac584','White':'faf7eb','Clay':'aa4834','Grass':'93b146','Wood':'846549','Dark':'202630'}
+palette.update(Red='aa3450',Dusty='b65f61',Recess='32363e',Stainless='c2c7ce',Pole='8f393f',Green='08784c',Mint='9ce5db',Blue='4074ac',Navy='253962',Panel='c2c2ca')
+textures=dict(Brick='red_brick_03',Stone='concrete_wall_004',Road='asphalt_02')
+# Tileable microtextures for aluminium panel joints and close-cut sports turf.
+def texture(name,tone):
+ n=len(tone)
+ im=b.data.images.new(name,width=n,height=n,alpha=False)
+ pix=np.ones((n,n,4),dtype='f')
+ pix[:,:,:3]=np.clip(tone,0,1)[:,:,None]
+ im.pixels.foreach_set(pix.ravel())
+ im.update();im.pack()
+ return im
+rng=np.random.default_rng(1910)
+y,x=np.indices((512,512))
+joint=.97+rng.normal(0,.017,x.shape)
+joint[(x%128==0)|(y%128==0)]=.51
+joint[(x%128==1)|(y%128==1)]=.73
+surface=texture('Panel joints',joint)
+cut=rng.normal(.0,.089,x.shape)
+cut=.94+cut+.41*np.roll(cut,1,0)+.16*np.roll(cut,2,0)
+turf=texture('Fine turf',cut)
 for name,c in palette.items():
  m=b.data.materials.new(name);m.use_nodes=True
  p=m.node_tree.nodes['Principled BSDF']
  p.inputs['Base Color'].default_value=[(int(c[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1]
  p.inputs['Roughness'].default_value=.16 if name in ('Glass','Curtain') else .74
+ m.diffuse_color=p.inputs['Base Color'].default_value
+ if name in ('Glass','Stainless'):
+  p.inputs['Metallic'].default_value=.44
+ if name in ('Grass','Red','Panel','White','Dusty'):
+  n=m.node_tree.nodes.new('ShaderNodeTexImage');n.image=turf if name=='Grass' else surface
+  mix=m.node_tree.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY'
+  mix.inputs[0].default_value=1
+  mix.inputs[1].default_value=m.diffuse_color
+  m.node_tree.links.new(n.outputs[0],mix.inputs[2])
+  m.node_tree.links.new(mix.outputs[0],p.inputs['Base Color'])
  if name in textures:
   n=m.node_tree.nodes.new('ShaderNodeTexImage');n.image=b.data.images.load(os.path.abspath('public/'+textures[name]+'.jpg'))
   m.node_tree.links.new(n.outputs[0],p.inputs['Base Color'])
@@ -26,6 +55,7 @@ def wing(x,y,n,d,f):
  box('Panel',x,y-d/2,-.45,w,d,h+.45)
  box('Teal',x,y-d/2,h,w+.45,d+.45,.18)
  for s in [-1,1]:
+  if y==0 and s==1:continue
   a=y-d/2+s*d/2
   box('Stone',x,a,h,w,.28,.62)
   box('Metal',x,a,h+.62,w+.2,.39,.08)
@@ -55,19 +85,31 @@ for s in (-1,1):
 for x in (-35,0,33):
  box('White',x,-6,18.25,8,5,2.6)
  box('Teal',x,-6,20.85,8.3,5.35,.16)
+# Sixteen paired window groups between the stairs. The centreline runs
+# between bays 8 and 9. Two top rows are clear of the stepped red bands.
 for k in range(5):
- for j in range(-9,10):
-  x=j*4
-  mat='Red' if abs(j)<=3-k and k<4 else ('White' if k<4 and abs(j)<7 else 'Panel')
-  box(mat,x,.24,k*3.64-.14,3.986,.13,.99)
-  box(mat,x,.24,k*3.64+2.98,3.986,.13,.49)
-  box(mat,x-1.88,.24,k*3.64+.8,.32,.135,2.2)
-  for l in (-1,0,1):box('Frame',x+.82*l,.18,k*3.64+.88,.065,.05,2.05)
+ z=k*3.64
+ for j in range(16):
+  x=(j-7.5)*5
+  red=abs(x)<(3-k)*5
+  mat='Red' if red else 'White' if k<4 and abs(x)<30 else 'Panel'
+  top='Red' if abs(x)<(4-k)*5 and k<4 and k>0 else mat
+  box(mat,x,.18,z,4.99,.26,.95)
+  box(mat,x,.18,z+2.73,4.99,.26,.91)
+  for a in [-2.3,2.3]:box(mat,x+a,.18,z+.95,.39,.26,1.78)
+  box('Recess',x,.035,z+.95,4.2,.06,1.78)
+  box('Stainless',x,.23,z+.91,4.26,.32,.08)
+  box('Frame',x,.12,z+2.69,4.18,.12,.055)
+  for l in range(4):
+   q=x+(l-1.5)*1.04
+   box(random.choice(['Glass','Glass','Curtain']),q,.09,z+1,1.01,.035,1.32)
+   box('Glass',q,.09,z+2.36,1.01,.035,.29)
+   box('Frame',q-.512,.13,z+1,.052,.092,1.69)
+  box('Frame',x,.13,z+2.34,4.17,.1,.056)
+  box('White',x,.215,z+.98,.82,.19,1.74)
+  if k and k<4 and top=='Red':box('Red',x,.316,z-.91,4.99,.025,1.83)
 box('Panel',0,.1,18.1,80,.5,1.7)
 for x in range(-39,40,2):box('Metal',x,.36,18.2,.022,.022,1.6)
-for j in range(-2,3):box('Red',j*4,.32,3,3.99,.16,1.5)
-box('Red',0,.3,7,12,.16,1.1)
-box('Red',0,.3,10.25,6,.16,1.5)
 box('Dark',0,.42,.01,7,.25,3.1)
 for i in range(-2,3):
  box('Glass',i*1.26,.65,.12,1.2,.15,2.8)
@@ -75,13 +117,13 @@ for i in range(-2,3):
 def disk(mat,x,y,z,r,depth):
  b.ops.mesh.primitive_cylinder_add(vertices=48,radius=r,depth=depth,location=(x,-y,z),rotation=(math.pi/2,0,0))
  b.context.object.data.materials.append(b.data.materials[mat])
-disk('Metal',0,.59,11,.79,.21);disk('White',0,.72,11,.71,.07)
+disk('Metal',0,.59,11,.64,.21);disk('White',0,.72,11,.59,.07)
 box('Dark',0,.78,11,.055,.04,.57);box('Dark',.2,.78,11,.44,.04,.055)
 disk('Red',25.8,.54,18.93,.79,.2);disk('White',25.8,.68,18.93,.59,.08)
 for i in range(8):
  a=i*math.pi/4
  disk('Red',25.8+.34*math.sin(a),.74,18.93+.34*math.cos(a),.11,.06)
-font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=1.95;font.extrude=.04
+font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=2.4;font.extrude=.04
 font.font=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
 obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(32.6,-.62,18.36);obj.rotation_euler.x=math.pi/2
 obj.data.materials.append(b.data.materials['Red']);b.context.view_layer.objects.active=obj;obj.select_set(True);b.ops.object.convert(target='MESH')
@@ -99,6 +141,21 @@ def circle(mat,x,y,z,r,start=0,stop=2*math.pi,width=.065):
   n=len(V)
   for u,v in [(a,r),(a,r+width),(c,r+width),(c,r)]:V.append((x+math.cos(u)*v,-y+math.sin(u)*v,z))
   F.append((n,n+1,n+2,n+3));M.append(list(palette).index(mat));UV.extend([(0,0)]*4)
+def rod(mat,start,end,r,sides=8):
+ # Cylindrical steelwork, sharing the same mesh and materials as the walls.
+ a,c=[Vector((x,-y,z)) for x,y,z in (start,end)]
+ n=(c-a).normalized()
+ u=n.orthogonal().normalized()*r
+ v=n.cross(u)
+ first=len(V)
+ for t in range(sides):
+  theta=math.tau*t/sides
+  delta=u*math.cos(theta)+v*math.sin(theta)
+  V.extend([tuple(a+delta),tuple(c+delta)])
+ for t in range(sides):
+  left=first+t*2;right=first+((t+1)%sides)*2
+  F.append((left,right,right+1,left+1));M.append(list(palette).index(mat));UV.extend([(0,0)]*4)
+
 box('Road',0,24,-.19,123,92,.2)
 box('Brick',0,4,.02,84,8,.04)
 for s in (-1,1):
@@ -108,9 +165,20 @@ for s in (-1,1):
   box('Wood',x,7.7,0,.125,.125,3.47)
   box('Metal',x,7.7,2.2,.15,.15,1.27)
   for j in range(4):box('Wood',x,10.3-j*.65,0,2.65,.66,.24+j*.22)
- for y in (2,9):
-  box('Wood',s*4.5,y,0,.3,.3,4.4)
-  box('Frame',s*4.5,y,3.6,.24,.24,2.65)
+ for y in (1.2,5.7,10.9):
+  rod('Stainless',(s*4.55,y,.18),(s*4.55,y,4.42),.12,16)
+  rod('Pole',(s*4.55,y,.85),(s*4.55,y,3.45),.137,16)
+ x=s*4.55
+ rod('Stainless',(x,10.9,3.99),(x,10.9,7.31),.075,12)
+ for anchor,z in [(0,5.62),(s*7.6,2.93)]:
+  rod('Stainless',(x,10.9,7.26),(anchor,11,z),.037)
+ rod('Stainless',(x,10.9,7.26),(x,5.7,4.54),.034)
+for i in range(-6,7):
+ x=i*.72
+ z=5.26-1.63*(x/5.5)**2
+ def point(a):return x+math.cos(a)*.19,11.03,z+math.sin(a)*.19
+ for j in range(14):rod('Stainless',point(j*math.tau/14),point((j+1)*math.tau/14),.022,5)
+arc('Stainless',0,11.03,3.46,11,.065,1.61)
 for i in range(5):box('Stone',0,6,.04+i*.15,12,12-i*.69,.16)
 arc('Teal',0,5.7,3.87,11,10.4,1.63)
 for y in (1,3,5,7,9,11):arc('Frame',0,y,3.95,11,.14,1.63)
@@ -125,22 +193,49 @@ for j in range(13):
 box('Mint',-42,51,0,6,8,11)
 for j in range(3):
  for y in (49,52):box('Glass',-38.9,y,1+j*3.5,.2,1.7,2)
-box('Panel',45,31,3.4,14,44,7.35)
-box('Red',45,31,10.7,14.2,44.2,4.6)
-box('White',45,31,15.3,14.35,44.3,.19)
-box('Stone',45,31,0,9,44,3.4)
+# East wing. Corrugated gable over the northern span, then a recessed
+# service terrace. The ground floor is set back behind the columns.
+box('Panel',45,31,3.4,14,44,4.6)
+box('Recess',45,31,0,9,44,3.4)
 box('Panel',38,5,4,6,10,3)
+box('Red',45,20,8,14,22,4.55)
+box('Red',45,42,8,14,22,3.45)
+box('Stone',45,42,11.46,14,22,.1)
+for x in (38.1,51.9):box('Red',x,42,11.49,.23,22,.95)
+for y in (31.1,52.9):box('Red',45,y,11.49,14,.23,.95)
+box('Red',39.4,34,10,3.5,4.5,3.18)
+box('Glass',37.59,34,10.5,.14,1.92,2.22)
+for t in range(6):box('Red',37.54,32+t*.15,10,.18,.08,3.17)
+for side in (-1,1):
+ for idx in range(46):
+  base=idx==0
+  box('Dusty' if base else 'Red',45+side*3.57,20 if base else 8.95+(idx-1)*.5,12.56 if base else 12.69,7.2,22.56 if base else .042,.125 if base else .043)
+  for k in range(len(V)-8,len(V)):
+   x,y,z=V[k];V[k]=(x,y,z+1.45*(1-abs(x-45)/7.2))
+for end in (9,31):
+ # Close the two gables below the standing-seam roof.
+ i=len(V)
+ V.extend([(38,-end,12.54),(52,-end,12.54),(45,-end,14)])
+ F.append((i,i+1,i+2));M.append(list(palette).index('Red'));UV.extend([(0,0),(3.5,0),(1.75,.36)])
+for t in range(88):
+ y=9.12+t*.25
+ box('Red',37.91,y,10.43,.22,.07,2.1)
+ if t<12 or t>77:box('Red',37.91,y,8,.22,.075,2.45)
 for j in range(11):
  y=11+j*4
  box('Metal',38,y,0,.45,.46,3.4)
- for z in (4.35,8,11.5):
-  box('Glass',37.84,y,z,.18,3.3 if j<6 else 1.3,1.74)
-  box('Frame',37.72,y,z,.09,.075,1.74)
-for j in range(18):
- box('Red',38+j*.8,53.17,10.8,.07,.14,4.5)
+ box('Glass',37.88,y,4.35,.24,3.78 if j<6 else 1.14,1.8)
+ if j in (1,2,3,4,6,7):box('Glass',37.88,y,8.47,.24,3.57,1.95)
+ for z in (4.35,8.47):box('Frame',37.72,y,z,.09,.061,1.91)
 for x in (40,43,46,49):
- box('Glass',x,53.18,11.4,2.35,.11,1.95)
-for j in range(8):box('Frame',45,36+j*2,15.51,1.3,1.4,1.1)
+ for z in (4.55,8.5):box('Glass',x,53.15,z,2.35,.11,1.85)
+for j in range(7):
+ y=37+j*2
+ box('Frame',45,y,11.56,1.3,1.4,1.1)
+ for k in range(5):box('Metal',44.32,y,11.68+k*.16,.05,1.15,.075)
+box('Stone',36.7,20,3.24,2.73,22,.18)
+for i in range(23):box('Stainless',35.42,9+i,3.39,.046,.046,1.14)
+for i in range(5):box('Stainless',35.42,20,3.56+i*.24,.046,22,.045)
 # Grass field and blue basketball court.
 box('Grass',-3,34,.028,77,43,.05)
 box('Blue',24,34,.08,15.5,30,.03)
@@ -159,7 +254,8 @@ for s in (-1,1):
  box('Navy',24,y-s*.065,3.08,.76,.045,.55)
  circle('Red',24,y-s*.32,3.09,.235,width=.045)
 for i in range(17):box('Green',33,18+i*2,0,.09,.09,5.7)
-for j in range(23):box('Green',33,34,.2+j*.244,.025,32,.025)
+for j in range(35):box('Green',33,34,.2+j*.16,.017,32,.017)
+for j in range(200):box('Green',33,18+j*.16,.2,.016,.016,5.5)
 for x in (-35,10):
  for y in (31.5,38.5):box('White',x,y,.08,.12,.12,2.4)
  box('White',x,35,2.48,.14,7.1,.12)
@@ -196,3 +292,8 @@ uv.data.foreach_set('uv',[c for pair in UV for c in pair])
 b.context.collection.objects.link(b.data.objects.new('Hanbom',mesh))
 b.ops.wm.save_as_mainfile(filepath=os.path.abspath('tools/Hanbom.blend'),relative_remap=True,compress=True)
 b.ops.export_scene.gltf(filepath=os.path.abspath('public/campus.glb'),export_image_format='AUTO')
+
+import sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from glb_materials import preserve_tints
+preserve_tints('public/campus.glb',{'Red','Grass','Panel','White','Dusty'})

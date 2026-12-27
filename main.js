@@ -111,7 +111,6 @@ async function start(){
    if(!o.isMesh)return
    o.castShadow=o.receiveShadow=true
    if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
-   if(o.material.name==='Grass')o.material.color.set(0xb0da79)
   })
   scene.add(group);buildings.push(group)
  }

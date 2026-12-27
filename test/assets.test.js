@@ -163,3 +163,17 @@ test('OSM paths match façade rows and road metadata by their actual keys',()=>{
  }
  assert.ok(tagged>0&&buildings>0)
 })
+
+test('Blender exports retain the red stepped façade and coloured sports turf',()=>{
+ for(const [file,names] of [['campus',['Red','Grass']],['stadium',['Red','Turf']]]){
+  const b=asset(file+'.glb')
+  const doc=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)))
+  const [red,green]=names.map(name=>{
+   const pbr=doc.materials.find(m=>m.name===name).pbrMetallicRoughness
+   assert.ok(pbr.baseColorTexture && pbr.baseColorFactor,file+' '+name+' tint lost')
+   return pbr.baseColorFactor
+  })
+  assert.ok(red[0]>red[1] && red[0]>red[2])
+  assert.ok(green[1]>green[0] && green[1]>green[2])
+ }
+})

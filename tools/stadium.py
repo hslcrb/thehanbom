@@ -389,19 +389,8 @@ print(len(verts),'vertices')
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('tools/Stadium.blend'),compress=True,relative_remap=True)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath('public/stadium.glb'),export_image_format='AUTO')
-# Blender 4.3 exports a Multiply node's texture but can drop its tint.
-# Retain a single repeated seat atlas in the GLB, using the specified glTF factor.
-def preserve_tints(path):
-    import json, struct
-    with open(path,'rb') as src:raw=src.read()
-    chunk_length=struct.unpack_from('<I',raw,12)[0]
-    doc=json.loads(raw[20:20+chunk_length])
-    for mat in doc['materials']:
-        if 'baseColorTexture' in mat['pbrMetallicRoughness'] and mat['name']!='Steps':
-            mat['pbrMetallicRoughness']['baseColorFactor']=list(bpy.data.materials[mat['name']].diffuse_color)
-    block=json.dumps(doc,separators=(',',':')).encode()
-    block+=b' '*(-len(block)%4)
-    body=raw[20+chunk_length:]
-    with open(path,'wb') as out:
-        out.write(struct.pack('<4sIII4s',b'glTF',2,20+len(block)+len(body),len(block),b'JSON')+block+body)
-preserve_tints('public/stadium.glb')
+
+import sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from glb_materials import preserve_tints
+preserve_tints('public/stadium.glb',set(keys)-{'Steps'})
