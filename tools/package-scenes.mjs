@@ -1,4 +1,5 @@
 // Distribute editable scenes independently from web gameplay. Only named assets ship.
+import {checkScene} from './check-scenes.mjs'
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { zipSync } from 'three/addons/libs/fflate.module.js'
@@ -102,7 +103,9 @@ for (const [name, files] of Object.entries(bundles)) {
   const entries = Object.fromEntries(files.map(path => {
     // Compress binary metadata and meshes too. Store JPEGs as supplied.
     const level = /\.jpg$/.test(path) ? 0 : 6
-    return [name+'/'+path,[readFileSync(path),{level}]]
+    const bytes=readFileSync(path)
+    checkScene(path,bytes)
+    return [name+'/'+path,[bytes,{level}]]
   }))
   // ZIP dates are local civil times. Keep the same bytes in every time zone.
   const zip = zipSync(entries, {mtime:new Date(1980,0,1)})
