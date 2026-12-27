@@ -1,3 +1,4 @@
+import {tapdongBlocked} from './tapdong.js'
 import {cityHallView,cityHallWalkView} from './cityhall.js'
 import reference from './school-camera.json' with {type:'json'}
 import {stationView,stationWalkView,stationHallView} from './station.js'
@@ -40,7 +41,10 @@ export const spots=[
  ['수원역 대합실','station-hall',stationHallView],
  ['본관 북측','north',campusView(14,-102,16,Math.PI-.145,-.064)],
  ['한봄고 항공 시점','aerial',campusView(...reference.pose),null,reference.pose[5]],
- ['수원시청 정문','city-hall-gate',cityHallWalkView]
+ ['수원시청 정문','city-hall-gate',cityHallWalkView],
+ ['운동장 남측','south',campusView(3,15.2,1.73,Math.PI-.176,.112),null,65],
+ ['서수원우체국','post-office',campusView(59,91,1.73,Math.PI-.315,.212)],
+ ['수원기후변화체험교육관','dodream',campusView(-101,192,1.73,-.32,.12)]
 ]
 
 export function replaced([h,x,z]){
@@ -73,10 +77,11 @@ export function landmarkCollision(x,z){
    (b>=6.5&&Math.abs(Math.hypot(a,b-7)-18)<2.2)||
    (Math.abs(a)<5&&b>23&&b<30))
  }
- if(Math.abs(x+55)>110||Math.abs(z-68)>110)return false
+ if(Math.abs(x+55)>156||Math.abs(z-68)>205)return false
  const [a,b]=local(x,z)
  // OSM 763497388 (local east wall bends west toward the south), the
  // lockers on the pitch side and the separate mint annex with its awning.
+ if(b>83)return tapdongBlocked(a,b)
  const hallX=a+.013*(b-33.35)
  const hall=hallX> -69.98&&hallX< -50.94&&b>12.83&&b<53.9
  const annex=a> -49.29&&a< -40.35&&b>40.62&&b<54.78

@@ -1,6 +1,6 @@
 import {cityHall} from './cityhall.js'
 import {station,stationLocal} from './station.js'
-import {gate,stadium,school,palace} from './places.js'
+import {gate,stadium,school,palace,local} from './places.js'
 import * as T from 'three'
 const clamp=T.MathUtils.clamp
 export function elevation(data){
@@ -20,6 +20,16 @@ export function elevation(data){
    const r=Math.hypot((i%513)*40-5120-site.x,Math.floor(i/513)*40-10240-site.z)
    if(r<edge)grid[i]=T.MathUtils.lerp(base,grid[i],T.MathUtils.smoothstep(r,radius,edge))
   }
+ }
+ // Retain the school's datum through the four sloped Tap-dong lots.
+ // Reserve the vertices of the triangles under every foundation.
+ const campusBase=sample(school.x,school.z)
+ for(let i=0;i<grid.length;i++){
+  const x=(i%513)*40-5120,z=Math.floor(i/513)*40-10240
+  if(Math.abs(x-school.x)>270||Math.abs(z-school.z)>315)continue
+  const [a,b]=local(x,z)
+  const d=Math.max(-112-a,a-66,81-b,b-188,0)
+  if(d<106)grid[i]=T.MathUtils.lerp(campusBase,grid[i],T.MathUtils.smoothstep(d,57,106))
  }
  // One level datum for the concourse, forecourt and rail platforms.
  const platform=sample(station.x,station.z)

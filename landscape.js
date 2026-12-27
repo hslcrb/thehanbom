@@ -81,7 +81,11 @@ export function landscape(scene,height,data,avoid=()=>false){
     for(const j of [-24,57]){
       const x=i*8.3
       if(j===57&&x>38&&x<48)continue
-      plant(-55+x*.987+j*.159,68-x*.159+j*.987,8+random()*6)
+      const h=random()
+      // Leave the gym alley, the arch and the school gate unobstructed.
+      if(j===57&&(x< -34||Math.abs(x+3.4)<9||x>38))continue
+      const b=j===57?60.8:j
+      plant(-55+x*.987+b*.159,68-x*.159+b*.987,(b>0?5.4:8)+h*4.4)
     }
   }
   for(const path of data){

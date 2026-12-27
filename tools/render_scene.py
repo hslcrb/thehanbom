@@ -14,6 +14,7 @@ poses = {
     'Hanbom': ((-26,-114,31),(0,-12,8),37),
     'Stadium': ((188,-279,245),(0,0,14),28),
     'CityHall': ((-84,-110,45),(-3,10,14),34.6),
+    'Tapdong': ((-17,13,74),(-21,-134,9),27),
     'Station': ((277,322,182),(-15,15,10),31),
     'Palace': ((260,-108,172),(-8,13,4),26),
     'Paldalmun': ((23,-94,29),(0,-5,7),40),
@@ -85,6 +86,24 @@ if Path(src).stem=='Hanbom':
     camera.data.sensor_fit='VERTICAL'
     camera.data.sensor_height=24
     camera.data.lens=12/tan(radians(vertical/2))
+if Path(src).stem=='Tapdong' and 'Forecourts' not in scene.objects:
+    # The embedded city uses terrain. Supply a ground plane for F12 renders
+    # in the standalone file, below the parking stripes.
+    bpy.ops.mesh.primitive_plane_add(size=2,location=(-22,-135,0))
+    slab=bpy.context.object
+    slab.name='Forecourts'
+    slab.scale=(97,56,1)
+    paving=bpy.data.materials.new('Paving')
+    paving.use_nodes=True
+    tree=paving.node_tree
+    noise=tree.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value=600
+    ramp=tree.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color=(.033,.035,.039,1)
+    ramp.color_ramp.elements[1].color=(.155,.148,.14,1)
+    tree.links.new(noise.outputs['Fac'],ramp.inputs['Fac'])
+    tree.links.new(ramp.outputs['Color'],tree.nodes['Principled BSDF'].inputs['Base Color'])
+    slab.data.materials.append(paving)
 if 'Afternoon' not in scene.objects:
     sun=bpy.data.lights.new('Afternoon','SUN')
     sun.energy=3.25

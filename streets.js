@@ -119,6 +119,15 @@ export function streets(){
    paving*=1.-closePads*.22*(1.-smoothstep(.08,.92,cut))*yard;
    vec3 land=mix(paving,sod,max(mask.r,green*.83));
    land=mix(land,leaf,mask.g);
+   // Paved forecourts immediately south of Hanbom. The asphalt is below
+   // the GLB parking lines and the street mask is drawn on top of the lots.
+   if(abs(meter.x+55.)<155.&&abs(meter.y-202.)<110.){
+    vec2 parcel=mat2(.987227,.159318,-.159318,.987227)*(meter-vec2(-55.,68.));
+    if(parcel.x> -112.&&parcel.x<66.&&parcel.y>83.&&parcel.y<188.){
+     vec2 d=min(parcel-vec2(-112.,83.),vec2(66.,188.)-parcel);
+     land=mix(land,tar*vec3(1.09,1.13,1.22),smoothstep(0.,1.5,min(d.x,d.y)));
+    }
+   }
    float tint=clamp(brightness+.76,.75,1.26);
    diffuseColor.rgb=mix(ground,land*variation*tint,.80*nearWeight*(1.-mask.b));
    float reach=length(local);
