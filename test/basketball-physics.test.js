@@ -16,6 +16,16 @@ test('school GLB and simulation agree on painted floor, clear bore and tube cent
   assert.ok(Math.abs(tile.point.y-court.floor)<.001)
  }
  for(const {x,y,z} of [court.north,court.south,court.east]){
+  // The aiming square is one continuous print. A ray through a corner
+  // must only hit one front face and at most one rear face.
+  const dir=new Vector3(x===court.east.x?1:0,0,z===court.north.z?-1:z===court.south.z?1:0)
+  for(const u of [-.287,.287])for(const height of [3.179,3.613]){
+   const origin=new Vector3(x+dir.z*u,height,z-dir.x*u)
+   const marks=new Raycaster(origin,dir,.33,.375).intersectObject(scene)
+     .filter(hit=>hit.object.material.name==='CourtLine')
+   assert.ok(marks.length>0&&marks.length<=2,'overlapping target strips')
+   assert.ok(Math.abs(marks[0].distance-.3696)<.0001)
+  }
   assert.equal(down(x,z).some(({object})=>object.material.name==='Rim'),false)
   const edge=down(x+court.rimRadius,z).find(({object})=>object.material.name==='Rim')
   assert.ok(Math.abs(edge.point.y-y-court.wireRadius)<.002)

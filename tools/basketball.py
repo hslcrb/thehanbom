@@ -179,9 +179,22 @@ def court(box, rod, circle, V, F, M, UV, palette):
         for side in (-1, 1):
             box('CourtLine', c.x+side*.892, front, 2.99, .033, .056, 1.08)
             box('GoalPad', c.x+side*.892, front-s*.013, 2.99, .047, .066, .32)
-            box('CourtLine', c.x+side*.294, front-s*.019, 3.167, .032, .012, .452)
-        for z in (3.167, 3.599):
-            box('CourtLine', c.x, front-s*.019, z, .61, .012, .031)
+        # A single 1.2 mm screen-printed frame on the court face of
+        # the glass. Four overlapping bars made the corners go black.
+        n = len(V)
+        for depth in (.0104,.0092):
+            for inset in (0,.031):
+                wide = .305-inset
+                for a, h in ((-wide,3.167+inset),(-wide,3.63-inset),
+                             (wide,3.63-inset),(wide,3.167+inset)):
+                    V.append((c.x+a,-front+s*depth,h))
+        for i in range(4):
+            j = (i+1)%4
+            for quad in ((i,j,j+4,i+4), (j+8,i+8,i+12,j+12),
+                         (j,i,i+8,j+8), (i+4,j+4,j+12,i+12)):
+                F.append(tuple(n+k for k in (quad if s>0 else quad[::-1])))
+                M.append(list(palette).index('CourtLine'))
+                UV.extend([(0,0)]*4)
         box('CourtLine', c.x, front, 4.043, 1.81, .05, .039)
         box('GoalPad', c.x, front, 2.978, 1.83, .062, .048)
         box('Rim', c.x, front-s*.093, 3.102, .163, .185, .062)
