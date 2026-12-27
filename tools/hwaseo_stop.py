@@ -197,7 +197,12 @@ def panel(a,b,moving):
 
 def screen_doors():
     global batch
-    doors = [at_stop(2320-i*20+o) for i in range(10) for o in (6.75,2.25,-2.25,-6.75)]
+    # Vehicle spacing is arc length. Project each opening onto the platform
+    # 1.886 m off-centre, perpendicular to the carriage, not the map axes.
+    head = at_stop(2320)
+    offset = -side*(1.74+.146)*slope
+    doors = [head+(i*20-o+offset)/(1+slope*slope)**.5
+             for i in range(10) for o in (6.75,2.25,-2.25,-6.75)]
     a,b = doors[0]-2.16,doors[-1]+2.16
     u = (a+b)/2
     for z,h,d,m in [(3.584,.53,.29,'ivory'),(3.61,.025,.31,'blue'),(4.114,.08,.325,'steel')]:
