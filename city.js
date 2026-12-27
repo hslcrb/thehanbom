@@ -1,3 +1,4 @@
+import {skyline} from './skyline.js'
 import {reliefHaze} from './ridges.js'
 import {facade} from './facade.js'
 import {gwonseonLocal,gwonseon} from './gwonseon.js'
@@ -128,7 +129,7 @@ function frontages(data){
  }
 }
 
-export function city(scene,height,data,types,levels=new Map()){
+export function city(scene,height,data,types,levels=new Map(),extend=false){
  const tiles=new Map(),mat=facade(scene)
  for(const p of data){
   if(!(p[0]>0))continue
@@ -211,6 +212,7 @@ export function city(scene,height,data,types,levels=new Map()){
   g.setIndex(idx);g.computeVertexNormals()
   const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m);return m
  }
+ const horizon=extend?skyline(scene,height,tiles.values(),mat):null
  return (p,range,visible=true)=>{
   let budget=3
   const todo=[]
@@ -220,7 +222,7 @@ export function city(scene,height,data,types,levels=new Map()){
    // near tiles. Promote a tile in place so a tower never draws twice.
    const close=d<(t.detail==='roof'?890:740)
    const near=d<range+(t.detail==='full'||t.detail==='roof'?560:300)
-   const distant=d<range+2600&&t.towers.length>0
+   const distant=d<range+(extend&&t.detail==='towers'?2820:2600)&&t.towers.length>0
    const target=!visible?null:close?'roof':near?'full':distant?'towers':null
    if(t.detail===target)continue
    if(target)todo.push([near?d:d+5000,t,target])
@@ -231,6 +233,7 @@ export function city(scene,height,data,types,levels=new Map()){
    t.mesh=build(target==='towers'?t.towers:t.list,target==='roof',t.lanes)
    t.detail=target
   }
+  horizon?.(p,visible)
  }
  function unload(t){
   scene.remove(t.mesh)
