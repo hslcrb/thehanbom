@@ -2,6 +2,14 @@
 
 [**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [88번 버스 타기](https://twin.thehanbom.rhee.life/#bus) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [사진 자료실](https://twin.thehanbom.rhee.life/references/) · [제작기와 출처](DEVLOG.md)
 
+[**저녁 8시 30분의 한봄고**](https://twin.thehanbom.rhee.life/?time=20:30#school-stop) · [팔달문](https://twin.thehanbom.rhee.life/?time=20:30#paldalmun) · [봉수당](https://twin.thehanbom.rhee.life/?time=20:30#bongsudang) · [정다운 다리](https://twin.thehanbom.rhee.life/?time=20:30#jeongdaun) · [수원역](https://twin.thehanbom.rhee.life/?time=20:30#station-plaza) · [야간 경기](https://twin.thehanbom.rhee.life/?time=20:30#football-stadium)
+
+해 모양 버튼이나 L을 눌러 시각을 고른다. 주소에 선택한 시각이 남아 같은 조명의 장소를 공유할 수 있다. 한봄고·팔달문·화성행궁·수원월드컵경기장 Blender 원본에는 **Suwon 20.30 KST** 장면이 들어 있다. [야경 사진과 조명 제작기](docs/night.md)에서 사진으로 확인한 부분과 연출한 부분을 구분했다.
+
+| [팔달문](https://twin.thehanbom.rhee.life/?time=20:30#paldalmun) | [정다운 다리](https://twin.thehanbom.rhee.life/?time=20:30#jeongdaun) |
+|---|---|
+| ![팔달문 옹성](docs/views/night-gate.jpg) | ![신대호수 반사](docs/views/night-water.jpg) |
+
 [![항공사진의 본관과 동관 모서리를 기준으로 잡은 웹 화면](docs/views/aerial.jpg)](https://twin.thehanbom.rhee.life/#aerial)
 
 학교에서 출발해 수원시를 날아다니거나 지상으로 내려가 걸을 수 있다. 위 화면은 웹 앱에서 [학교 항공사진](https://n.news.naver.com/mnews/article/666/0000107977)의 구도에 맞춘 [한봄고 항공 시점](https://twin.thehanbom.rhee.life/#aerial)을 캡처한 것이다. [본관 정면](https://twin.thehanbom.rhee.life/#front)에서 창문과 시계를 보고, [농구장](https://twin.thehanbom.rhee.life/#court)으로 내려가 체육관과 동관을 살펴볼 수 있다.
@@ -42,7 +50,7 @@
 
 ## 실제 사진과 어디가 다를까
 
-[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 30개 주제별로 외부 자료 217건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
+[사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 34개 주제별로 외부 자료 251건을 살펴볼 수 있다. 글, 학교 앨범 목록과 공개 사진의 서로 다른 URL 수다. 한 글에 여러 사진이 있고 같은 사진을 다른 곳에서 인용할 수도 있다.
 
 [![단상에서 남쪽을 바라본 게임 화면](docs/views/measure-shade.jpg)](https://twin.thehanbom.rhee.life/references/compare/#shade)
 
@@ -96,9 +104,9 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 60개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 63개 시점이 있다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 그늘막, 교문 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
-| 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
+| 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원 시각을 06시부터 21시까지 바꾼다. 야경 명소를 골라 바로 이동할 수 있다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [버스](docs/bus.md) | C로 차 안과 밖 전환, 드래그로 시점 회전, 스페이스로 일시 정지, 1·3·6배속 선택, 하차 요청으로 다음 정류장에서 걷기 |
 | [운전](docs/driving.md) | W 가속, S 감속과 후진, A/D 조향, 스페이스 제동, T 한봄고 자동 주행, R 출발점 복귀 |
 | [축구](docs/football.md) | 시선으로 슛을 조준하고 스페이스 또는 슛 버튼을 누른다. R로 공을 다시 놓는다. 구장 변경으로 두 곳을 오간다. |
