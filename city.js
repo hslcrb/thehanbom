@@ -1,14 +1,25 @@
+import {gate,stadium,school} from './places.js'
 import * as T from 'three'
 const clamp=T.MathUtils.clamp
 export function elevation(data){
- const raw=(x,z)=>{
-  const u=clamp((x+5120)/40,0,511.999),v=clamp((z+10240)/40,0,511.999)
-  const i=Math.floor(u)+513*Math.floor(v)
-  const row=j=>T.MathUtils.lerp(data[j],data[j+1],u%1)
-  return T.MathUtils.lerp(row(i),row(i+513),v%1)
+ const grid=Float32Array.from(data)
+ // Interpolate on the same diagonal used by Three.PlaneGeometry. Bilinear
+ // interpolation can put the eye underground on steep DEM cells.
+ const sample=(x,z)=>{
+  const u=clamp((x+5120)/40,0,512),v=clamp((z+10240)/40,0,512)
+  const a=Math.min(511,Math.floor(u)),b=Math.min(511,Math.floor(v))
+  const i=a+513*b,fu=u-a,fv=v-b
+  if(fu+fv<=1)return grid[i]*(1-fu-fv)+grid[i+1]*fu+grid[i+513]*fv
+  return grid[i+514]*(fu+fv-1)+grid[i+513]*(1-fu)+grid[i+1]*(1-fv)
  }
- const base=raw(-55,68)
- return (x,z)=>T.MathUtils.lerp(base,raw(x,z),T.MathUtils.smoothstep(Math.hypot(x+55,z-68),105,200))
+ for(const [site,radius,edge] of [[school,142,225],[gate,85,130],[stadium,195,270]]){
+  const base=sample(site.x,site.z)
+  for(let i=0;i<grid.length;i++){
+   const r=Math.hypot((i%513)*40-5120-site.x,Math.floor(i/513)*40-10240-site.z)
+   if(r<edge)grid[i]=T.MathUtils.lerp(base,grid[i],T.MathUtils.smoothstep(r,radius,edge))
+  }
+ }
+ return sample
 }
 export function terrain(scene,height,shader){
  for(let i=0;i<2;i++)for(let j=0;j<2;j++){

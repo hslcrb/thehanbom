@@ -1,9 +1,10 @@
 import * as T from 'three'
-export function landscape(scene,height,data){
+export function landscape(scene,height,data,avoid){
  let seed=57
  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const tiles=new Map()
  function plant(x,z,h){
+  if(avoid(x,z))return
   const i=Math.floor(x/640),j=Math.floor(z/640),key=i*100+j
   if(!tiles.has(key))tiles.set(key,{x:i*640+320,z:j*640+320,trees:[]})
   tiles.get(key).trees.push([x,height(x,z)-.15,z,h])
@@ -11,6 +12,7 @@ export function landscape(scene,height,data){
  for(let i=-6;i<=6;i++){
   for(const j of [-24,57]){
    const x=i*8.3
+   if(j===57&&x>38&&x<48)continue
    plant(-55+x*.987+j*.159,68-x*.159+j*.987,8+random()*6)
   }
  }

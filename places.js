@@ -1,0 +1,86 @@
+// Coordinates on the Suwon grid: metres east and south of 126.97 E, 37.26 N.
+export const school={x:-55,z:68,angle:.16}
+export const gate={x:4148,z:-1954,angle:.025}
+export const stadium={x:5935.27,z:-2937.16,angle:0}
+
+export function local(x,z,place=school){
+ const c=Math.cos(place.angle),s=Math.sin(place.angle)
+ return [(x-place.x)*c-(z-place.z)*s,(x-place.x)*s+(z-place.z)*c]
+}
+
+function campusView(a,b,alt,yaw,pitch){
+ const c=Math.cos(school.angle),s=Math.sin(school.angle)
+ return [school.x+a*c+b*s,school.z-a*s+b*c,alt,school.angle+yaw,pitch]
+}
+
+// name, permalink, camera pose (X,Z,height above ground,yaw,pitch), map pin
+export const spots=[
+ ['한봄고등학교','hanbom',[-76,146,23,-.26,-.195],[-55,68]],
+ ['수원역','station',[2920,-500,144,1.1,-.54],[2665,-620]],
+ ['화성행궁','haenggung',[4090,-2380,155,1.31,-.51],[3820,-2460]],
+ ['팔달문','paldalmun',[4164,-1890,22,.245,-.22],[4148,-1954]],
+ ['수원시청','city-hall',[5220,-155,150,.05,-.56],[5200,-380]],
+ ['만석공원','manseok',[2760,-4168,38,.15,-.22],[2700,-4420]],
+ ['수원월드컵경기장','bigbird',[stadium.x+168,stadium.z+221,155,.65,-.46],[stadium.x,stadium.z]],
+ ['광교호수공원','gwanggyo',[8300,-1750,55,.14,-.22],[8270,-2040]],
+ ['수원 전경','suwon',[3600,2810,9300,0,-1.19]],
+ ['본관 정면','front',campusView(0,63,12,0,-.06)],
+ ['농구장','court',campusView(34,51,1.73,.53,.03)],
+ ['체육관','gym',campusView(6,34,1.73,Math.PI/2,.075)],
+ ['교문','entrance',campusView(44,69,1.73,0,.035)],
+ ['경기장 잔디 구장','pitch',[stadium.x,stadium.z,1.73,1.49,.09]],
+ ['신대호수','sindae',[9150,-2600,56,-.2,-.26],[9190,-2850]],
+ ['원천호수 산책로','boardwalk',[8153,-1818,1.73,.63,-.08]]
+]
+
+export function replaced([h,x,z]){
+ if(!(h>0))return false
+ return (x>=4121&&x<=4174&&z>=-1960&&z<=-1924)||
+  (x===5866&&z===-3018)||(x===5999&&z===-3040)
+}
+
+export function keepClear(x,z){
+ return Math.hypot(x-gate.x,z-gate.z)<36||Math.hypot(x-stadium.x,z-stadium.z)<150
+}
+
+export function landmarkCollision(x,z){
+ const dx=x-stadium.x,dz=z-stadium.z
+ if(Math.abs(dx)<130&&Math.abs(dz)<130){
+  const u=.99324*dx-.1161*dz,v=-.1161*dx-.99324*dz
+  return !(Math.abs(u)<41&&Math.abs(v)<60)&& (u/92)**4+(v/110)**4<1
+ }
+ if(Math.abs(x-gate.x)<32&&Math.abs(z-gate.z)<34){
+  const [a,b]=local(x,z,gate)
+  return Math.abs(a)>2.23&&((Math.abs(a)<26.5&&Math.abs(b)<6.5)||
+   (b>=6.5&&Math.abs(Math.hypot(a,b-7)-18)<2.2)||
+   (Math.abs(a)<5&&b>23&&b<30))
+ }
+ if(Math.abs(x+55)>110||Math.abs(z-68)>110)return false
+ const [a,b]=local(x,z)
+ return (Math.abs(a)<47&&b<.6&&b>-20)||
+ (Math.abs(a)<6&&b<4&&b>0)||(a< -42&&a>-64&&b>14&&b<56)||
+ (a>37.5&&a<53&&b>8&&b<54)||
+ (Math.abs(b-58)<.44&&a>=-55&&a<=55&&(a<40||a>47))||
+ (Math.abs(a-33)<.33&&b>=18&&b<=50)||(Math.abs(a)<39&&Math.abs(a)>6&&b>7&&b<11)
+}
+
+export function step(x,z,dx,dz,blocked){
+ // Substeps keep even sprinting players from crossing narrow railings.
+ const count=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.25))
+ for(let i=0;i<count;i++){
+  const nx=x+dx/count,nz=z+dz/count
+  if(!blocked(nx,nz)){x=nx;z=nz}
+  else if(!blocked(nx,z))x=nx
+  else if(!blocked(x,nz))z=nz
+ }
+ return [x,z]
+}
+
+export function landing(x,z,blocked){
+ if(!blocked(x,z))return [x,z]
+ for(let r=2;r<=600;r+=2)for(let i=0;i<32;i++){
+  const a=x+r*Math.cos(i*Math.PI/16),b=z+r*Math.sin(i*Math.PI/16)
+  if(!blocked(a,b))return [a,b]
+ }
+ return null
+}

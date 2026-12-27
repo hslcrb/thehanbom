@@ -1,2 +1,26 @@
 *{box-sizing:border-box}body{margin:0;background:#152521;color:white;font:15px system-ui,sans-serif;user-select:none;overflow:hidden}#world,body:after,#loading{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body:after{content:"";pointer-events:none;background:linear-gradient(#0c19284d,transparent 19%,transparent 66%,#0917158a)}header,section,footer,aside,#stick{position:fixed;z-index:1}header{top:24px;left:3%;right:3%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.badge,.tools,nav{display:flex;align-items:center;gap:10px}.badge,section,footer,aside{text-shadow:0 1px 7px #1118}.badge b{font-size:23px}.badge small{font-size:9px}.tools{justify-self:end}button,select,nav,dialog{border:1px solid #ffffff47;background:#102423c9;color:white;border-radius:28px;backdrop-filter:blur(12px)}button,select{cursor:pointer;font:600 14px system-ui;padding:11px 18px}button:hover,select:hover{background:#25463e}nav{gap:2px;padding:4px}nav button{background:none;border:0;padding:10px 26px}.on,.on:hover{background:#cef791;color:#142723}small,output{display:block;font:600 11px monospace;letter-spacing:2px}section{left:3%;bottom:83px}h1{font-size:clamp(28px,4vw,56px);letter-spacing:-.055em;margin:6px 0 16px}aside{right:3%;bottom:72px;text-align:center}#map{display:block;width:145px;height:145px;border-radius:50%;border:3px solid #fff9;background-image:url(/map.webp);background-size:1600px;position:relative;box-shadow:0 5px 25px #0005}i{position:absolute;top:3px;left:46%;font:700 12px monospace;text-shadow:0 1px 4px black}em{display:block;background:#d5ff80;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%);width:18px;height:23px;margin:auto}output{margin-top:10px}footer{bottom:20px;left:3%;right:3%;display:flex;justify-content:space-between;font-size:12px}a{color:inherit}dialog{max-width:min(460px,94vw);padding:28px;line-height:1.7}dialog::backdrop{background:#09181966}form{float:right}h2{margin:0 0 16px}#atlas{max-width:96vw}img{width:min(75vh,80vw);cursor:crosshair}#loading{display:grid;place-content:center;gap:16px;text-align:center;background:#102825;z-index:4;font-size:42px;font-weight:700}#stick{display:none;touch-action:none;width:94px;height:94px;border:1px solid #fffa;background:#14272355;border-radius:50%;left:5%;bottom:60px}#stick div{margin:25px;width:42px;height:42px;border-radius:50%;background:white}
 @media(pointer:coarse),(max-width:750px){#stick{display:block}header{top:14px}.badge svg,.badge small,footer span,#coords{display:none}.badge b{font-size:18px}nav button,button,select{padding:9px;font-size:12px}.tools{gap:3px}section{top:78px;bottom:auto}h1{margin:0 0 6px;font-size:22px}#map{width:100px;height:100px}footer{font-size:10px}aside{bottom:54px}}
+.tools button{min-width:44px;height:44px;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:7px}
+.tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#light[aria-pressed=true] svg{color:#ffb77d}
+#progress{position:fixed;top:90px;right:3%;font-size:12px;text-shadow:0 1px 3px black;z-index:2}
+#frame{position:relative;clear:both;cursor:crosshair;border-radius:12px;overflow:hidden;width:min(73dvh,84vw)}
+#frame img,#frame svg{display:block;width:100%;pointer-events:none}
+#frame svg{position:absolute;inset:0}
+.pin{position:absolute;padding:4px 8px;border:1px solid #fff7;backdrop-filter:none;background:#0c1a1ce6;border-radius:6px;white-space:nowrap;font-size:12px;transform:translate(-50%,6px)}
+.pin:before{content:"";width:8px;height:8px;position:absolute;top:-8px;left:calc(50% - 4px);border-radius:50%;background:#cefc97;box-shadow:0 0 0 1.5px #122729}
+.pin:hover,.pin:focus{background:#daf9a3;color:#102423;z-index:2}
+#atlas p{margin:12px 0 0;font-size:13px;color:#dbdfde}
+#atlas{padding:18px 20px}
+#atlas form button{padding:6px 10px}
+#map{background-repeat:no-repeat;background-color:#243530}
+#map em{filter:drop-shadow(0 2px 4px #000)}
+@media(max-width:750px),(max-height:550px){
+ .pin{font-size:10px;padding:3px;border:0}
+ #light span{display:none}
+ .tools button{height:34px;min-width:34px;padding:0 7px}
+ #progress{top:60px}
+ #atlas h2{font-size:17px}
+ #atlas p{font-size:11px}
+ #frame{width:min(65dvh,82vw)}
+}

@@ -1,112 +1,197 @@
-import {streets} from './streets.js'
-import {landscape} from './landscape.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {streets} from './streets.js'
+import {landscape} from './landscape.js'
 import {city,elevation,terrain} from './city.js'
-const $=s=>document.querySelector(s),canvas=$('#world')
+import {water,flattenLakes} from './water.js'
+import {school,gate,stadium,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
+import {atlas} from './atlas.js'
+
+const $=s=>document.querySelector(s),canvas=$('#world'),clamp=T.MathUtils.clamp
+async function fetchAsset(file){
+ const r=await fetch(file)
+ if(!r.ok)throw new Error(file+' '+r.status)
+ return r
+}
 async function start(){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.2,22000),p=cam.position
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+ const context=renderer.getContext()
+ const debug=context.getExtension('WEBGL_debug_renderer_info')
+ const low=innerWidth<720||!!(debug&&/swiftshader|llvmpipe/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)))
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFSoftShadowMap
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.2,24000),p=cam.position
  cam.rotation.order='YXZ'
  function resize(){
-  renderer.setPixelRatio(Math.min(1.6,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)
-  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+  renderer.setPixelRatio(Math.min(low?1.1:1.7,devicePixelRatio))
+  renderer.setSize(innerWidth,innerHeight)
+  cam.aspect=innerWidth/innerHeight
+  cam.fov=cam.aspect<1?75:58
+  cam.updateProjectionMatrix()
  }
  resize();window.onresize=resize
- const [buf,model,sky]=await Promise.all([fetch('/heights.bin').then(r=>r.arrayBuffer()),new GLTFLoader().loadAsync('/campus.glb'),new T.TextureLoader().loadAsync('/sky.jpg')])
- const height=elevation(new Int16Array(buf)),base=height(-55,68)
+ const loader=new GLTFLoader(),texture=new T.TextureLoader()
+ const [buf,model,sky]=await Promise.all([
+  fetchAsset('/heights.bin').then(r=>r.arrayBuffer()),
+  loader.loadAsync('/campus.glb'),
+  texture.loadAsync('/sky.jpg')
+ ])
+ const height=elevation(flattenLakes(new Int16Array(buf)))
+ const lakes=water(scene,height)
  sky.colorSpace=T.SRGBColorSpace;sky.mapping=T.EquirectangularReflectionMapping
- scene.background=scene.environment=sky;scene.environmentIntensity=.58
+ scene.background=sky
+ if(!low)scene.environment=sky
+ scene.environmentIntensity=.58
  scene.fog=new T.FogExp2(0xafbec4,.00065)
- const sun=new T.DirectionalLight(0xffe4bf,3.1),hemi=new T.HemisphereLight(0xd8eaff,0xffdeb2,.72)
+ const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight(0xd8eaff,0xffdeb2,.72)
  scene.add(sun,hemi,sun.target)
- sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
- Object.assign(sun.shadow.camera,{left:-105,right:105,top:105,bottom:-105,near:1,far:500})
- sun.shadow.normalBias=.047;sun.shadow.bias=-.00015
- const school=model.scene;scene.add(school);school.position.set(-55,base,68);school.rotation.y=.16
- school.traverse(o=>{
-  if(!o.isMesh)return
-  o.castShadow=o.receiveShadow=true
-  if(o.material.name==='Glass'){o.material.metalness=.56;o.material.envMapIntensity=1.6}
-  if(o.material.name==='Grass')o.material.color.set(0xb0da79)
- })
+ sun.castShadow=true
+ sun.shadow.mapSize.setScalar(low?1024:2048)
+ Object.assign(sun.shadow.camera,{left:-125,right:125,top:125,bottom:-125,near:1,far:650})
+ sun.shadow.normalBias=.04;sun.shadow.bias=-.00016
+ const direction=new T.Vector3()
+ let evening=false,dusk
+ function lighting(enabled){
+  evening=enabled
+  $('#light span').textContent=evening?'노을':'오후'
+  $('#light').setAttribute('aria-pressed',String(evening))
+  sun.color.set(evening?0xffae73:0xffebd4);sun.intensity=evening?2.75:3.1
+  direction.set(evening?-215:-108,evening?53:173,evening?45:150)
+  if(evening&&!dusk){
+   dusk=texture.load('/dusk.jpg',()=>lighting(evening))
+   dusk.colorSpace=T.SRGBColorSpace;dusk.mapping=T.EquirectangularReflectionMapping
+  }
+  const current=evening&&dusk?.image?dusk:sky
+  scene.background=current
+  if(!low)scene.environment=current
+  scene.backgroundRotation.y=evening?-2.42:0
+  scene.environmentRotation.copy(scene.backgroundRotation)
+  scene.backgroundIntensity=evening?.9:1
+  scene.environmentIntensity=evening?.32:.58
+  scene.fog.color.set(evening?0xe7ada0:0xbfcfd4)
+  hemi.intensity=(evening?.62:.84)+(low?.47:0)
+ }
+ lighting(false)
+ const buildings=[]
+ function place(model,origin){
+  const group=model.scene
+  group.position.set(origin.x,height(origin.x,origin.z),origin.z)
+  group.rotation.y=origin.angle
+  group.traverse(o=>{
+   if(!o.isMesh)return
+   o.castShadow=o.receiveShadow=true
+   if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
+   if(o.material.name==='Grass')o.material.color.set(0xb0da79)
+  })
+  scene.add(group);buildings.push(group)
+ }
+ place(model,school)
  const roads=streets()
  terrain(scene,height,roads.shader)
+ const blocked=(x,z)=>landmarkCollision(x,z)||lakes.contains(x,z)||roads.blocked(x,z)
  let stream=()=>{},trees=()=>{}
- fetch('/suwon.json').then(r=>r.json()).then(data=>{roads.index(data);stream=city(scene,height,data);trees=landscape(scene,height,data)})
- const spots=[['한봄고등학교',-55,68],['수원역',2560,-708],['화성행궁',3826,-2575],['팔달문',4135,-1960],['수원시청',5117,-324],['만석공원',2469,-4585],['수원월드컵경기장',5896,-3043],['광교호수공원',8039,-1818],['수원 전경',4800,0],['본관 정면',-55,68],['농구장',-55,68],['체육관',-55,68],['교문',-55,68]]
+ async function cityAssets(){
+  const [paldal,bigBird,raw]=await Promise.all([loader.loadAsync('/paldal.glb'),loader.loadAsync('/stadium.glb'),fetchAsset('/suwon.json').then(r=>r.json())])
+  place(paldal,gate);place(bigBird,stadium)
+  const data=raw.filter(item=>!replaced(item))
+  roads.index(data)
+  stream=city(scene,height,data)
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+
+  if(walking&&blocked(p.x,p.z))land()
+  $('#progress').hidden=true
+ }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- spots.forEach(([name],i)=>select.add(new Option(name,i)))
- let walking=false,yaw=0,pitch=0,alt=0,evening=false
+ const groups=[['한봄고등학교',[0,9,10,11,12]],['수원시',[8,3,2,1,4,6,13]],['호수와 공원',[7,15,14,5]]]
+ for(const [title,ids] of groups){
+  const group=document.createElement('optgroup');group.label=title
+  for(const i of ids)group.append(new Option(spots[i][0],i))
+  select.append(group)
+ }
+ let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
  function mode(w){
   walking=w;$('#walk').classList.toggle('on',w);$('#fly').classList.toggle('on',!w)
+  $('#walk').setAttribute('aria-pressed',String(w));$('#fly').setAttribute('aria-pressed',String(!w))
   pitch=w?0:-.38;alt=w?1.73:40
  }
- function jump(i){
-  const [name,x,z]=spots[i];mode(false)
-  p.set(x+(i?0:-21),0,z+(i===8?3600:i?220:78))
-  yaw=i?0:-.26;alt=i===8?7200:i?184:23;pitch=i===8?-1.09:i?-.68:-.195
-  if(i>=9){
-   const [a,b,h,angle,tilt]=[[0,63,12,0,-.06],[34,51,1.73,.53,.03],[6,34,1.73,Math.PI/2,.075],[44,69,1.73,0,.035]][i-9]
-   p.set(-55+a*Math.cos(.16)+b*Math.sin(.16),base+h,68-a*Math.sin(.16)+b*Math.cos(.16))
-   mode(i!==9);alt=h;yaw=.16+angle;pitch=tilt
-  }
-  $('#place').textContent=name;select.value=-1
+ function land(){
+  const dest=landing(p.x,p.z,blocked)
+  if(!dest){mode(false);return}
+  ;[p.x,p.z]=dest
+  mode(true)
  }
- jump(0)
+ function jump(i){
+  const [name,slug,[x,z,h,angle,tilt]]=spots[i]
+  mode(h<2)
+  p.set(x,height(x,z)+h,z)
+  if(walking&&blocked(p.x,p.z))land()
+  yaw=angle;alt=h;pitch=tilt
+  $('#place').textContent=name;select.value=-1
+  history.replaceState(null,'','#'+slug)
+ }
+ const initial=()=>jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
+ initial();window.onhashchange=initial
  select.onchange=()=>{if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>mode(false)
  $('#walk').onclick=()=>{
-  if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,base,105);yaw=.16}
-  if(roads.blocked(p.x,p.z)){
-   search:for(let r=2;r<300;r+=2)for(let i=0;i<24;i++){
-    const x=p.x+r*Math.cos(i*Math.PI/12),z=p.z+r*Math.sin(i*Math.PI/12)
-    if(!roads.blocked(x,z)){p.x=x;p.z=z;break search}
-   }
-  }
-  mode(true)
+  if(walking)return
+  if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
+  land()
  }
  $('#help').onclick=()=>$('#guide').showModal()
- $('#map').onclick=()=>$('#atlas').showModal()
- $('img').onclick=e=>{
-  const r=e.target.getBoundingClientRect()
-  p.x=(e.clientX-r.left)/r.width*20480-5120;p.z=(e.clientY-r.top)/r.height*20480-10240
-  $('#atlas').close();mode(false);alt=260;pitch=-1.25;$('#place').textContent='수원시'
+ const compass=atlas(jump,(x,z)=>{
+  p.x=x;p.z=z;mode(false);alt=260;pitch=-1.25;yaw=0
+  $('#place').textContent='수원시'
+  history.replaceState(null,'',location.pathname)
+ })
+ $('#light').onclick=()=>lighting(!evening)
+ window.onkeydown=e=>{
+  if(e.target.matches('select')||$('dialog[open]'))return
+  keys.add(e.code)
+  if(e.code==='KeyH')jump(0)
+  if(e.code==='KeyM')$('#map').click()
+  if(e.code==='KeyP')$('#shot').click()
  }
- $('#light').onclick=e=>{
-  evening=!evening;e.currentTarget.textContent=evening?'◐　노을':'☀　오후'
-  sun.color.set(evening?0xff9955:0xffe4bf);sun.intensity=evening?1.8:3.1
-  scene.backgroundIntensity=evening?.45:1;scene.environmentIntensity=evening?.28:.58
-  scene.fog.color.set(evening?0xe7a588:0xafbec4);hemi.intensity=evening?.38:.72
+ window.onkeyup=e=>keys.delete(e.code)
+ window.onblur=()=>keys.clear()
+ const pointers=new Map(),distance=()=>{
+  const [a,b]=pointers.values()
+  return Math.hypot(a.x-b.x,a.y-b.y)
  }
- window.onkeydown=e=>{if(!e.target.matches('select')&&!$('dialog[open]')){keys.add(e.code);if(e.code==='KeyH')jump(0)}}
- window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
- canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
- canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){
-  yaw-=e.movementX*.004;pitch=T.MathUtils.clamp(pitch-e.movementY*.004,-1.56,1.48)
- }}
+ canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ }
+ canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
+ canvas.onpointermove=e=>{
+  const old=pointers.get(e.pointerId)
+  if(!old)return
+  const d=pointers.size===2?distance():0
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  if(pointers.size===2){
+   if(!walking&&d>0)alt=clamp(alt*d/Math.max(1,distance()),2,9500)
+  }else{
+   yaw-=(e.clientX-old.x)*.004
+   pitch=clamp(pitch-(e.clientY-old.y)*.004,-1.56,1.48)
+  }
+ }
  const stick=$('#stick')
  stick.onpointerdown=e=>stick.setPointerCapture(e.pointerId)
  stick.onpointermove=e=>{
   if(!stick.hasPointerCapture(e.pointerId))return
   const r=stick.getBoundingClientRect()
-  joy.set(e.clientX-r.left-47,e.clientY-r.top-47).divideScalar(34).clampLength(0,1)
-  stick.firstChild.style.transform='translate('+joy.x*34+'px,'+joy.y*34+'px)'
+  joy.set(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2).divideScalar(34).clampLength(0,1)
+  stick.firstElementChild.style.transform='translate('+joy.x*34+'px,'+joy.y*34+'px)'
  }
- stick.onlostpointercapture=()=>{joy.set(0,0);stick.firstChild.style.transform=''}
- const clamp=T.MathUtils.clamp
+ stick.onlostpointercapture=()=>{joy.set(0,0);stick.firstElementChild.style.transform=''}
  function move(side,fwd){
+  if(!side&&!fwd)return
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)
   const z=clamp(p.z-side*Math.sin(yaw)-fwd*Math.cos(yaw),-10230,10230)
-  const a=(x+55)*.987-(z-68)*.159,b=(x+55)*.159+(z-68)*.987
-  if(walking&&((Math.abs(a)<47&&b<.6&&b>-20)||(Math.abs(a)<6&&b<4&&b>0)||(a< -42&&a>-64&&b>14&&b<56)||(a>37.5&&a<53&&b>8&&b<54)))return
-  if(walking&&((Math.abs(b-58)<.44&&a>=-55&&a<=55&&(a<40||a>47))||
-    (Math.abs(a-33)<.33&&b>=18&&b<=50)||(Math.abs(a)<39&&Math.abs(a)>6&&b>7&&b<11)))return
-  if(walking&&roads.blocked(x,z))return
-  p.x=x;p.z=z
+  if(walking){[p.x,p.z]=step(p.x,p.z,x-p.x,z-p.z,blocked)}
+  else{p.x=x;p.z=z}
  }
  canvas.onwheel=e=>{
   if(walking)return
@@ -114,25 +199,47 @@ async function start(){
   move(0,amount*Math.cos(pitch));alt+=amount*Math.sin(pitch)
  }
  const clock=new T.Clock(),key=(a,b)=>Number(keys.has(a)||keys.has(b))
+ $('#shot').onclick=()=>{
+  renderer.render(scene,cam)
+  const photo=document.createElement('canvas')
+  photo.width=canvas.width;photo.height=canvas.height
+  const ctx=photo.getContext('2d')
+  ctx.drawImage(canvas,0,0);ctx.fillStyle='#0009';ctx.fillRect(0,photo.height-28,photo.width,28)
+  ctx.fillStyle='white';ctx.font='11px sans-serif'
+  ctx.fillText('© OpenStreetMap contributors · Copernicus Sentinel (2026) · ESA WorldCover (2021) · twin.thehanbom.rhee.life',10,photo.height-10,photo.width-20)
+  const link=document.createElement('a')
+  link.download='수원-'+$('#place').textContent+'.jpg'
+  link.href=photo.toDataURL('image/jpeg',.94);link.click()
+ }
  function render(){
-  const dt=Math.min(.1,clock.getDelta()),speed=dt*(walking?4:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?3:1)
-  move((key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x)*speed,(key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y)*speed)
-  if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
-  const forward=(p.x+55)*Math.sin(.16)+(p.z-68)*Math.cos(.16)
-  const lateral=(p.x+55)*Math.cos(.16)-(p.z-68)*Math.sin(.16)
+  const dt=Math.min(.1,clock.getDelta())
+  const speed=dt*(walking?2.8:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?2.65:1)
+  if(!$('dialog[open]')){
+   const side=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+joy.x
+   const fwd=key('KeyW','ArrowUp')-key('KeyS','ArrowDown')-joy.y
+   const length=Math.max(1,Math.hypot(side,fwd))
+   move(side*speed/length,fwd*speed/length)
+   if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
+  }else keys.clear()
+  const [lateral,forward]=local(p.x,p.z)
   const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
-  p.y=height(p.x,p.z)+alt+stair
+  p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z):0)
   cam.rotation.set(pitch,yaw,0,'YXZ')
   scene.fog.density=.00065/(1+alt/470)
-  sun.target.position.set(p.x,p.y-alt,p.z);sun.position.copy(sun.target.position).add(new T.Vector3(98,evening?42:140,88))
+  const tx=Math.round(p.x/4)*4,tz=Math.round(p.z/4)*4
+  sun.target.position.set(tx,height(tx,tz),tz)
+  sun.position.copy(sun.target.position).add(direction)
   if(alt<300)roads.update(p)
-  trees(p);stream(p,Math.min(3800,1300+alt))
-  $('#coords').textContent=(37.26-p.z/111000).toFixed(5)+'° N   '+(126.97+p.x/88700).toFixed(5)+'° E'
-  $('output').textContent='지상 '+Math.round(alt)+' m'
-  $('#map').style.backgroundPosition='calc(50% - '+((p.x-5120)/12.8)+'px) calc(50% - '+p.z/12.8+'px)'
-  $('em').style.transform='rotate('+(-yaw)+'rad)'
-  renderer.render(scene,cam);requestAnimationFrame(render)
+  for(const group of buildings)group.visible=group.position.distanceTo(p)<3500+alt
+  trees(p);stream(p,Math.min(3800,1300+alt));lakes.update(p,clock.elapsedTime,evening)
+  compass(p,alt,yaw)
+  renderer.render(scene,cam)
+  requestAnimationFrame(render)
  }
  render();$('#loading').remove()
+ cityAssets().catch(err=>{
+  console.error(err)
+  $('#progress').textContent='도시 자료를 불러오지 못했습니다. 새로고침해 주세요.'
+ })
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='로딩 실패 · WebGL 2 및 네트워크를 확인하세요'})
