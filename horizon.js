@@ -26,11 +26,16 @@ export function horizon(scene){
    void main(){
     vec3 d=normalize(ray);
     vec2 uv=equirectUv(d);
-    uv.x=fract(uv.x+spin);
-    vec3 sky=texture2D(skyMap,uv).rgb;
+    // Only longitude wraps. A discontinuous derivative at the meridian
+    // otherwise selects the coarsest mip and draws a stripe across the sky.
+    vec2 dx=dFdx(uv),dy=dFdy(uv);
+    dx.x-=floor(dx.x+.5);
+    dy.x-=floor(dy.x+.5);
+    uv.x+=spin;
+    vec3 sky=textureGrad(skyMap,uv,dx,dy).rgb;
     if(glow>0.0){
-     vec2 sunsetUv=vec2(fract(uv.x+.054),uv.y);
-     sky=mix(sky,texture2D(duskMap,sunsetUv).rgb*.91,glow);
+     vec2 sunsetUv=vec2(uv.x+.054,uv.y);
+     sky=mix(sky,textureGrad(duskMap,sunsetUv,dx,dy).rgb*.91,glow);
     }
     float separation=length(d-solar);
     vec3 light=mix(vec3(1.,.965,.89),vec3(1.,.68,.33),glow);
@@ -46,6 +51,7 @@ export function horizon(scene){
  dome.renderOrder=1000
  scene.add(dome)
  return (sky,dusk,angle,direction,glow)=>{
+  sky.wrapS=dusk.wrapS=T.RepeatWrapping
   uniforms.skyMap.value=sky
   uniforms.spin.value=angle/(2*Math.PI)
   uniforms.duskMap.value=dusk
