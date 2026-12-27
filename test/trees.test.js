@@ -24,11 +24,19 @@ function sample(t,avoid) {
 
 test('Hanbom keeps its gate clear and instances the bark and crown together',t=>{
   const {scene}=sample(t)
-  assert.equal(scene.children.length,2)
+  assert.equal(scene.children.length,4)
   const [wood,leaves]=scene.children
   assert.equal(wood.material.map.name,'/tree-bark.webp')
   assert.equal(leaves.material.map.name,'/leaf-cluster.webp')
   assert.equal(wood.count,20)
+  const [, , eastWood,eastLeaves]=scene.children
+  assert.equal(eastWood.count,18)
+  assert.deepEqual(eastWood.instanceMatrix.array,eastLeaves.instanceMatrix.array)
+  for(let j=0;j<18;j++){
+    const a=eastWood.instanceMatrix.array
+    const x=a[16*j+12]+55,z=a[16*j+14]-68
+    assert.ok(x*.987-z*.159>61.5&&x*.159+z*.987<47)
+  }
   assert.deepEqual(wood.instanceMatrix.array,leaves.instanceMatrix.array)
   for(let i=0;i<wood.count;i++){
     const a=wood.instanceMatrix.array
@@ -37,7 +45,7 @@ test('Hanbom keeps its gate clear and instances the bark and crown together',t=>
     if(localZ>0)assert.ok(Math.abs(localX+3.4)>9 && localX<38)
   }
   let triangles=0
-  for(const mesh of scene.children){
+  for(const mesh of [wood,leaves]){
     assert.ok(mesh.isInstancedMesh&&mesh.castShadow&&mesh.receiveShadow)
     const {attributes,index}=mesh.geometry
     for(const attr of Object.values(attributes)){
@@ -95,7 +103,7 @@ test('avoid callback and distant LOD retain the same unobstructed row',t=>{
   const {scene,tick}=sample(t,(x,z)=>z>100)
   assert.equal(scene.children[0].count,13)
   tick({...school,z:320},2)
-  assert.equal(scene.children.length,1)
+  assert.equal(scene.children.length,2)
   const [far]=scene.children
   assert.equal(far.count,13)
   assert.equal(far.geometry.index.count/3,4)

@@ -169,6 +169,12 @@ export function landscape(scene,height,data,avoid=()=>false){
       plant(-55+x*.987+b*.159,68-x*.159+b*.987,(b>0?5.4:8)+h*4.4,b>0?1.38:1)
     }
   }
+  // Tree row opposite the east wall, ending before the shop entrance.
+  for(let i=0;i<=8;i++){
+    const x=62,b=-7+i*6.45
+    plant(-55+x*.987+b*.159,68-x*.159+b*.987,8.55+Math.cos(i*5.3)*1.4,1.21)
+    plant(-55+x*.987+(b+1.1)*.159,68-x*.159+(b+1.1)*.987,2.26+.53*Math.cos(i*7),1.56)
+  }
   for(const path of data){
     const k=path[0]
     if(k!=='g'&&!(k<=-11))continue

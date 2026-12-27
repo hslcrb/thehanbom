@@ -92,6 +92,9 @@ export function corner(scene,height,low=false){
   }
   add(batch,g,c,x,y,z)
  }
+ // Level paved apron between the street and shop, flush with the campus entrance.
+ box(panel,0xa7a59d,6.59,.021,2.91,14.75,.023,6.39)
+ box(trim,0x767777,6.56,.035,6.11,14.67,.08,.14)
  const frame=0x252732,slate=0x555762,steel=0x989da1
  const split=8.63,right=width-split
  // The east section steps down under an open rectangular roof frame.
