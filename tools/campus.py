@@ -73,11 +73,23 @@ finishes.update(frontage.finishes(texture))
 finishes.update(cafe.finishes(texture))
 finishes.update(Rose=surface,Siding=surface)
 finishes.update(dict(Grass=turf,Red=surface,Panel=surface,White=surface,Dusty=surface))
+# The gym clerestory is made of small, square glass blocks. The standard
+# four-metre UV repeat fits twenty courses without modelling each block.
+def gym_glass():
+ gy,gx=np.indices((320,320))
+ u=gx%16;v=gy%16
+ tile=.89+.028*np.sin(3*(gx//16)+7*(gy//16))
+ tile=tile+.059*np.cos(u*.43)*np.sin(v*.43)
+ tile[(u==0)|(v==0)]=.54
+ tile[(u==1)|(v==15)]=.98
+ return texture('Gym glass blocks',tile)
+palette.update(GymBlocks='959aa1',GymInfill='accac8')
+finishes.update(GymBlocks=gym_glass())
 for name,c in palette.items():
  m=b.data.materials.new(name);m.use_nodes=True
  p=m.node_tree.nodes['Principled BSDF']
  p.inputs['Base Color'].default_value=[(int(c[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1]
- p.inputs['Roughness'].default_value=.16 if name in ('Glass','Curtain','LabPane','LabFilm') else .74
+ p.inputs['Roughness'].default_value=.16 if name in ('Glass','Curtain','LabPane','LabFilm','GymBlocks') else .74
  m.diffuse_color=p.inputs['Base Color'].default_value
  if name in ('Glass','Stainless','GateSteel','Brass','LabPane','LabFilm'):
   p.inputs['Metallic'].default_value=.44
@@ -320,20 +332,53 @@ hallStart=len(V)
 cx=-60.4
 box('Forest',cx,33.35,0,18.52,40.4,13.6)
 box('White',cx,33.35,13.6,18.72,40.6,.27)
+# The light roof has a straight edge in the aerial view. Fine seams and
+# four thin uprights are approximations based on the field photographs.
+for j in range(33):
+ box('Frame',cx,14.15+1.2*j,13.867,18.46,.031,.012)
+for x in (cx-9.085,cx+9.085):
+ box('Foil',x,33.35,13.862,.092,40.27,.071)
+for y in (18.4,28.3,38.2,48.1):
+ rod('Stainless',(cx,y,13.85),(cx,y,17.07),.023,6)
 for y in (13.1,53.6):
+ side=1 if y>20 else -1
+ # Projected south-end spacing is about 2.4m. The other end is
+ # partly hidden by trees, so the pane count there is an estimate.
+ box('White',cx,y,6.33,16.62,.12,4.31)
+ for j in range(7):
+  x=cx-7.2+j*2.4
+  w=1.52 if j in (0,6) else 1.69
+  box('Panel',x,y+side*.08,6.51,w,.092,3.95)
+  box('Frame',x,y+side*.098,6.48,w+.05,.15,.052)
  for j in range(6):
-  x=cx-7.5+j*3
-  box('White',x,y,5.72,3,.12,4.86)
-  box('Curtain',x,y+.09*(1 if y>20 else -1),5.9,2.61,.1,4.48)
-  box('Glass',x,y+.08*(1 if y>20 else -1),2.31,1.26,.12,.92)
-for j in range(11):
- y=16.6+j*2.21
- box('White',-51.06,y,5.21,.21,2.21,4.87)
- box('Curtain',-50.94,y,5.39,.12,1.72,4.49)
- for k in range(11):box('Frame',-50.86,y,5.4+k*.441,.046,1.75,.029)
- if j%2==0:
-  rod('Stainless',(-51,y,10),(-51,y,16.3),.034,6)
-  box('Frame',-51,y,12.63,.22,.18,.26)
+  box('Glass',cx-7.5+j*3,y+side*.08,2.31,1.26,.12,.92)
+# Athletic field elevation. The south end is partly hidden by the mint
+# annex. Continue the observed two-pane rhythm across that short gap.
+box('White',-51.115,33.35,6.33,.15,34.5,4.31)
+for j in range(14):
+ y=17.36+j*2.46
+ box('Foil',-51.024,y,6.49,.04,1.58,3.99)
+ box('GymBlocks',-51.001,y,6.52,.03,1.54,3.93)
+ box('Frame',-51.008,y,6.48,.105,1.63,.063)
+for j in range(7):
+ y=18.59+j*4.92
+ rod('Stainless',(-51.028,y,.24),(-51.028,y,13.05),.056,8)
+ box('Frame',-51.028,y,12.89,.165,.164,.18)
+ for z in (1.2,4.3,7.4,10.5):
+  box('Foil',-51.045,y,z,.178,.15,.05)
+# Pale spandrels and lower glazing behind the green screens. Do not
+# interpret sheltered openings obscured by trees as exterior entrances.
+for j in range(6):
+ y=21.05+j*4.92
+ box('Foil',-51.11,y,1.84,.087,4.06,2.68)
+ box('GymInfill',-51.057,y,2.81,.056,3.84,1.57)
+ box('Glass',-51.059,y,1.95,.048,3.84,.79)
+ for d in (-.95,0,.95):
+  box('Frame',-51.025,y+d,1.93,.041,.053,.86)
+ box('Frame',-51.026,y,2.74,.045,3.89,.054)
+box('Foil',-51.11,17.37,1.84,.087,1.78,2.68)
+box('GymInfill',-51.057,17.37,2.81,.056,1.56,1.57)
+box('Glass',-51.059,17.37,1.95,.048,1.56,.79)
 for j in range(7):
  y=17.2+j*3.72
  box('Green',-50.09,y,.01,2,3.69,2.56)
@@ -344,8 +389,8 @@ for j in range(7):
  for k in range(4):box('Metal',-48.83,y,1.51+k*.055,.02,.51,.02)
  box('Stainless',-48.89,y+1.52,.96,.076,.046,.28)
 box('Green',-49.99,28.36,2.55,2.56,26.12,.14)
-for z in (2.77,5,10.3):
- box('Foil',-51.06,33.35,z,.14,40.28,.063)
+for z in (4.83,6.24,10.66,13.37):
+ box('Foil',-51.117,33.35,z,.069,40.28,.038)
 for i in range(hallStart,len(V)):
  x,v,z=V[i]
  V[i]=(x+.013*(v+33.35),v+.013*(cx-x),z)
