@@ -97,6 +97,16 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
    assert.equal(hit(a,1.68,.41,0,1,0).object.material.name,'LabRoof')
    assert.ok(hit(a,1.68,.41,0,-1,0).point.y<.1)
   }
+  const garden=scene.getObjectByName('Landing_garden')??scene.getObjectByName('Landing garden')
+  assert.ok(garden?.material.vertexColors)
+  const {position,color}=garden.geometry.attributes
+  let green=0,pink=0
+  for(let i=0;i<color.count;i++){
+   if(position.getY(i)<1.26)continue
+   if(color.getY(i)>color.getX(i))green++
+   if(color.getX(i)>.45&&color.getZ(i)>.07)pink++
+  }
+  assert.ok(green>2000&&pink>1000)
   const westAwning=hit(-41.13,6,2.44,0,-1,0)
   assert.equal(westAwning.object.material.name,'Teal')
   assert.ok(Math.abs(westAwning.point.y-3.415)<.002)

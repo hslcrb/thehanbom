@@ -6,9 +6,9 @@ from mathutils import Vector
 from school_profile import clock_height, post_top, post_x, post_z, crest
 
 colors = dict(DialRim='8e3948', Rose='ae7785', Siding='eceef1', Walnut='6e5047',
-              Peony='c41d63', Leaf='437440', Skylight='82b8b4', Smoke='556970',
+              Skylight='82b8b4', Smoke='556970',
               Copper='a0573c', Satin='b3bdbe', Screen='36575d', RoofLiner='aaa9a8',
-              Pavers='b76c5a', Slat='845041', Landing='bab5b1', Pot='4b3a39')
+              Pavers='b76c5a', Slat='845041', Landing='bab5b1')
 
 
 
@@ -117,7 +117,8 @@ def entrance(box,rod):
 
 def shelter(box,rod,arc,V):
     """The wide stair pairs face the field, with the two pots by the slim masts."""
-    rng=random.Random(815)
+    import planters
+    planters.build()
     # Brick aisle behind the benches, just below the granite stage.
     box('Stone',-2.6,3.93,.012,69.8,7.7,.617)
     box('Pavers',-2.6,3.93,.629,69.8,7.7,.052)
@@ -135,19 +136,6 @@ def shelter(box,rod,arc,V):
             box('Stone',side*5.29,b,.038,2.41,.32,z-.06)
             box('Landing',side*5.29,b,z-.024,2.41,.325,.024)
             box('Satin',side*5.29,b+.143,z,2.384,.017,.004)
-        # Rounded rims, soil and clusters of pink flowers.
-        a=2.8*side
-        for mat,z,r in [('Pot',.8,.28),('Pot',.89,.375),('Pot',.98,.425),
-                         ('Walnut',1.07,.46),('Pot',1.16,.446)]:
-            rod(mat,(a,10.63,z),(a,10.63,z+.093),r,16)
-        for i in range(32):
-            t=math.tau*i/32
-            r=rng.uniform(.12,.43)
-            u=a+math.cos(t)*r
-            v=10.63+math.sin(t)*r
-            h=1.31+(.45-r)*.42+rng.uniform(-.06,.045)
-            rod('Leaf',(a,10.63,1.11),(u,v,h),.038,5)
-            rod('Peony',(u,v,h-.08),(u,v,h+.073),.102,6)
         # Ribbed underside, stainless-steel feet and red protective sleeves.
         x=side*post_x
         for y in (5.7,post_z):
