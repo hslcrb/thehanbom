@@ -8,7 +8,7 @@ from astral.sun import azimuth, elevation
 
 location = Observer(37.26, 126.97)
 samples = []
-for minute in range(360,1171,10):
+for minute in range(360,1261,10):
     local_time = datetime(2026,5,31,*divmod(minute,60),tzinfo=ZoneInfo('Asia/Seoul'))
     samples.append([round(azimuth(location,local_time),5),
                     round(elevation(location,local_time,with_refraction=False),5)])
