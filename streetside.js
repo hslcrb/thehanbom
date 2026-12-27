@@ -123,6 +123,7 @@ export function streetside(scene,height,low=false){
  const root=new T.Group()
  root.position.set(302,height(302,axis(302)),axis(302))
  root.name='권선구청고가차도'
+ root.userData.bulbs=[]
  const xyz=[],rgb=[],indices=[],color=new T.Color()
  function point(s,t,y=0,ground=false){
   const x=s-sin*t,z=axis(s)+cos*t
@@ -231,6 +232,7 @@ export function streetside(scene,height,low=false){
    quad(r(0,8.2),r(-1.05,8.92),r(-1,9.04),r(0,8.35),steel)
    quad(r(-1.05,8.92),r(-2.14,9.11),r(-2.14,9.24),r(-1,9.04),steel)
    slab(s-.17,s+.17,t-d*2.61,t-d*1.75,9.09,9.23,dark)
+   root.userData.bulbs.push(point(s,t-d*2.185,9.06).add(root.position))
    strip(s-.14,s+.14,t-d*2.55,t-d*1.82,9.08,0xffedbc)
   }
  }
