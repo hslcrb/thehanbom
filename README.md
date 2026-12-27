@@ -1,10 +1,10 @@
 # 한봄고등학교에서 시작하는 수원 3D 탐방
 
-[**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [제작기와 출처](DEVLOG.md)
+[**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [제작기와 출처](DEVLOG.md)
 
-[![한봄고 운동장에서 본 본관과 농구장](docs/views/hanbom.jpg)](https://twin.thehanbom.rhee.life/)
+[![항공사진의 본관과 동관 모서리를 기준으로 잡은 웹 화면](docs/views/aerial.jpg)](https://twin.thehanbom.rhee.life/#aerial)
 
-학교에서 출발해 수원시를 날아다니거나 지상으로 내려가 걸을 수 있다. 위 화면은 웹 앱을 실행해 캡처한 것이다. [본관 정면](https://twin.thehanbom.rhee.life/#front)에서 창문과 시계를 보고, [농구장](https://twin.thehanbom.rhee.life/#court)으로 내려가 체육관과 동관을 살펴볼 수 있다.
+학교에서 출발해 수원시를 날아다니거나 지상으로 내려가 걸을 수 있다. 위 화면은 웹 앱에서 [학교 항공사진](https://n.news.naver.com/mnews/article/666/0000107977)의 구도에 맞춘 [한봄고 항공 시점](https://twin.thehanbom.rhee.life/#aerial)을 캡처한 것이다. [본관 정면](https://twin.thehanbom.rhee.life/#front)에서 창문과 시계를 보고, [농구장](https://twin.thehanbom.rhee.life/#court)으로 내려가 체육관과 동관을 살펴볼 수 있다.
 
 ## 수원 둘러보기
 
@@ -26,7 +26,8 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 20개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 21개 시점이 있다. |
+| 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 사진이 실린 페이지를 새 탭에서 열거나 해당 시점으로 이동한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [운전](docs/driving.md) | W 가속, S 감속과 후진, A/D 조향, 스페이스 제동, T 한봄고 자동 주행, R 출발점 복귀 |
 | [축구](docs/football.md) | 시선으로 슛을 조준하고 스페이스 또는 슛 버튼을 누른다. R로 공을 다시 놓는다. 구장 변경으로 두 곳을 오간다. |
@@ -41,7 +42,7 @@
 
 [**Blender 원본 6개와 제작기 다운로드**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
 
-ZIP 안의 `tools` 폴더에서 원하는 장면을 열고 F12를 눌러 렌더링한다. 각 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다.
+ZIP 안의 `tools` 폴더에서 원하는 장면을 열고 F12를 눌러 렌더링한다. 각 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다. [Blender에서 항공사진 구도 열기](DEVLOG.md#17--항공사진과-시점-대조)를 참고한다.
 
 Node.js 22.12 이상과 WebGL 2 지원 브라우저가 필요하다. 지도와 모델은 저장소에 포함되어 있다.
 
