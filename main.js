@@ -173,7 +173,7 @@ async function start(){
  const roads=streets(parcels)
  place(model,school)
  buildings.push(streetside(scene,height,low),corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
- parking(model.scene)
+ const updateParking=parking(model.scene,low)
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
@@ -497,6 +497,7 @@ async function start(){
   if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending)
   cars.update(p,stepTime,elapsed,evening,walking,bus.vehicle,auto.active||auto.pending||bus.active||bus.pending)
   signals(p,elapsed)
+  updateParking(p)
   updateRail(p)
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt

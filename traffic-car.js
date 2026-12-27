@@ -101,7 +101,7 @@ function saloon(){
  return geometry
 }
 
-const paints=[0xededeb,0x95989e,0x454952,0x222832,0xeee9dc,0x334963,0x84313d,0xb3b5ba,0x535c64].map(c=>new T.Color(c))
+export const paints=[0xededeb,0x95989e,0x454952,0x222832,0xeee9dc,0x334963,0x84313d,0xb3b5ba,0x535c64].map(c=>new T.Color(c))
 
 export function fleet(scene,capacity,height){
  const geometry=saloon()
