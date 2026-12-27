@@ -4,6 +4,9 @@ import {photos} from '../photos.js'
 
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north court gym entrance school-stop','DEVLOG'],
+ ['동관 주차장과 보행로','east-wing','east-wing east-walk','east'],
+ ['교문 동쪽 상가','corner','corner','corner'],
+ ['탑동시민농장과 학교 주변 농지','tapdong-farm','tapdong-farm school-fields','farmland'],
  ['88번 저상버스','bus','bus','bus'],
  ['권선구청과 보건소','gwonseon','gwonseon gwonseon-gate health-center','gwonseon'],
  ['탑동 거리','south','south post-office dodream','tapdong'],
@@ -18,7 +21,7 @@ const sections=[
  ['지동과 수원 주택가','jidong','jidong suwon','facade'],
  ['가로수와 숲','school-stop','school-stop','trees'],
  ['거리와 차량','driving','drive','streets vehicle traffic'],
- ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels farmland']
+ ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
 ]
 const notes={
  bus:'수원역 방면 88번의 지붕과 창, 문을 비교했습니다. 16개 정류장 순서는 경기버스정보 자료를 따랐고 차로와 시간은 추정했습니다.',

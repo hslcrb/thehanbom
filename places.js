@@ -52,7 +52,12 @@ export const spots=[
  ['권선구청 일대','gwonseon',gwonseonView],
  ['권선구청 정문','gwonseon-gate',gwonseonWalkView],
  ['권선구보건소','health-center',healthCenterWalkView],
- ['수원역 북쪽 경부선','gyeongbu',[2275.4,-1490,25,-2.6856,-.245]]
+ ['수원역 북쪽 경부선','gyeongbu',[2275.4,-1490,25,-2.6856,-.245]],
+ ['동관 주차장','east-wing',campusView(46.21,50.5,1.73,.333,-.01),null,67],
+ ['동관 보행로','east-walk',campusView(54.64,50.51,1.73,.412,.012),null,70],
+ ['탑동시민농장','tapdong-farm',[795,-375,26.9,.52,-.35],null,55],
+ ['한봄고 북동쪽 농지','school-fields',[110,-41,33,-.55,-.285],null,58],
+ ['교문 동쪽 거리','corner',campusView(49,73,1.73,-.56,.153),null,56]
 ]
 
 export function replaced([h,x,z]){
