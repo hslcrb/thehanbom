@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {schoolPaint} from './school-paint.js'
 import {school,schoolSignals} from './places.js'
 import {split,paintGrain} from './paint.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -216,8 +217,10 @@ export function streetscape(scene,height,low) {
   paint.name='Suwon zebra crossings';paint.receiveShadow=true
   group.add(paint)
   const transform=new T.Matrix4()
+  const updateSchoolPaint=schoolPaint(group,height,low)
   let px=Infinity,pz=Infinity
   return (p,elapsed=0)=>{
+    updateSchoolPaint(p)
     lit.set(litLens(elapsed),litLens(elapsed+21))
     group.visible=p.y===undefined||p.y-height(p.x,p.z)<285
     if(!group.visible||Math.hypot(p.x-px,p.z-pz)<24) return

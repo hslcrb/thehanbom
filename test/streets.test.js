@@ -66,3 +66,28 @@ test('district and paint masks update together and building shading keeps the fo
  roads.update({x:36,z:0})
  assert.deepEqual(versions(),initial.map(v=>v+1))
 })
+
+test('Hanbom stop lines interrupt the centre stripe without changing the through road width',t=>{
+ const {roads,marks}=harness(t)
+ roads.index([[-11,290,75,134,103,57,119,-49,141,-174,168]])
+ roads.update({x:0,z:133})
+ const strokes=marks.image.getContext('2d').strokes
+ const middle=strokes.findIndex(s=>s.color==='#ffff00')
+ assert.ok(middle>=0)
+ const gaps=strokes.slice(middle+1)
+ assert.ok(gaps.every(s=>s.color==='#ff0000'&&s.width<.5))
+ const local=([x,z])=>[(x+55)*Math.cos(.16)-(z-68)*Math.sin(.16),
+                       (x+55)*Math.sin(.16)+(z-68)*Math.cos(.16)]
+ function cleared(a,offset){
+  return gaps.some(({points})=>{
+   const [[x,z],[u,v]]=points.map(local)
+   if(a<x||a>u)return false
+   const b=z+(v-z)*(a-x)/(u-x)
+   return Math.abs(b-(72.769-.04468*a)-offset)<.2
+  })
+ }
+ assert.ok(cleared(-14,0)&&cleared(3.45,0)&&cleared(91,0))
+ assert.ok(cleared(55.5,-5.11))
+ assert.ok(!cleared(55.5,5.11)&&!cleared(55.5,0)&&!cleared(22,0))
+ assert.ok(cleared(102,5.11)&&cleared(102,-5.11))
+})

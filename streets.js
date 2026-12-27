@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {schoolLaneGaps} from './school-paint.js'
 
 // A signed offset of each polyline vertex, capped at sharp turns to prevent spikes.
 function offsetLine(ctx,path,offset){
@@ -288,6 +289,7 @@ export function streets(parcels){
      for(const sign of [-1,1])draw(path,split+sign*.2,.16,'#ffff00')
     }else draw(path,split,.21,'#ffff00')
    }
+   if(key==='290,75,-174,168')schoolLaneGaps(draw)
   }
   marks.needsUpdate=true
  }
