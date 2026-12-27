@@ -1,3 +1,4 @@
+import {throughGlass,throughEntry} from './window-view.js'
 import profile from './school-profile.json' with {type:'json'}
 import * as T from 'three'
 
@@ -347,14 +348,17 @@ export function schoolWindows(scene,material,low){
  const curtain=material.name==='Curtain'
  if(!dome||(!curtain&&!['Glass','Smoke','LabPane','LabFilm'].includes(material.name)))return
  material.defines={...material.defines,FACADE_SKY:1}
- material.customProgramCacheKey=()=> 'school-sky-'+curtain+low
+ const lesson=scene.userData?.lesson
+ if(lesson)material.defines.CLASSROOM_VIEW=1
+ material.customProgramCacheKey=()=> 'school-sky-'+curtain+low+!!lesson
  material.onBeforeCompile=s=>{
   Object.assign(s.uniforms,dome.material.uniforms)
+  if(lesson)Object.assign(s.uniforms,lesson.uniforms)
   s.uniforms.fabric={value:curtain?1:0}
   s.uniforms.skyWeight={value:low?.235:.132}
   // Match the south classroom bays in tools/campus.py, in GLB metres.
   // Compute a stable key once per vertex, with the same key above the
-  // transom. The rear stair glazing and entrance retain the simpler finish.
+  // transom. Rear stair glazing retains the simpler finish.
   const varyings=`
    varying vec3 panePosition;
    varying vec3 paneEye;
@@ -401,6 +405,14 @@ export function schoolWindows(scene,material,low){
    }
   `)
   s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+courtyardReflection+varyings+`
+   #ifdef CLASSROOM_VIEW
+   uniform sampler2D lessonView;
+   uniform vec4 lessonRect;
+   uniform float lessonGain;
+   uniform sampler2D entryView;
+   uniform vec4 entryRect;
+   uniform float entryGain;
+   #endif
    uniform float fabric,skyWeight;
    void main() {`).replace('#include <emissivemap_fragment>',`
     #include <emissivemap_fragment>
@@ -431,23 +443,23 @@ export function schoolWindows(scene,material,low){
      float pull=.12+1.97*draw*draw;
      float width=max(aa,.013);
      float coverage=1.-smoothstep(pull-width,pull+width,gathered);
-     float cloth=mix(coverage,.32,smoothstep(.125,.31,footprint));
+     float cloth=mix(coverage,.32,smoothstep(.32,.93,footprint));
      // A muted yellow-green sheer, or a cooler grey drape. Tighter folds
      // collect near the jamb. The rail and sill cast soft horizontal bands.
      float phase=across*(40.+9.*roomSeed.z+6.*(1.-draw))+6.28*roomSeed.x+.26*elevation+1.5*bow;
      float fluting=cos(phase+.66*sin(phase*.38));
      float fold=(fluting*.162-.081*fluting*fluting+sin(phase*1.93)*.041)*visible;
      float hem=1.-smoothstep(.011,.019+aa,abs(elevation-.109));
-     vec3 linen=mix(vec3(.491,.562,.437),vec3(.472,.493,.532),smoothstep(.72,.89,roomSeed.z));
+     vec3 linen=mix(vec3(.498,.569,.384),vec3(.472,.493,.532),smoothstep(.72,.89,roomSeed.z));
      linen*=.916+fold-.084*hem*visible+.084*roomSeed.x;
      linen*=1.-.32*(1.-smoothstep(0.,.117+aa,pull-gathered))*detail;
      // Interior metal safety rail visible across the whole window. It lies
      // behind the cloth. Its shadow remains visible through the sheer.
-     float railY=elevation-.38-.052*slope.y;
+     float railY=abs(elevation-.3925-.052*slope.y)-.1555;
      float rail=(1.-smoothstep(.014,.023+aa,abs(railY)))*visible;
      float glint=1.-smoothstep(.002,.007+aa,abs(railY-.009));
      linen*=1.-.22*rail;
-     vec3 inner=mix(vec3(.019,.026,.033),vec3(.166,.17,.175),sqrt(paneSeed.z));
+     vec3 inner=mix(vec3(.019,.026,.033),vec3(.139,.151,.143),sqrt(paneSeed.z));
      inner*=.85+.23*clamp(elevation/1.65,0.,1.);
      inner*=1.-.26*(1.-smoothstep(0.,.115+aa,gathered-pull))*detail;
      inner=mix(inner,vec3(.038,.044,.045)+.28*glint,rail);
@@ -491,10 +503,12 @@ export function schoolWindows(scene,material,low){
       totalEmissiveRadiance+=onDuty*contact*falloff*aperture*mix(tube,curtainLight,cloth);
      }
      reflected=(.77+.42*paneSeed.y)*(1.-.24*cloth)*contact*mix(.63,1.,smoothstep(.02,.39,paneSeed.z));
+     ${throughGlass}
     }else{
      float folds=cos(along*46.)*.13+sin(along*28.)*.09;
      float blind=cos(panePosition.y*73.)*.051;
      diffuseColor.rgb*=1.+mix(blind,folds,fabric)*visible;
+     ${throughEntry}
     }
     totalEmissiveRadiance+=courtyard*vec3(.75,.93,.98)*(skyWeight+.27*sheen)*reflected;
    `)
