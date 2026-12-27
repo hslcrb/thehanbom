@@ -1,6 +1,6 @@
 # 한봄고등학교에서 시작하는 수원 3D 탐방
 
-[**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [88번 버스 타기](https://twin.thehanbom.rhee.life/#bus) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [제작기와 출처](DEVLOG.md)
+[**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [88번 버스 타기](https://twin.thehanbom.rhee.life/#bus) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [사진 자료실](https://twin.thehanbom.rhee.life/references/) · [제작기와 출처](DEVLOG.md)
 
 [![항공사진의 본관과 동관 모서리를 기준으로 잡은 웹 화면](docs/views/aerial.jpg)](https://twin.thehanbom.rhee.life/#aerial)
 
@@ -45,7 +45,7 @@
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
 | 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 32개 시점이 있다. |
-| 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 사진이 실린 페이지를 새 탭에서 열거나 해당 시점으로 이동한다. |
+| 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [버스](docs/bus.md) | C로 차 안과 밖 전환, 드래그로 시점 회전, 스페이스로 일시 정지, 1·3·6배속 선택, 하차 요청으로 다음 정류장에서 걷기 |
 | [운전](docs/driving.md) | W 가속, S 감속과 후진, A/D 조향, 스페이스 제동, T 한봄고 자동 주행, R 출발점 복귀 |

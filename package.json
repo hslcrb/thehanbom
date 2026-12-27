@@ -6,7 +6,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node tools/package-scenes.mjs",
+    "build": "vite build && node tools/package-scenes.mjs && node tools/references.mjs",
     "deploy": "wrangler deploy",
     "test": "node --test"
   },

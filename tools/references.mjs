@@ -1,0 +1,76 @@
+// Compile public source links, not third-party photos, from the production notes.
+import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
+import {photos} from '../photos.js'
+
+const sections=[
+ ['한봄고등학교','aerial','aerial hanbom front north court gym entrance school-stop','DEVLOG'],
+ ['88번 저상버스','bus','bus','bus'],
+ ['권선구청과 보건소','gwonseon','gwonseon gwonseon-gate health-center','gwonseon'],
+ ['탑동 거리','south','south post-office dodream','tapdong'],
+ ['수원역과 AK플라자','station','station station-plaza station-hall','station'],
+ ['경부선 선로','gyeongbu','gyeongbu','tracks'],
+ ['수원시청','cityhall','city-hall city-hall-gate','cityhall'],
+ ['화성행궁','haenggung','haenggung sinpungnu','palace'],
+ ['팔달문','paldalmun','paldalmun','paldal'],
+ ['수원월드컵경기장','bigbird','bigbird pitch','stadium'],
+ ['광교호수공원과 만석공원','gwanggyo','gwanggyo boardwalk sindae manseok','water'],
+ ['화서역 파크푸르지오','hwaseo','hwaseo','hwaseo'],
+ ['지동과 수원 주택가','jidong','jidong suwon','facade'],
+ ['가로수와 숲','school-stop','school-stop','trees'],
+ ['거리와 차량','driving','drive','streets vehicle'],
+ ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
+]
+const notes={
+ bus:'수원역 방면 88번의 지붕과 창, 문을 비교했습니다. 16개 정류장 순서는 경기버스정보 자료를 따랐고 차로와 시간은 추정했습니다.',
+ drive:'수원 골목의 차선과 보도, 승용차의 비례를 참고했습니다. 운전할 수 있는 승용차의 외관과 번호판은 창작했습니다.',
+ trees:'남쪽 담장의 나무가 드리우는 그늘과 빛이 통과하는 잎을 비교했습니다. 수종과 개별 위치, 가지는 추정했습니다.',
+ parcels:'주차장의 포장과 농지, 운동장 경계를 비교했습니다. 지도에 표면 정보가 부족한 주차장에는 아스팔트를 적용했습니다.'
+}
+const sources=new Set(),viewpoints=new Set()
+const hosts=new Set(['blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
+ 'www.suwonilbo.kr','www.kyeonggi.com','cnbnews.com','news-s.kr','www.joongboo.com','www.kyeongin.com',
+ 'www.m-i.kr','www.kns.tv','commons.wikimedia.org','brunch.co.kr'])
+const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const repo='https://github.com/hslcrb/thehanbom/blob/main/'
+const home='https://twin.thehanbom.rhee.life/'
+const dir='dist/references'
+mkdirSync(dir,{recursive:true})
+const cards=sections.map(([title,image,slugs,files],i)=>{
+ const entries=new Map()
+ const slug=slugs.split(' ')[0]
+ const text=notes[files]??notes[slug]??photos[slug][2]
+ const insert=(url,label)=>{
+  const u=new URL(url)
+  if(!hosts.has(u.hostname)||!['https:','http:'].includes(u.protocol))return
+  if(!entries.has(u.href))entries.set(u.href,label)
+  sources.add(u.href)
+ }
+ for(const id of slugs.split(' '))if(photos[id]){
+  const [name,url]=photos[id]
+  insert(url,name)
+  viewpoints.add(id)
+ }
+ let doc
+ for(const f of files.split(' ')){
+  const path=f==='DEVLOG'?'DEVLOG.md':'docs/'+f+'.md'
+  doc??=path
+  for(const [,label,url] of readFileSync(path,'utf8').matchAll(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g)){
+   if(f==='DEVLOG'&&/공식 홈페이지|팔달문|광교|탑동 건물|수원시청|수원 도심|화서역|정자동|호매실|전망대|지동|골목|블루시티|뒤쪽|승하차문/.test(label))continue
+   insert(url,label)
+  }
+ }
+ if(entries.size===0)throw Error('No sources for '+title)
+ copyFileSync('docs/views/'+image+'.jpg',dir+'/'+image+'.jpg')
+ const links=Array.from(entries,([url,label])=>{
+  const u=new URL(url)
+  const by=u.host==='blog.naver.com'?u.pathname.split('/')[1]:u.host.replace(/^www\./,'')
+  return '<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><span>'+escape(label)+'</span><small>'+escape(by)+' ↗</small></a></li>'
+ }).join('')
+ return '<article id="'+image+'"><a class="image" href="'+home+'#'+slug+'"><img loading="'+(i<2?'eager':'lazy')+'" alt="'+title+' 게임 화면" src="'+image+'.jpg"><span>3D 탐방 ↗</span></a>'+
+  '<div class="info"><h2>'+title+'</h2><p>'+escape(text)+'</p><a class="doc" href="'+repo+doc+'" target="_blank" rel="noopener noreferrer">제작 과정과 한계 ↗</a>'+
+  '<details><summary>원문 '+entries.size+'건</summary><ul>'+links+'</ul></details></div></article>'
+}).join('\n')
+if(viewpoints.size!==Object.keys(photos).length)throw Error('A viewpoint is missing a source')
+const html=readFileSync('tools/references.html','utf8').replaceAll('{{count}}',sources.size).replaceAll('{{groups}}',sections.length).replace('{{cards}}',cards)
+writeFileSync(dir+'/index.html',html)
+console.log('References:',sources.size,'unique source URLs for',viewpoints.size,'viewpoints')

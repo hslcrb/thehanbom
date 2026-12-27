@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>한봄 · 수원 사진 자료실</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,sans-serif;letter-spacing:-.04em;background:#f3f4ef;color:#132e2d;word-break:keep-all}
+a{color:inherit;text-underline-offset:4px}
+header{background:#102928;color:#f8fff5}
+section,main,footer{width:min(1150px,90%);margin:auto}
+section{padding:26px 0 38px}
+nav,.line,li a{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding-bottom:24px;border-bottom:1px solid #ffffff38;font-weight:650;font-size:14px}
+nav span{color:#d7ffa1;letter-spacing:.15em;font-size:12px}
+nav a{text-decoration:none}
+h1{font-size:clamp(32px,4vw,52px);line-height:1.15;letter-spacing:-.063em;margin:32px 0 12px}
+section p{max-width:700px;color:#d8e5de;margin:0}
+.line{margin:26px 0 21px;flex-wrap:wrap}
+input{border:1px solid #a5b2ac;border-radius:40px;background:white;color:#142b29;padding:12px 18px;font:inherit;font-size:15px;width:min(100%,350px)}
+input:focus{outline:3px solid #91c7af}
+#entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,425px),1fr));align-items:start;gap:26px}
+article{overflow:hidden;background:#fff;border-radius:18px;border:1px solid #d9e0dc}
+.image{display:block;position:relative;background:#c9dbd2}
+.image span{position:absolute;bottom:14px;right:14px;background:#d7ffa1;color:#102928;padding:7px 14px;border-radius:24px;font-size:14px;font-weight:750}
+img{display:block;width:100%;aspect-ratio:1.52;object-fit:cover}
+.info{padding:21px 25px 0}
+h2{font-size:23px;letter-spacing:-.05em;margin:0}
+.info p{margin:8px 0 10px;color:#455952;font-size:15px}
+.doc,small{color:#226552;font-size:13px}
+details{border-top:1px solid #dfe7e0;margin-top:18px}
+summary{cursor:pointer;font-weight:680;padding:15px 0;color:#164a3e}
+ul{list-style:none;margin:0 0 16px;padding:0}
+li{border-top:1px solid #e7eee8}
+li a{text-decoration:none;font-size:15px;padding:11px 0}
+li a:hover,nav a:hover{text-decoration:underline}
+small{letter-spacing:0;overflow-wrap:anywhere}
+footer{padding:38px 0;font-size:13px;color:#48695d;letter-spacing:0}
+@media(max-width:620px){.line{display:grid}input{width:90vw}.info{padding:16px 18px 0}section{padding-bottom:26px}#entries{gap:18px}}
+</style>
+</head>
+<body>
+<header><section><nav><span>한봄　/　SUWON 3D</span><a href="/">3D 탐방 열기 →</a></nav>
+<h1>수원 사진 자료실</h1>
+<p>참고한 사진과 기사 원문 {{count}}곳을 모았습니다. 아래 이미지는 모두 게임 화면입니다. 이미지를 누르면 해당 장소로 이동합니다. 원문을 펼쳐 실제 사진과 비교해 보세요.</p>
+</section></header>
+<main>
+<div class="line"><strong id="count" aria-live="polite">{{groups}}개 주제 · 원문 {{count}}곳</strong><input type="search" placeholder="장소, 사진 설명, 출처 검색" aria-label="사진 자료실 검색"></div>
+<div id="entries">{{cards}}</div>
+</main>
+<footer>여러 주제에 등장하는 원문은 주소 기준으로 한 번만 셌습니다. 외부 자료는 게시 시점과 공개 상태에 따라 달라집니다. 사진의 저작권은 원저작자에게 있습니다.<br>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Copernicus Sentinel (2026) · ESA WorldCover (2021) · Overture · Qian Shi 외 · <a href="https://github.com/hslcrb/thehanbom/blob/main/DEVLOG.md">모델링 기록과 라이선스</a></footer>
+<script>
+const search=document.querySelector('input'),cards=Array.from(document.querySelectorAll('article'))
+const key=s=>s.toLowerCase().replace(/\s/g,'')
+function filter(){
+ const q=key(search.value)
+ let shown=0
+ const sources=new Set()
+ for(const card of cards){
+  const titleMatch=key(card.querySelector('h2').textContent).includes(q)
+  const all=!q||titleMatch||key(card.querySelector('p').textContent).includes(q)
+  card.style.order=q&&titleMatch?-1:0
+  let matches=0
+  for(const row of card.querySelectorAll('li')){
+   row.hidden=!all&&!key(row.textContent).includes(q)
+   if(!row.hidden){matches++;sources.add(row.querySelector('a').href)}
+  }
+  card.hidden=matches===0
+  if(!card.hidden)shown++
+  card.querySelector('summary').textContent='원문 '+matches+'건'
+  card.querySelector('details').open=!!q&&matches>0
+ }
+ document.querySelector('#count').textContent=shown?shown+'개 주제 · 원문 '+sources.size+'곳':'검색 결과가 없습니다.'
+}
+search.addEventListener('input',filter)
+filter()
+</script>
+</body>
+</html>

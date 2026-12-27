@@ -218,3 +218,9 @@ Blender에서는 Hanbom.blend를 열고 오른쪽 위 아웃라이너에서 **Ae
 [수원역 북쪽 조망](https://twin.thehanbom.rhee.life/#gyeongbu)에서는 역을 향해 들어오는 선로가 갈라진다. [선로 사진과 지도](https://github.com/hslcrb/thehanbom/blob/main/docs/tracks.md)에서 지상의 표준궤 경부선을 골랐다. 40개 지도 선형에서 얻은 99개 구간은 병행 선로와 측선을 각각 더해 28.9km다. 철길 사진 후보 70건에서 승강장과 육교 등 시점이 다른 6건을 자세히 비교했다. 게임 지형의 비탈에 묻히던 침목을 줄이기 위해 선로 양옆의 고도도 읽었다. 레일과 침목의 입체 정점 1,167,100개를 지형과 대조했을 때 최소 높이 차는 약 1.5cm였다. 실제 높이나 운행 가능성을 검증하는 수치는 아니다. 철교와 지하 구간, 열차는 생략했다.
 
 [원본 6개](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip)와 [추가 5개](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip)에 나눠 Blender 편집본을 배포한다. 웹 탐방에는 32개 시점과 각각의 사진 출처가 있다. 지면과 선로, 골목의 일반 건물은 웹에서 지도 자료로 생성한다. 도로·건물·선로·토지 경계의 지도 원본은 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), 가공 자료는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)이다.
+
+## 26 · 사진 자료실
+
+[수원 사진 자료실](https://twin.thehanbom.rhee.life/references/)에는 위 글과 주제별 제작 기록, 32개 탐방 시점에서 참고한 원문 주소를 모았다. 16개 주제에 걸쳐 같은 주소는 한 번만 세어 145곳이다. 검색 결과에 나타났던 후보 수와 구별하며, 원문에 실린 개별 사진 장수나 서로 다른 촬영자의 수는 알 수 없다.
+
+자료실의 미리보기는 전부 게임 화면이다. 실제 사진은 원문에서 볼 수 있다. 검색창에 장소나 설명, 출처 이름을 넣으면 관련된 주제를 펼친다. 원문은 사진 외에 차량 제원, 방문 기록, 다른 지역의 비교 사례도 담고 있다. 일부 원문은 로그인 또는 글쓴이의 공개 설정에 따라 접근이 달라질 수 있다.
