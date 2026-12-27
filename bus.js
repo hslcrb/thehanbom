@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {buildLine,busTrip,platforms} from './bus-line.js'
 import {landing} from './places.js'
+import {underpassCameraHeight} from './streetside.js'
 
 const $=id=>document.getElementById(id)
 const clamp=T.MathUtils.clamp
@@ -179,7 +180,8 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
     dist=Math.max(6,i-.63);break
    }
    const x=p.x+Math.sin(yaw)*dist,z=p.z+Math.cos(yaw)*dist
-   cam.position.set(x,Math.max(height(x,z)+1,model.position.y+1.47+dist*Math.tan(pitch)),z)
+   const wanted=Math.max(height(x,z)+1,model.position.y+1.47+dist*Math.tan(pitch))
+   cam.position.set(x,underpassCameraHeight(height,p.x,p.z,x,z,wanted),z)
    look.set(p.x,model.position.y+1.25,p.z)
    cam.lookAt(look)
   }

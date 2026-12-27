@@ -37,15 +37,34 @@ function blend(s){
  const u=clamp(Math.min((s-first)/(west-first),(last-s)/(last-east)),0,1)
  return u*u*(3-2*u)
 }
+const deckHeight=height=>height(302,axis(302))+7.45
+const headroom=1.97 // 1.56 m girder plus room for the camera near plane
 function rise(x,z,height){
- const deck=height(302,axis(302))+7.45
- return blend(along(x,z))*(deck-height(x,z))
+ return blend(along(x,z))*(deckHeight(height)-height(x,z))
+}
+
+// Clearance of the whole sight line, including long portrait-mode booms
+// whose two endpoints can both be outside the deck. Test in bridge axes.
+function spanGap(x,z,u,v){
+ const a=along(x,z),b=along(u,v),l=lateral(x,z),r=lateral(u,v)
+ return Math.max((west-Math.max(a,b))*scale,(Math.min(a,b)-east)*scale,
+  Math.min(l,r)-half,-Math.max(l,r)-half)-1
+}
+export function underpassCameraHeight(height,x,z,u,v,wanted){
+ const gap=spanGap(x,z,u,v)
+ if(gap>=80)return wanted
+ const limit=deckHeight(height)-headroom
+ if(wanted<=limit)return wanted
+ // Ease the camera down before entry, and recover the requested pitch
+ // without overwriting the user's zoom or rotation settings.
+ const fade=40+Math.min(40,wanted-limit)
+ return T.MathUtils.lerp(limit,wanted,T.MathUtils.smoothstep(gap,0,fade))
 }
 // Track the car centre once per frame, not the heading of each tyre.
 // Only a spawn in the shared footprint needs a direction to pick a road.
 export function overpassDriver(height){
  let active=false,upper=false
- const deck=height(302,axis(302))+7.45
+ const deck=deckHeight(height)
  function track(car){
   const spawn=!active
   active=true
@@ -72,8 +91,7 @@ export function overpassDriver(height){
   return upper?ground+blend(along(x,z))*(deck-ground):ground
  }
  function ceiling(x,z){
-  const s=along(x,z)
-  return !upper&&s>west&&s<east&&Math.abs(lateral(x,z))<half+1?deck-1.97:Infinity
+  return !upper&&spanGap(x,z,x,z)<=0?deck-headroom:Infinity
  }
  return {track,reset,surface,blocked,ceiling,get upper(){return upper}}
 }

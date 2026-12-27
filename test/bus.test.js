@@ -2,7 +2,10 @@ import {gwonseonBlocked,gwonseonFootprint} from '../gwonseon.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {TextureLoader} from 'three'
+import {TextureLoader,Raycaster,Scene,PerspectiveCamera,Vector3} from 'three'
+import {streetside,streetsideBlocked,underpassCameraHeight} from '../streetside.js'
+import {elevation} from '../city.js'
+import {flattenLakes} from '../water.js'
 import {buildLine,busTrip} from '../bus-line.js'
 import {roadNetwork} from '../drive-network.js'
 import {streets} from '../streets.js'
@@ -64,7 +67,7 @@ test('doors interlock, every platform is served, signals release and the final s
  assert.equal(trip.bus.s,line.stops[2].s)
 })
 
-import {alight,placeBus,inBusPath} from '../bus.js'
+import {alight,placeBus,inBusPath,busService} from '../bus.js'
 import {Texture} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -133,4 +136,79 @@ test('alighting at AK Plaza faces an unobstructed walk to the station forecourt'
   assert.ok(!stationBlocked(a,b)&&!walls.blocked(a,b))
  }
  assert.ok(Math.hypot(x-171*Math.sin(yaw)-2725.46,z-171*Math.cos(yaw)+692.75)<1)
+})
+
+test('the whole outside camera arm clears the overpass even when both ends are outside',()=>{
+ const height=()=>12
+ const limit=12+7.45-1.97
+ assert.equal(underpassCameraHeight(height,302,20,302,52,100),limit)
+ assert.equal(underpassCameraHeight(height,302,52,302,20,100),limit)
+ assert.equal(underpassCameraHeight(height,302,20,302,52,15),15)
+ assert.equal(underpassCameraHeight(height,302,170,302,202,100),100)
+ // No sudden vertical step at the edge of the deck when zoomed out.
+ let previous=100
+ for(let z=170;z>=35;z-=.25){
+  const y=underpassCameraHeight(height,302,z,302,z+32,100)
+  assert.ok(y<=previous&&previous-y<.5)
+  previous=y
+ }
+ assert.equal(previous,limit)
+})
+
+test('88 camera clears the actual span on approach, under the deck and on exit',async t=>{
+ const bytes=readFileSync('public/heights.bin')
+ const height=elevation(flattenLakes(new Int16Array(bytes.buffer,bytes.byteOffset,bytes.length/2)))
+ const scene=new Scene()
+ t.mock.method(TextureLoader.prototype,'load',()=>new Texture())
+ const bridge=streetside(scene,height)
+ bridge.updateMatrixWorld()
+ const src=readFileSync('public/bus88.glb')
+ const loader=new GLTFLoader().register(()=>({name:'Node textures',loadTexture:async()=>new Texture()}))
+ const asset=await loader.parseAsync(src.buffer.slice(src.byteOffset,src.byteOffset+src.length),'')
+ const el={classList:{add(){},remove(){}},setAttribute(){},add(){}}
+ for(const [key,value] of Object.entries({Option:class{},document:{body:el,getElementById:()=>el},history:{replaceState(){}}})){
+  const old=globalThis[key]
+  globalThis[key]=value
+  t.after(()=>{if(old===undefined)delete globalThis[key];else globalThis[key]=old})
+ }
+ const service=busService(scene,{loadAsync:async()=>asset},height,streetsideBlocked,()=>{},async()=>meta)
+ service.index(data)
+ await service.start('02097')
+ assert.ok(service.active)
+ const cam=new PerspectiveCamera(58,16/9,.16,24000)
+ const centre=line.nearest(308,36).s
+ const ray=new Raycaster(),target=new Vector3(),delta=new Vector3()
+ const frame=offset=>{
+  const s=centre+offset
+  Object.assign(service.vehicle,line.pose(s),{s})
+  service.update(0,0,cam,false)
+  target.copy(asset.scene.position);target.y+=1.25
+  delta.subVectors(cam.position,target)
+  ray.far=delta.length()
+  ray.set(target,delta.normalize())
+  assert.equal(ray.intersectObject(bridge).length,0,'view intersects deck at '+offset)
+  return cam.position.y
+ }
+ for(const aspect of [16/9,9/16]){
+  cam.aspect=aspect
+  for(const zoom of [4,.2]){
+   service.zoom(zoom)
+   service.rotate(0,400)
+   for(let orientation=0;orientation<8;orientation++){
+    service.rotate(Math.PI/4/.006,0)
+    for(const offset of [-24,-12,0,12,24]){
+     const y=frame(offset)
+     if(!offset)assert.ok(y-height(service.vehicle.x,service.vehicle.z)<5.9)
+    }
+   }
+  }
+ }
+ // A long zoom returns to its requested pitch away from the bridge.
+ service.zoom(4)
+ assert.ok(frame(170)>90)
+ service.toggleView()
+ assert.ok(service.inside)
+ frame(0)
+ const cabin=new Vector3(-.095,1.91,-2.32).applyQuaternion(asset.scene.quaternion).add(asset.scene.position)
+ assert.ok(cam.position.distanceTo(cabin)<1e-6)
 })
