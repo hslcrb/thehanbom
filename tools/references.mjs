@@ -8,7 +8,7 @@ const sections=[
  ['한봄고 본관 로비와 계단, 복도','school-lobby','school-lobby school-shelf school-stairs school-landing school-gallery school-corridor class-door','school-walk school-lobby lobby-camera school-stairs school-corridor'],
  ['본관 창틀과 현관 유리문','study-window','study-window study-side study-desks sashes school-sign east-stair entry-close','window-view school-sashes school-cladding school-threshold'],
  ['한봄고 교실과 칠판, 창가','classroom','classroom class-seat class-rear class-window class-board','classroom class-board class-rear pupil-desk'],
- ['한봄고 야외 농구장과 슛 연습','basketball','tiles fence','basketball court court-surface basketball-ball hoops'],
+ ['한봄고 야외 농구장과 슛 연습','basketball','tiles apron fence','basketball court court-ratio fence-fit hoop-details february court-surface basketball-ball hoops'],
  ['한봄고 체육관과 배구 서브 연습','volleyball','gym','gym'],
  ['수원역에서 화서역까지 1호선','train','suwon-platform','line-one commuter'],
  ['화서역과 2번 승강장','hwaseo-stop','hwaseo-stop hwaseo-platform','hwaseo-stop'],

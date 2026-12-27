@@ -63,7 +63,7 @@ footer{border-top:1px solid #ffffff30;margin-top:26px;padding:20px 0 30px;color:
 <body>
 <nav><span>한봄　/　SUWON 3D</span><a href="/references/">사진 자료실로 돌아가기</a></nav>
 <main>
-<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#sashes">본관 창틀</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#fence">농구장 펜스</a><a href="#tiles">연습 코트</a><a href="#school-shelf">로비 선반</a><a href="#class-board">교실 칠판</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a><a href="#library">별마당도서관</a></div></div>
+<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#sashes">본관 창틀</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#fence">농구장 펜스</a><a href="#tiles">연습 코트</a><a href="#apron">잔디길</a><a href="#school-shelf">로비 선반</a><a href="#class-board">교실 칠판</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a><a href="#library">별마당도서관</a></div></div>
 <article>
 <section>
 <figure><div id="frame"><img id="render" alt=""><img id="local-layer" alt="이 기기에서 고른 비교용 사진" hidden><svg id="overlay" aria-hidden="true"></svg></div></figure>
@@ -182,6 +182,7 @@ function draw(){
  img.src=slug+'.jpg'
  img.alt=slug==='sashes'?'운동장에서 본 본관 2층부터 5층까지의 교실 창문과 계단실':slug==='library'?'스타필드 수원 6층에서 별마당도서관의 계단과 발코니 서가를 내려다본 게임 화면':slug==='school-shelf'?'동쪽 선반과 회색 문을 바라본 게임 화면':slug==='class-board'?'한봄고 교실에서 칠판과 TV를 바라본 게임 화면':
   slug==='fence'?'동관 옆 보행로에서 펜스와 농구대, 본관을 바라본 게임 화면':
+  slug==='apron'?'연습 코트와 목조 관람석 사이 잔디길에서 체육관을 바라본 게임 화면':
   slug==='tiles'?'본관 앞 연습 코트에서 이동식 골대와 그늘막을 바라본 게임 화면':
   slug==='floor'?'체육관 무대와 배구 코트 끝선이 함께 보이는 게임 화면':
   slug==='stage'?'한봄고 배구 코트에서 무대와 전광판 두 개를 바라본 게임 화면':
@@ -200,8 +201,10 @@ function draw(){
   '2026년 8월 토익 고사장 사진에서 칠판과 표찰, 칠판등으로 시점을 맞췄습니다. 뒤쪽 통로에서 바라본 구도입니다. 별도로 비교한 TV와 교탁, 디지털 시계 다섯 지점의 차이는 최대 '+Math.max(...checks.map(p=>p.error)).toFixed(1)+'픽셀입니다. 실제 층과 책상 배치는 확인되지 않았습니다.':
   slug==='fence'?
   '2023년 5월 사진에서 두 번째로 가까운 기둥부터 7개를 골랐습니다. 각 기둥의 위아래로 시점을 맞췄습니다. 별도로 비교한 남쪽 림과 코트 모서리가 각각 '+checks[2].error.toFixed(1)+'픽셀, '+checks[3].error.toFixed(1)+'픽셀 어긋납니다. 펜스 끝을 정할 때 같은 사진도 참고했습니다. 독립적인 검증은 아닙니다.':
+  slug==='apron'?
+  '같은 날 본관을 오른쪽에 두고 체육관을 바라본 사진입니다. 연습 코트 탭과 같은 일곱 교점으로 시점을 잡았습니다. 따로 비교한 그늘막의 정점은 '+checks[0].error.toFixed(1)+'픽셀, 축구 골대는 '+checks[1].error.toFixed(1)+'픽셀 어긋납니다.':
   slug==='tiles'?
-  '2023년 2월에는 잔디가 누렇고 본관 쪽 코트에 직각으로 놓인 백보드 두 개가 보입니다. 바닥과 이동식 골대 15곳으로 시점을 맞춘 뒤 펜스에 달린 연습대와 그늘막을 따로 비교했습니다. 모델은 여름에 가까운 색입니다.':
+  '2023년 2월에는 잔디가 누렇고 본관 쪽 코트에 직각으로 놓인 백보드 두 개가 보입니다. 바닥과 이동식 골대 15곳으로 시점을 맞춘 뒤 펜스에 달린 연습대와 그늘막을 따로 비교했습니다. 사진 위에 겹쳐 보이는 두 림 중 앞쪽 림만 따로 표시했습니다. 잔디색은 사진을 보고 추정했습니다.':
   slug==='floor'?
   '같은 설치 자료에서 좀 더 멀리 물러서서 찍은 사진입니다. 무대의 13곳만으로 카메라를 맞췄습니다. 위치 계산에서 뺀 코트 끝선의 왼쪽과 오른쪽은 각각 '+checks[0].error.toFixed(2)+'픽셀, '+checks[1].error.toFixed(2)+'픽셀 어긋납니다. 아래 두 지점을 골라 비교해 보세요.':
   slug==='stage'?
