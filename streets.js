@@ -18,6 +18,40 @@ function offsetLine(ctx,path,offset){
  if(started)ctx.lineTo(px+nx*offset,pz+nz*offset)
 }
 
+// The outer atlas carries roads past the high-resolution paint mask and
+// darkens the contact between mapped footprints and the ground. R,G encode
+// the tangent of the adjacent street, B distinguishes pavement and asphalt.
+function surroundings(ctx,nearby,buildings,center){
+ ctx.resetTransform()
+ ctx.clearRect(0,0,768,768)
+ ctx.setTransform(1,0,0,1,384-center.x,384-center.y)
+ ctx.lineJoin='round';ctx.lineCap='round'
+ for(const path of buildings){
+  offsetLine(ctx,path,0)
+  ctx.strokeStyle='rgba(0,0,0,.19)';ctx.lineWidth=5;ctx.stroke()
+  ctx.strokeStyle='rgba(0,0,0,.36)';ctx.lineWidth=1.6;ctx.stroke()
+ }
+ // Asphalt is the second pass. Both passes write identical bearings,
+ // so texture filtering at the curb cannot bend the paving pattern.
+ for(const asphalt of [false,true])for(const path of nearby){
+  const w=-path[0]
+  if(asphalt&&w<=2)continue
+  for(let j=3;j<path.length;j+=2){
+   const x=path[j-2],z=path[j-1],dx=path[j]-x,dz=path[j+1]-z
+   if(Math.abs(x-center.x)>399+Math.abs(dx)||Math.abs(z-center.y)>399+Math.abs(dz))continue
+   const len=Math.hypot(dx,dz)
+   if(!len)continue
+   // Use a canonical direction, independent of the way's node order.
+   const sign=(Math.abs(dx)>Math.abs(dz)?dx:dz)<0?-126:126
+   const r=Math.round(128+sign*dx/len),g=Math.round(128+sign*dz/len)
+   ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(x+dx,z+dz)
+   ctx.strokeStyle='rgb('+r+','+g+','+(asphalt?255:110)+')'
+   ctx.lineWidth=asphalt?w:w+(w>=6?5.5:2.6)
+   ctx.stroke()
+  }
+ }
+}
+
 // A 256 metre square mask travels with the player. Surface colour is evaluated
 // from continuous metre coordinates, so moving the mask never moves textures.
 export function streets(){
@@ -25,6 +59,9 @@ export function streets(){
  const c=document.createElement('canvas');c.width=c.height=2048
  const ctx=c.getContext('2d'),marks=new T.CanvasTexture(c)
  marks.anisotropy=4
+ const outer=document.createElement('canvas');outer.width=outer.height=768
+ const edges=outer.getContext('2d'),district=new T.CanvasTexture(outer)
+ district.anisotropy=2
  const loader=new T.TextureLoader()
  function detail(name){
   const t=loader.load('/'+name+'.jpg')
@@ -45,11 +82,11 @@ export function streets(){
     .catch(()=>console.warn('Road markings use width estimates.'))
  }
  function shader(s){
-  for(const [key,value] of Object.entries({centerXZ:center,marks,asphalt,grass,concrete,soil,cover})){
+  for(const [key,value] of Object.entries({centerXZ:center,marks,district,asphalt,grass,concrete,soil,cover})){
    s.uniforms[key]={value}
   }
   s.vertexShader='varying vec2 meter;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n meter=(modelMatrix*vec4(transformed,1.)).xz;')
-  s.fragmentShader='varying vec2 meter; uniform vec2 centerXZ; uniform sampler2D marks,asphalt,grass,concrete,soil,cover;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='varying vec2 meter; uniform vec2 centerXZ; uniform sampler2D marks,district,asphalt,grass,concrete,soil,cover;\n'+s.fragmentShader.replace('#include <map_fragment>',`
   #include <map_fragment>
   float distanceXZ=length(vViewPosition);
   if(distanceXZ<1100.){
@@ -64,29 +101,79 @@ export function streets(){
    vec3 tuft=texture2D(grass,rotated/11.63).rgb;
    vec3 sod=mix(blade,tuft,.43)*vec3(.46,.87,.44);
    vec3 leaf=texture2D(soil,rotated/4.61).rgb*vec3(.82,1.03,1.08);
-   float variation=clamp(.75+grit.r*1.11,.72,1.3);
-   vec3 stone=slabs*vec3(1.1,1.11,1.22);
-   vec3 land=mix(stone,sod,mask.r);
+   float variation=clamp(.64+grit.r*1.42,.68,1.32);
+   vec3 stone=slabs*vec3(.98,1.,1.07);
+   vec3 tar=texture2D(asphalt,rotated/13.6).rgb;
+   float nearWeight=1.-smoothstep(65.,760.,distanceXZ);
+   // Preserve local differences in the satellite colour. Green pixels within
+   // the WorldCover built-up class often include small vegetated margins.
+   float green=smoothstep(.006,.047,ground.g-max(ground.r,ground.b));
+   float brightness=dot(ground,vec3(.28,.57,.15));
+   float yard=smoothstep(.135,.33,brightness+(grit.r-.22)*.59);
+   vec3 paving=mix(tar*vec3(1.14,1.17,1.24),stone,yard);
+   vec2 pad=mat2(.979,.204,-.204,.979)*meter/vec2(3.5,2.65);
+   vec2 joint=min(fract(pad),1.-fract(pad));
+   vec2 padWidth=max(fwidth(pad),vec2(.002));
+   float cut=min(joint.x/padWidth.x,joint.y/padWidth.y);
+   float closePads=1.-smoothstep(9.,42.,distanceXZ);
+   paving*=1.-closePads*.22*(1.-smoothstep(.08,.92,cut))*yard;
+   vec3 land=mix(paving,sod,max(mask.r,green*.83));
    land=mix(land,leaf,mask.g);
-   float nearWeight=1.-smoothstep(70.,1100.,distanceXZ);
-   // Satellite colours retain the position of tree shadows, water and fields.
-   float tint=clamp(dot(ground,vec3(.32,.52,.16))+.79,.76,1.32);
-   diffuseColor.rgb=mix(ground,land*variation*tint,.88*nearWeight*(1.-mask.b));
-   if(length(local)<128.){
-    vec4 m=texture2D(marks,local*vec2(1.,-1.)/256.+.5);
+   float tint=clamp(brightness+.76,.75,1.26);
+   diffuseColor.rgb=mix(ground,land*variation*tint,.80*nearWeight*(1.-mask.b));
+   float reach=length(local);
+   vec3 eye=vViewPosition*mat3(viewMatrix);
+   float lowView=1.-smoothstep(170.,290.,abs(eye.y));
+   if(reach<376.&&lowView>0.){
+    vec4 context=texture2D(district,local*vec2(1.,-1.)/768.+.5);
     vec3 road=texture2D(asphalt,meter/5.1).rgb;
-    road*=vec3(.78,.81,.89)*variation;
-    vec2 brick=rotated*vec2(2.,4.);
-    brick.x+=mod(floor(brick.y),2.)*.5;
-    vec2 joint=abs(fract(brick)-.5);
-    float closePavers=1.-smoothstep(9.,38.,distanceXZ);
-    float seam=smoothstep(.45,.495,max(joint.x,joint.y));
-    float tileTint=fract(sin(dot(floor(brick),vec2(4.306,28.72)))*789.53);
-    vec3 walk=stone*vec3(1.33,1.22,1.16)*(1.+closePavers*(tileTint*.19-.07-.36*seam));
-    vec2 ink=mix(smoothstep(vec2(.16),vec2(.52),m.gb),m.gb,smoothstep(5.,20.,distanceXZ));
-    vec3 paint=vec3(.98,.64,.08)*ink.x+vec3(.86,.88,.83)*ink.y;
-    vec3 finish=mix(walk,road,m.r)+paint*(.71+road.r);
-    diffuseColor.rgb=mix(diffuseColor.rgb,finish,m.a*(1.-smoothstep(80.,126.,length(local))));
+    road*=vec3(.79,.82,.89)*variation;
+    float apron=smoothstep(.06,.32,context.b);
+    float carriage=smoothstep(.52,.88,context.b);
+    vec3 contact=diffuseColor.rgb*.45;
+    vec3 distant=mix(contact,mix(stone,road,carriage),apron);
+    float blend=lowView*context.a*(1.-smoothstep(225.,372.,reach));
+    blend*=mix(1.,smoothstep(68.,115.,reach),apron);
+    diffuseColor.rgb=mix(diffuseColor.rgb,distant,blend);
+    if(reach<128.){
+     vec4 m=texture2D(marks,local*vec2(1.,-1.)/256.+.5);
+     // Project a 12 cm lip along the eye ray. The road surface remains
+     // coincident with the DEM and the car tyres. Fade relief at grazing angles.
+     vec3 towardEye=normalize(eye);
+     vec2 shift=towardEye.xz*(.12/max(.16,towardEye.y))*(1.-smoothstep(12.,38.,distanceXZ));
+     vec4 top=texture2D(marks,(local+shift)*vec2(1.,-1.)/256.+.5);
+     float onTop=top.a*(1.-smoothstep(.39,.56,top.r));
+     float wall=(1.-onTop)*top.a*m.a*(1.-smoothstep(.39,.56,m.r));
+     m=mix(m,top,onTop);
+     // The pavement runs along the road. Filter the mortar joints as they
+     // recede, keeping individual stone tones visible beyond the seams.
+     vec2 axis=texelFetch(district,ivec2(local*vec2(1.,-1.)+384.),0).rg-vec2(128./255.);
+     axis=length(axis)>.05?normalize(axis):vec2(1.,0.);
+     vec2 along=mat2(axis.x,-axis.y,axis.y,axis.x)*(meter+shift*onTop);
+     vec2 block=along/vec2(.38,.21);
+     vec2 footprint=max(fwidth(block),vec2(.006));
+     block.x+=mod(floor(block.y),2.)*.5;
+     vec2 margin=min(fract(block),1.-fract(block));
+     vec2 seam=1.-smoothstep(vec2(0.),footprint*.65+vec2(.014),margin);
+     float close=1.-smoothstep(9.,34.,distanceXZ);
+     float tile=fract(sin(dot(mod(floor(block),2048.),vec2(4.306,28.72)))*789.53);
+     float accent=tile<.09?.60:1.;
+     float shade=accent*(.85+tile*.3)*(1.-.31*max(seam.x,seam.y));
+     vec3 granite=mix(stone,grit*vec3(.93,.97,1.),.55);
+     vec3 walk=granite*vec3(1.30,1.37,1.46)*variation*mix(1.,shade,close);
+     // A pale granite cap, a dark bevel below it and a narrow gutter.
+     float cap=smoothstep(.02,.32,m.r)*(1.-smoothstep(.39,.56,m.r));
+     float gutter=smoothstep(.69,1.,m.r);
+     float stoneJoint=smoothstep(.955,1.,fract(along.x*.985));
+     vec3 curb=granite*vec3(2.05,2.12,2.2)*(1.-.41*stoneJoint*close);
+     vec3 edge=mix(walk,curb,cap);
+     edge*=1.-.60*smoothstep(.38,.61,m.r);
+     edge=mix(edge,curb*.32,wall);
+     vec2 ink=mix(smoothstep(vec2(.16),vec2(.52),m.gb),m.gb,smoothstep(5.,20.,distanceXZ));
+     vec3 paint=vec3(.98,.64,.08)*ink.x+vec3(.86,.88,.83)*ink.y;
+     vec3 finish=mix(edge,road,gutter)+paint*(.68+road.r);
+     diffuseColor.rgb=mix(diffuseColor.rgb,finish,m.a*lowView*(1.-smoothstep(80.,126.,reach)));
+    }
    }
   }
   `)
@@ -123,11 +210,18 @@ export function streets(){
  function update(p){
   if(!cells.size||Math.hypot(p.x-center.x,p.z-center.y)<36)return
   center.set(Math.round(p.x),Math.round(p.z))
-  const nearby=new Set()
+  const districtRoads=new Set(),nearby=new Set(),buildings=new Set()
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
    const id=(Math.floor(p.x/128)+i)*1000+Math.floor(p.z/128)+j
-   for(const path of cells.get(id)||[])if(path[0]<0)nearby.add(path)
+   for(const path of cells.get(id)||[]) {
+    if(path[0]<0){
+     districtRoads.add(path)
+     if(Math.abs(i)<=2&&Math.abs(j)<=2)nearby.add(path)
+    }else buildings.add(path)
+   }
   }
+  surroundings(edges,districtRoads,buildings,center)
+  district.needsUpdate=true
   ctx.resetTransform();ctx.clearRect(0,0,2048,2048)
   ctx.setTransform(8,0,0,8,1024-center.x*8,1024-center.y*8)
   ctx.lineJoin='round';ctx.lineCap='round'
@@ -141,7 +235,11 @@ export function streets(){
    const w=-path[0]
    draw(path,0,w+(w>=6?3.5:.6),'#000000')
   }
-  for(const path of nearby)if(path[0]<-2)draw(path,0,-path[0],'#ff0000')
+  // Reserve red-channel values below full red for the kerb profile. Each
+  // layer covers the entire road network so junctions have open surfaces.
+  for(const path of nearby)if(path[0]<=-6)draw(path,0,.50-path[0],'#560000')
+  for(const path of nearby)if(path[0]<=-6)draw(path,0,.10-path[0],'#a20000')
+  for(const path of nearby)if(path[0]<-2)draw(path,0,-path[0]-(path[0]<=-6?.23:0),'#ff0000')
   ctx.lineCap='butt'
   for(const path of nearby){
    const w=-path[0]
