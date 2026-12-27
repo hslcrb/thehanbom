@@ -1,3 +1,4 @@
+import {railGrade} from './line-one.js'
 import {skyline} from './skyline.js'
 import {reliefHaze} from './ridges.js'
 import {facade} from './facade.js'
@@ -53,6 +54,7 @@ export function elevation(data){
   const edge=Math.max(-222-u,u-136,-138-v,v-96,0)
   if(edge<86)grid[i]=T.MathUtils.lerp(platform,grid[i],T.MathUtils.smoothstep(edge,41,86))
  }
+ railGrade(grid,sample)
  const palaceBase=sample(palace.x,palace.z)
  for(let i=0;i<grid.length;i++){
   const x=(i%513)*40-5120,z=Math.floor(i/513)*40-10240

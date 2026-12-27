@@ -1,3 +1,4 @@
+import {throughTracks} from './line-one.js'
 import * as T from 'three'
 import lines from './tracks.json' with {type:'json'}
 
@@ -6,7 +7,7 @@ import lines from './tracks.json' with {type:'json'}
 const cell=128,step=4,spacing=.62,halfGauge=1.435/2,head=.073
 const key=(x,z)=>x+1024*z
 const sections=new Map()
-for(const [, ...xy] of lines){
+for(const [, ...xy] of throughTracks(lines)){
  let last,along=0
  for(let k=2;k<xy.length;k+=2){
   const x=xy[k-2],z=xy[k-1],dx=xy[k]-x,dz=xy[k+1]-z
