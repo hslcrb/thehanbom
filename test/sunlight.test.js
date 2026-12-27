@@ -26,3 +26,34 @@ test('the physical hands on the imported dial follow the sun control in local ti
  set(19*60+15)
  assert.ok(Math.abs(hands.MinuteHand.rotation.z+Math.PI/2)<1e-6)
 })
+
+import {twilight,startMinute} from '../sunlight.js'
+
+test('the solar centre sinks below the horizon between 19:40 and 19:45 KST',()=>{
+ assert.ok(sunlight(1180).altitude>0&&sunlight(1185).altitude<0)
+ assert.ok(Math.abs(sunlight(1260).altitude+12.90853)<.0001)
+ let prev=twilight(sunlight(1150).altitude)
+ for(let t=1151;t<=1260;t++){
+  const next=twilight(sunlight(t).altitude)
+  for(const key of ['night','blue','dark'])assert.ok(next[key]>=prev[key]&&next[key]<=1)
+  assert.ok(next.direct<=prev.direct&&next.direct>=0)
+  prev=next
+ }
+ assert.deepEqual(prev,{night:1,blue:1,dark:1,direct:0})
+ assert.equal(twilight(sunlight(1190).altitude).direct,0)
+ assert.equal(twilight(sunlight(1170).altitude).night,0)
+})
+test('shareable times are Suwon clock readings on the five-minute slider',()=>{
+ for(const [v,t] of [['06:00',360],['19:10',1150],['20:30',1230],['21:00',1260]])assert.equal(startMinute(v),t)
+ for(const v of ['05:55','18:60','20:58','21:05','6:00','today',null])assert.equal(startMinute(v),870)
+})
+
+import {moonlight} from '../sunlight.js'
+
+test('nearly full Moon rises in the southeast with a real half-degree diameter',()=>{
+ assert.ok(moonlight(1200).y<0&&moonlight(1205).y>0)
+ const {x,y,z,radius}=moonlight(1260)
+ assert.ok(x>0&&z>0&&Math.abs(Math.asin(y)*180/Math.PI-7.75)<.01)
+ assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-6)
+ assert.ok(radius>.004&&radius<.0046)
+})

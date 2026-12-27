@@ -16,7 +16,7 @@ import {hwaseo,hwaseoFootprint,placeTowers} from './hwaseo.js'
 import {tapdongFootprint} from './tapdong.js'
 import {cityHall,cityHallFootprint,cityHallClear,cityHallBlocked} from './cityhall.js'
 import {referencePanel} from './photos.js'
-import {sunlightPanel,schoolClock} from './sunlight.js'
+import {sunlightPanel,schoolClock,twilight,moonlight} from './sunlight.js'
 import {streetscape} from './crossings.js'
 import {station,stationFootprint,stationClear,stationBlocked,stationLift} from './station.js'
 import {motoring} from './motoring.js'
@@ -79,6 +79,7 @@ async function start(){
  if(!low)scene.environment=sky
  scene.environmentIntensity=.58
  scene.fog=new T.FogExp2(0xafbec4,.00065)
+ scene.userData.night={value:0}
  const setSky=horizon(scene)
  const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight(0xd8eaff,0xffdeb2,.72)
  scene.add(sun,hemi,sun.target)
@@ -92,15 +93,21 @@ async function start(){
  let moment
  const daySun=new T.Color(0xfff1dc),warmSun=new T.Color(0xff9a55)
  const dayHaze=new T.Color(0xaabed8),warmHaze=new T.Color(0xe7ada0)
+ const twilightHaze=new T.Color(0x536996),nightHaze=new T.Color(0x283557)
+ const coolSky=new T.Color(0xadcaff),daySky=hemi.color.clone()
+ const groundLight=new T.Color(0xa79ab4),dayGround=hemi.groundColor.clone()
  const setDial=schoolClock(model.scene)
  function lighting(minute,position){
   setDial(minute)
   moment=[minute,position]
   const {x,y,z,altitude}=position
+  const phase=twilight(altitude)
+  const {night,blue,dark,direct}=phase
+  scene.userData.night.value=night
   const glow=1-T.MathUtils.smoothstep(altitude,3,24)
   evening=glow>.53
   sun.color.copy(daySun).lerp(warmSun,glow)
-  sun.intensity=(3.03+.35*y)*(1-.22*glow)
+  sun.intensity=(3.03+.35*y)*(1-.22*glow)*direct
   direction.set(x,y,z).multiplyScalar(294)
   if(glow>0&&!dusk){
    dusk=texture.load(prefix+'dusk.jpg',()=>lighting(...moment))
@@ -110,10 +117,12 @@ async function start(){
   if(!low)scene.environment=evening?sunset:sky
   // Match each panorama's bright side to the local solar bearing.
   const angle=.64-Math.atan2(z,x)
-  setSky(sky,sunset,angle,direction,glow)
-  scene.environmentIntensity=.58-.26*glow
-  scene.fog.color.copy(dayHaze).lerp(warmHaze,glow)
-  hemi.intensity=.84-.22*glow+(low?.47:0)
+  setSky(sky,sunset,angle,direction,glow,phase,moonlight(minute))
+  scene.environmentIntensity=(.58-.26*glow)*(1-.92*blue)
+  scene.fog.color.copy(dayHaze).lerp(warmHaze,glow).lerp(twilightHaze,blue).lerp(nightHaze,dark)
+  hemi.color.copy(daySky).lerp(coolSky,blue)
+  hemi.groundColor.copy(dayGround).lerp(groundLight,blue)
+  hemi.intensity=(.84-.22*glow+(low?.47:0))*(1-.52*blue-.19*dark)
  }
  sunlightPanel(lighting)
  // Load the detailed venues as they approach the camera. Flight between
@@ -363,7 +372,7 @@ async function start(){
  const compass=atlas(jump,(x,z)=>{
   mode(false);p.x=x;p.z=z;alt=260;pitch=-1.25;yaw=0
   $('#place').textContent='수원시'
-  history.replaceState(null,'',location.pathname)
+  history.replaceState(null,'',location.pathname+location.search)
  })
  window.onkeydown=e=>{
   if(e.target.matches('select,input')||$('dialog[open]'))return

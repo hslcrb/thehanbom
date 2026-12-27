@@ -114,7 +114,8 @@
 #daylight label{font-size:11px;color:#e7ede8}
 #sun-time{font-size:17px;color:#cef791}
 #minute{width:100%;accent-color:#cef791;cursor:pointer;margin:12px 0}
-#daylight button{font-size:12px;padding:6px 12px}
+#daylight button{font-size:12px;padding:6px 0;flex:1;white-space:nowrap}
+#daylight button[aria-pressed=true]{background:#cef791;color:#142722}
 @media(max-width:750px),(max-height:550px){#daylight{top:60px}}
 
 #references{width:min(400px,92vw);background:#102423f2}
