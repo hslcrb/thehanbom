@@ -1,0 +1,165 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readdirSync,readFileSync} from 'node:fs'
+import {Box3,Scene,Texture,TextureLoader,Vector3} from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {terrain,elevation} from '../city.js'
+import {spots} from '../places.js'
+
+const asset=path=>readFileSync(new URL('../public/'+path,import.meta.url))
+
+// Node lacks the browser image decoders. Verify encoded payloads and dimensions
+// without replacing the glTF geometry, materials or buffer-view loader.
+function dimensions(b,type){
+ if(type==='image/webp'){
+  assert.equal(b.toString('ascii',0,4),'RIFF')
+  assert.equal(b.readUInt32LE(4)+8,b.length)
+  assert.equal(b.toString('ascii',8,12),'WEBP')
+  switch(b.toString('ascii',12,16)){
+   case 'VP8 ':return [b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]
+   case 'VP8X':return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1]
+   case 'VP8L':return [(b.readUInt32LE(21)&16383)+1,((b.readUInt32LE(21)>>14)&16383)+1]
+  }
+ }
+ if(type==='image/png'){
+  assert.equal(b.toString('hex',0,8),'89504e470d0a1a0a')
+  assert.equal(b.toString('ascii',b.length-8,b.length-4),'IEND')
+  return [b.readUInt32BE(16),b.readUInt32BE(20)]
+ }
+ if(type==='image/jpeg'){
+  assert.equal(b.readUInt16BE(),0xffd8)
+  assert.equal(b.readUInt16BE(b.length-2),0xffd9)
+  for(let i=2;i+9<b.length;i+=2+b.readUInt16BE(i+2)){
+   if([0xc0,0xc1,0xc2].includes(b[i+1]))return [b.readUInt16BE(i+7),b.readUInt16BE(i+5)]
+  }
+ }
+ assert.fail('Missing image header for '+type)
+}
+
+const models=new Set(['campus.glb','palace.glb','paldal.glb','stadium.glb'])
+for(const path of readdirSync('public'))if(path.endsWith('.glb'))models.add(path)
+for(const file of models)test(file+' loads as a self-contained, textured Three.js scene',async()=>{
+ const bytes=asset(file)
+ assert.equal(bytes.toString('ascii',0,4),'glTF')
+ assert.equal(bytes.readUInt32LE(4),2)
+ assert.equal(bytes.readUInt32LE(8),bytes.length)
+ const doc=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)))
+ assert.equal(doc.buffers.length,1)
+ assert.equal(doc.buffers[0].uri,undefined,'External model buffer')
+ for(const view of doc.bufferViews){
+  assert.equal(view.buffer,0)
+  assert.ok((view.byteOffset??0)+view.byteLength<=doc.buffers[0].byteLength)
+ }
+ const loader=new GLTFLoader().register(parser=>({
+  name:'Embedded image inspection',
+  async loadTexture(index){
+   const image=doc.images[doc.textures[index].source]
+   assert.equal(image.uri,undefined,'External image')
+   const view=await parser.getDependency('bufferView',image.bufferView)
+   const [width,height]=dimensions(Buffer.from(view),image.mimeType)
+   assert.ok(width>0&&height>0)
+   return new Texture({width,height})
+  }
+ }))
+ const {scene}=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
+ let textured=false
+ scene.traverse(node=>{
+  if(!node.isMesh)return
+  const {attributes,index}=node.geometry
+  const count=attributes.position.count
+  assert.ok(count>0)
+  for(const a of Object.values(attributes)){
+   assert.equal(a.count,count,node.name)
+   assert.ok(a.array.every(Number.isFinite),'Nonfinite geometry in '+node.name)
+  }
+  if(index)assert.ok(index.array.every(i=>i<count),'Invalid triangle index in '+node.name)
+  if(node.material.map){
+   assert.ok(attributes.uv,'Textured mesh without UVs')
+   textured=true
+  }
+ })
+ assert.ok(textured,'No textured mesh in the active scene')
+ const size=new Box3().setFromObject(scene,true).getSize(new Vector3())
+ assert.ok(size.toArray().every(n=>Number.isFinite(n)&&n>0),'Missing physical bounds')
+})
+
+test('terrain requests four distinct matching tiles in desktop and compact mode',t=>{
+ const bytes=asset('heights.bin')
+ const h=elevation(new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2))
+ const tiles=new Map()
+ t.mock.method(TextureLoader.prototype,'load',path=>{
+  const [w,h]=dimensions(asset(path.slice(1)),'image/webp')
+  assert.equal(w,h,path)
+  assert.ok(w>0)
+  tiles.set(path,w)
+  return new Texture()
+ })
+ for(const prefix of ['/','/compact/']){
+  const scene=new Scene()
+  terrain(scene,h,()=>{},prefix)
+  assert.equal(scene.children.length,4)
+  for(const {geometry} of scene.children){
+   assert.ok(geometry.attributes.position.array.every(Number.isFinite))
+   geometry.dispose()
+  }
+ }
+ assert.equal(tiles.size,8)
+ for(const [path,size] of tiles){
+  if(!path.startsWith('/compact/'))assert.ok(tiles.get('/compact'+path)<=Math.min(2048,size),path)
+ }
+ for(const file of ['sky.jpg','dusk.jpg']){
+  const [w,h]=dimensions(asset(file),'image/jpeg')
+  const [cw,ch]=dimensions(asset('compact/'+file),'image/jpeg')
+  assert.ok(w===h*2&&cw===ch*2&&cw>0&&cw<=Math.min(w,2048))
+ }
+})
+
+test('map pins, forest and material masks share the Suwon grid',()=>{
+ const [w,h]=dimensions(asset('map.webp'),'image/webp')
+ assert.deepEqual([w,h],[1600,1600])
+ for(const [name,,[x,z],pin] of spots){
+  for(const [east,south] of [[x,z],...(pin?[pin]:[])]){
+   const u=(east+5120)/12.8,v=(south+10240)/12.8
+   assert.ok(u>=0&&u<w&&v>=0&&v<h,name)
+  }
+ }
+ const [sw,sh]=dimensions(asset('surface.png'),'image/png')
+ assert.equal(sw,sh)
+ const forest=asset('forest.bin')
+ assert.equal(forest.length*8,sw*sh)
+ assert.ok(forest.some(v=>v!==0)&&forest.some(v=>v!==255))
+ for(const file of ['leaf-cluster.webp','tree0.webp','tree1.webp','tree2.webp']){
+  assert.ok(dimensions(asset(file),'image/webp').every(n=>n>0),file)
+ }
+ for(const name of ['grass_path_2','asphalt_02','concrete_wall_004','brown_mud_leaves_01']){
+  assert.ok(dimensions(asset(name+'.jpg'),'image/jpeg').every(n=>n>0),name)
+ }
+})
+
+test('OSM paths match façade rows and road metadata by their actual keys',()=>{
+ const paths=JSON.parse(asset('suwon.json')),usage=asset('usage.bin')
+ assert.equal(usage.length,paths.length)
+ const [,rows]=dimensions(asset('facades.webp'),'image/webp')
+ assert.equal(rows%8,0)
+ const lanes=JSON.parse(asset('lanes.json'))
+ let tagged=0,buildings=0
+ for(const [i,p] of paths.entries()){
+  assert.ok(p.length>=5&&p.length%2===1,'Invalid path '+i)
+  for(let k=1;k<p.length;k+=2){
+   if(!(p[k]>=-5120&&p[k]<=15360&&Math.abs(p[k+1])<=10240))assert.fail('Outside grid at '+i)
+  }
+  if(p[0]>0){
+   buildings++
+   assert.ok(usage[i]<8,'Unknown façade band at '+i)
+   assert.ok(p.length>=9&&p[1]===p.at(-2)&&p[2]===p.at(-1),'Open building at '+i)
+  }else{
+   assert.equal(usage[i],255)
+   if(!(p[0]<0))continue
+   const info=lanes[[p[1],p[2],p.at(-2),p.at(-1)].join(',')]
+   if(!info)continue
+   tagged++
+   assert.ok([0,1].includes(info[0])&&Number.isInteger(info[1])&&info[1]>=0)
+  }
+ }
+ assert.ok(tagged>0&&buildings>0)
+})
