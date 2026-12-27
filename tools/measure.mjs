@@ -44,6 +44,11 @@ frames.push(['stage',1170,878,gym,[
  image:'volleyball-stage',visit:'/gym/#stage',
  url:'http://www.dbdt.co.kr/bbs/board.php?bo_table=product&wr_id=151'
 }])
+const indoor=frames.find(([slug])=>slug==='stage')
+frames.push(['floor',1170,878,gym.court,[...indoor[4],...indoor[5]],
+ ['엔드라인 왼쪽 끝','엔드라인 오른쪽 끝'],{
+ image:'volleyball-floor',visit:'/gym/#floor',url:indoor[6].url
+}])
 export const markCount=frames.reduce((total,frame)=>total+frame[3].points.length,0)
 export function measure([slug,width,height,{pose,points,checks=[]},labels,verify=[],source={}]){
  const {image='measure-'+slug,visit='/#'+slug,url=photos[slug][1]}=source

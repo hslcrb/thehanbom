@@ -21,7 +21,7 @@ const bundles = {
   'gym-blender': [
     ...models(['Gym']), 'tools/gym.py', 'tools/fit_aerial.py', 'tools/fit_gym.py',
     'gym-camera.json', 'tools/school_profile.py', 'school-profile.json', 'docs/gym.md', 'docs/views/volleyball.jpg',
-    'docs/views/volleyball-stage.jpg', 'serve.js'
+    'docs/views/volleyball-stage.jpg', 'docs/views/volleyball-floor.jpg', 'serve.js'
   ],
   'suwon-guide': [
     'README.md', 'DEVLOG.md',

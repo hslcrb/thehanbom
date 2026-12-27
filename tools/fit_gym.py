@@ -56,6 +56,19 @@ checks = np.array([
 ])
 
 
+# Second 1170 x 878 installation frame, taken from closer to the net.
+# Keep the stage geometry fixed. Include the high crest and side speakers
+# to constrain pitch and distance. Do not use either floor corner to fit.
+wide = np.vstack([points, checks])
+wide[:, 3:] = [
+    [427, 499], [712, 492], [707, 364], [430, 380],
+    [314, 513], [813, 502],
+    [370, 368], [745, 346], [744, 315], [370, 338],
+    [536, 190], [339, 405], [769, 384]
+]
+endline = np.array([[-4.5, -9, 0, 141, 614], [4.5, -9, 0, 805, 614]])
+
+
 def uv(pose, rows):
     # project() uses a 427-pixel image height and its own principal point.
     return (project(pose, rows) - [320, 213.5]) * (height / 427) + [width / 2, height / 2]
@@ -108,7 +121,19 @@ if __name__ == '__main__':
         print(label, 'back-projected width and height (m)', np.round([w, h], 2))
     lip = at_depth(camera, points[4:6])
     print('Lip span and mean elevation (m)', np.round([lip[1, 0] - lip[0, 0], lip[:, 1].mean()], 2))
+    second = fit(wide)
+    print('Court view', second)
+    for label, rows in [('Stage', wide), ('End line, held out', endline)]:
+        offsets = np.linalg.norm(uv(second, rows) - rows[:, 3:], axis=1)
+        print(label, 'residuals (px)', offsets.round(2), 'median', np.median(offsets).round(2))
+    # A near-planar fit is ill-conditioned here. Report the sensitivity
+    # rather than presenting a single small pixel error as depth accuracy.
+    planar = fit(wide[:10])
+    print('End line without crest or speakers (px)',
+          np.linalg.norm(uv(planar, endline) - endline[:, 3:], axis=1).round(2))
     if '--save' in sys.argv:
         path = Path(__file__).resolve().parents[1] / 'gym-camera.json'
         path.write_text(json.dumps({'pose': camera, 'points': points.tolist(),
-                                    'checks': checks.tolist()}, indent=2) + '\n')
+                                    'checks': checks.tolist(),
+                                    'court': {'pose': second, 'points': wide.tolist(),
+                                              'checks': endline.tolist()}}, indent=2) + '\n')

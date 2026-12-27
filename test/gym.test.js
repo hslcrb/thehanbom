@@ -83,3 +83,17 @@ test('the exported gym leaves the sightlines to all thirteen stage marks open',(
   assert.ok(!hit,label+' hidden by '+hit?.object.material.name)
  })
 })
+
+test('a second camera predicts both end line corners with the original stage held fixed',()=>{
+ const {points,checks,pose:[x,z,h,yaw,pitch,vfov]}=view.court
+ assert.deepEqual(points.map(r=>r.slice(0,3)),[...view.points,...view.checks].map(r=>r.slice(0,3)))
+ const cam=new PerspectiveCamera(vfov,1170/878,.043,78)
+ cam.position.set(x,h,z);cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
+ const error=row=>{
+  const p=point(row).project(cam)
+  return Math.hypot((1+p.x)*585-row[3],(1-p.y)*439-row[4])
+ }
+ assert.deepEqual(checks.map(r=>r.slice(0,3)),[[-4.5,-9,0],[4.5,-9,0]])
+ assert.deepEqual(checks.map(r=>error(r).toFixed(2)),['24.77','38.65'])
+ assert.equal(points.map(error).sort((a,b)=>a-b)[6].toFixed(2),'4.12')
+})

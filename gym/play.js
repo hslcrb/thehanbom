@@ -13,6 +13,7 @@ const poses={
  end:[-2.9,12.82,2.9,-.222,-.026,53],
  side:[-7.4,2.7,2.6,-1.20,-.08,61],
  stage:stage.pose,
+ floor:stage.court.pose,
  gallery:[.3,16.75,4.96,.021,-.126,56]
 }
 
@@ -115,7 +116,7 @@ async function start(){
  $('#clear').onclick=()=>{guide.close();reset(true);select('serve')}
  function lens(){
   const angle=mode==='view'?poses[preset][5]:mode==='walk'?65:52
-  const ratio=mode==='view'&&preset==='stage'?1170/878:1.16
+  const ratio=mode==='view'&&['stage','floor'].includes(preset)?1170/878:1.16
   camera.fov=Math.min(118,radToDeg(2*Math.atan(Math.tan(degToRad(angle/2))*Math.max(1,ratio/camera.aspect))))
   camera.updateProjectionMatrix()
   dirty=true
