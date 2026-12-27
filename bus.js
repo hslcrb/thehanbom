@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {nightDrive,busLenses} from './night-drive.js'
 import {buildLine,busTrip,platforms} from './bus-line.js'
 import {landing,local,school} from './places.js'
 import {underpassCameraHeight} from './streetside.js'
@@ -91,6 +92,7 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
  let interior=false,freeze=false,rate=1,orbit=2.22,pitch=.19,range=13.7
  const source=new Promise(r=>{resolve=r}),display=$('rider'),control=$('bus'),menu=$('bus-stop')
  const materials={},look=new T.Vector3()
+ const lamps=nightDrive(scene,'bus')
  for(const [i,p] of platforms.entries())menu.add(new Option(p.id+' · '+p.name,i))
  function prepare(){
   if(!prepared)prepared=Promise.all([source,loader.loadAsync('/bus88.glb'),loadJSON('/driveways.json')])
@@ -107,6 +109,7 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
      if(o.material.transparent)o.material.depthWrite=false
      materials[o.material.name]=o.material
     })
+    busLenses(materials.beam,scene.userData.night)
     model.visible=false
     scene.add(model)
    }).catch(e=>{prepared=null;throw e})
@@ -137,12 +140,12 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
   pending=false
   if(!active)return
   active=false
-  model.visible=false
+  model.visible=false;lamps.hide()
   display.hidden=true
   control.classList.remove('on')
   control.setAttribute('aria-pressed','false')
   document.body.classList.remove('riding')
-  if(location.hash.startsWith('#bus'))history.replaceState(null,'',location.pathname)
+  if(location.hash.startsWith('#bus'))history.replaceState(null,'',location.pathname+location.search)
  }
  async function start(ref){
   const token=++serial
@@ -183,8 +186,14 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
  function show(p,evening){
   model.visible=true
   placeBus(model,p,height)
-  materials.brake.emissiveIntensity=p.braking?5:.32
-  materials.beam.emissiveIntensity=evening?1.65:.56
+  const night=lamps.begin()
+  materials.brake.emissiveIntensity=p.braking?5:.32+.89*night
+  materials.beam.emissiveIntensity=(evening?1.65:.56)+.45*night
+  if(night){
+   model.updateMatrix()
+   lamps.add(p,model.matrix,height,false,blocked)
+   lamps.finish()
+  }
  }
  function street(dt,clock,eye,evening,walking,driving){
   if(!model){
@@ -194,12 +203,12 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
    }
    return
   }
-  if(driving||pending){model.visible=false;return}
+  if(driving||pending){model.visible=false;lamps.hide();return}
   const bus=trip.bus
   const yieldToWalker=walking&&inBusPath(bus,eye.x,eye.z,.65+bus.speed*.68)
   if(!yieldToWalker)trip.advance(dt,clock)
   if(Math.hypot(bus.x-eye.x,bus.z-eye.z)>550||eye.y-height(eye.x,eye.z)>310){
-   model.visible=false
+   model.visible=false;lamps.hide()
    if(bus.state==='end')trip.stop(0)
   }else show(bus,evening)
  }

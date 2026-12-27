@@ -56,7 +56,7 @@ export function signalGap(c,time){
 
 export function traffic(scene,height,low,blocked=()=>false){
  const capacity=low?17:31,limit=low?253:307
- const render=fleet(scene,capacity,height)
+ const render=fleet(scene,capacity,height,blocked)
  let near,routes=[],cars=[],ref={x:Infinity,z:Infinity},spawn=0,seed=821
  const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
 
@@ -152,7 +152,7 @@ export function traffic(scene,height,low,blocked=()=>false){
    if(c.fade<1||distance>108&&(c.route.length-c.s<18||c.idle>30))c.fade=Math.max(0,c.fade-dt*.86)
    c.alpha=clamp(Math.min(c.fade,c.age/.93,(limit-distance)/34,(310-altitude)/42),0,1)
   }
-  render(cars,evening)
+  render(cars,evening,p,vehicle)
  }
  return {
   index(paths,metadata,lanes){near=trafficNetwork(paths,metadata,lanes);ref.x=Infinity},

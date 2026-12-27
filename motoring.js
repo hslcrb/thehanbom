@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {nightDrive} from './night-drive.js'
 import {overpassDriver} from './streetside.js'
 import {roadNetwork,drivetrain} from './drive-network.js'
 
@@ -24,6 +25,7 @@ export function motoring(scene,loader,height,blocked,loadJSON){
  let source,ready,net,game,model,active=false,pending=false,token=0
  let orbit=0,pitch=.235,range=6.75,cameraYaw,held=false
  const level=overpassDriver(height)
+ const lamps=nightDrive(scene,'car')
  const materials={},brake=$('brake')
  const status=$('driveinfo')
  function prepare(){
@@ -53,6 +55,7 @@ export function motoring(scene,loader,height,blocked,loadJSON){
   $('drive').classList.toggle('on',on)
   $('drive').setAttribute('aria-pressed',String(on))
   if(model)model.visible=on
+  if(!on)lamps.hide()
   if(on){
    $('fly').classList.remove('on')
    $('fly').setAttribute('aria-pressed','false')
@@ -96,7 +99,7 @@ export function motoring(scene,loader,height,blocked,loadJSON){
  function leave(){
   token++
   held=false;pending=false
-  if(active&&location.hash.startsWith('#drive'))history.replaceState(null,'',location.pathname)
+  if(active&&location.hash.startsWith('#drive'))history.replaceState(null,'',location.pathname+location.search)
   status.hidden=true
   show(false)
  }
@@ -124,9 +127,15 @@ export function motoring(scene,loader,height,blocked,loadJSON){
   if(wasAuto&&!car.auto)history.replaceState(null,'','#drive')
   level.track(car)
   placeVehicle(model,car,level.surface)
-  if(materials.Headlamp)materials.Headlamp.emissiveIntensity=evening?2.1:.33
-  if(materials.TailLamp)materials.TailLamp.emissiveIntensity=evening?1.4:.45
-  if(materials.BrakeLamp)materials.BrakeLamp.emissiveIntensity=car.braking?11:.78
+  const night=lamps.begin()
+  if(materials.Headlamp)materials.Headlamp.emissiveIntensity=(evening?2.1:.33)+1.21*night
+  if(materials.TailLamp)materials.TailLamp.emissiveIntensity=(evening?1.4:.45)+.58*night
+  if(materials.BrakeLamp)materials.BrakeLamp.emissiveIntensity=car.braking?11:.78+.72*night
+  if(night){
+   model.updateMatrix()
+   lamps.add(car,model.matrix,level.surface,level.upper,blocked)
+   lamps.finish()
+  }
   const delta=car.yaw-cameraYaw
   cameraYaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*7))
   const angle=cameraYaw+orbit

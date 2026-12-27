@@ -1,5 +1,6 @@
 import {streetsideLift} from './streetside.js'
 import * as T from 'three'
+import {nightDrive} from './night-drive.js'
 
 // A 4.38 m saloon. Local -Z is the nose. Build the sections once and share
 // the same geometry, shading program and shadow pass for the whole fleet.
@@ -103,7 +104,8 @@ function saloon(){
 
 export const paints=[0xededeb,0x95989e,0x454952,0x222832,0xeee9dc,0x334963,0x84313d,0xb3b5ba,0x535c64].map(c=>new T.Color(c))
 
-export function fleet(scene,capacity,height){
+export function fleet(scene,capacity,height,blocked){
+ const lamps=blocked&&nightDrive(scene,'traffic',capacity)
  const geometry=saloon()
  const paint=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage)
  const state=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage)
@@ -137,7 +139,8 @@ export function fleet(scene,capacity,height){
  mesh.castShadow=true;mesh.receiveShadow=true
  scene.add(mesh)
  const model=new T.Object3D()
- return (cars,evening)=>{
+ return (cars,evening,eye,bus)=>{
+  const night=lamps?.begin()||0
   mesh.count=cars.length;mesh.visible=!!cars.length
   for(let i=0;i<cars.length;i++){
    const {x,z,dx,dz,tint,alpha,braking}=cars[i]
@@ -151,8 +154,18 @@ export function fleet(scene,capacity,height){
    model.updateMatrix();mesh.setMatrixAt(i,model.matrix)
    const c=paints[tint%paints.length]
    paint.setXYZW(i,c.r,c.g,c.b,-cars[i].s/.325)
-   state.setXYZ(i,alpha,evening?1.85:.13,braking?2.3:evening?.74:.12)
+   state.setXYZ(i,alpha,(evening?1.85:.13)+night,braking?2.3+night:(evening?.74:.12)+.32*night)
+   if(night&&eye){
+    const fade=alpha*(1-T.MathUtils.smoothstep(model.position.distanceTo(eye),114,162))
+    if(fade>0){
+     const id=cars[i].part?.id
+     const upper=streetsideLift(x,z,id,height)>0
+     const surface=upper?(u,v)=>height(u,v)+streetsideLift(u,v,id,height):height
+     lamps.add(cars[i],model.matrix,surface,upper,blocked,fade,cars,bus)
+    }
+   }
   }
+  lamps?.finish()
   mesh.instanceMatrix.needsUpdate=paint.needsUpdate=state.needsUpdate=true
   mesh.boundingSphere=null
  }
