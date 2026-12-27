@@ -1,4 +1,5 @@
 import stage from '../stage-camera.json' with {type:'json'}
+import {schoolPlantingBlocked} from '../landscape.js'
 import portal from '../gate-camera.json' with {type:'json'}
 import assembly from '../assembly-camera.json' with {type:'json'}
 import test from 'node:test'
@@ -101,6 +102,15 @@ test('the stone landing looks south across the field to all three canopy ribs an
 test('the east passage connects the entrance to the stands, clear of the pillars and planter',()=>{
  for(const p of [[38,-1],[40.34,-1.6],[39.5,-.12],[46.05,-3.27],[40.36,2.48],
    [48.39,2.48],[43.57,-2.93],[45.98,-2.93],[48.39,-2.93]])assert.ok(blocked(...p),p.join())
+ for(const p of [[37.21,-.08],[41.32,-2.73],[47.5,2.59],[35.68,4]])assert.ok(blocked(...p),p.join())
+ const route=[[48.22,-.74],[45.38,-.74],[45.38,1.7],[34,1.7],[34,3.9],[30,3.9]]
+ for(let i=1;i<route.length;i++){
+  const [a,b]=route[i-1],[u,v]=route[i]
+  for(let j=0;j<=120;j++){
+   const p=position(a+(u-a)*j/120,b+(v-b)*j/120)
+   assert.ok(!landmarkCollision(p.x,p.z)&&!schoolPlantingBlocked(p.x,p.z))
+  }
+ }
  for(let a=33.9;a<55;a+=.06)assert.equal(blocked(a,1.7),false,a)
  for(let a=41;a<50;a+=.06)assert.equal(blocked(a,-.74),false,a)
  for(const slug of ['shade','deck','webtoon']){

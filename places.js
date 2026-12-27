@@ -132,19 +132,19 @@ function gateBlocked(a,b){
 }
 
 function mainBlocked(a,b){
- if(a<=37.04)return a> -47&&b<(a< -37.04?1.24:.6)&&b> -20
+ if(a<=37.30)return a> -47&&b<(a< -37.04?1.24:.6)&&b> -20
  if(a>49||b<= -20||b>3)return false
  // Setback above the Webtoon Lab sign, glass doors and the planter.
- if(a<46.6&&b< -4.25||a<40.6&&b< -.27||a<46.3&&b< -2.85)return true
+ if(a<46.6&&b< -4.25||a<40.6&&b< -.27||a<46.3&&b< -2.66)return true
  if(a>38.32&&a<40.7&&b<.41)return true
  if(Math.abs(b+2.93)<.32&&[43.57,45.98,48.39].some(v=>Math.abs(a-v)<.32))return true
  return Math.abs(b-2.48)<.32&&(Math.abs(a-40.36)<.32||Math.abs(a-48.39)<.32)
 }
 
 function annexBlocked(a,b){
- if(a<33.62||a>55.44||b<2.69||b>52.72)return false
+ if(a<33.62||a>55.44||b<2.50||b>52.72)return false
  if(a<40.63&&b>52.11&&a>35.77)return true
- if(b<14.26)return a>35.78||(a>33.68&&b>4.5&&b<10.62)
+ if(b<14.26)return a>35.56||(a>33.68&&b>4.5&&b<10.62)
  if(Math.abs(a-36.08)<.23||Math.abs(a-53.92)<.23)return true
  const row=(b-14.1)/7.56
  if(Math.abs(row-Math.round(row))<.066&&
