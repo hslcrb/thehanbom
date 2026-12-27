@@ -378,3 +378,9 @@ test('apartment walls use mapped storeys in near and distant meshes without movi
   assert.equal(uv.getY(1)*2,18)
  }
 })
+
+test('indoor occlusion and roof access share 192 tightly packed horizontal slices',()=>{
+ const image=asset('library-light.webp')
+ assert.deepEqual(dimensions(image,'image/webp'),[240*16,288*12])
+ assert.ok(image.length<2500000)
+})
