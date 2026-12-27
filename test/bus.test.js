@@ -6,16 +6,25 @@ import {TextureLoader,Raycaster,Scene,PerspectiveCamera,Vector3} from 'three'
 import {streetside,streetsideBlocked,underpassCameraHeight} from '../streetside.js'
 import {elevation} from '../city.js'
 import {flattenLakes} from '../water.js'
-import {buildLine,busTrip} from '../bus-line.js'
+import {buildLine,busTrip,routeSignals} from '../bus-line.js'
 import {roadNetwork} from '../drive-network.js'
 import {streets} from '../streets.js'
-import {landmarkCollision,replaced} from '../places.js'
+import {landmarkCollision,replaced,local} from '../places.js'
 import {stationBlocked,stationFootprint} from '../station.js'
 import {cityHallFootprint} from '../cityhall.js'
 
 const load=name=>JSON.parse(readFileSync('public/'+name+'.json'))
 const data=load('suwon'),meta=load('driveways')
 const line=buildLine(data,meta)
+
+test('the front of line 88 holds just short of the school zone stop line',()=>{
+ const stop=routeSignals(line).find(({s})=>s>line.stops[2].s&&s<line.stops[2].s+100)
+ assert.ok(stop)
+ const {x,z}=line.pose(stop.s+5.49)
+ const [a,b]=local(x,z)
+ assert.ok(a>83.7&&a<84.8&&b>69&&b<74)
+ assert.equal(stop.shift,21)
+})
 
 test('GBIS 88 runs in station order and its door faces each platform',()=>{
  assert.deepEqual(line.stops.map(s=>s.id),['02949','02072','02084','02831','02097','02301','02104','02114','02125','02126','02133','02275','02148','02279','03015','03196'])

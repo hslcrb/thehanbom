@@ -1,4 +1,4 @@
-import {signalAxes,litLens} from './crossings.js'
+import {roadSignals,signalAxes,litLens} from './crossings.js'
 // GBIS 200000107, outbound stops 3–18. Reuse the exact OSM centrelines
 // beneath the rendered roads. Only station order, not a live vehicle trace.
 import route from './bus-route.json' with {type:'json'}
@@ -137,8 +137,8 @@ export function buildLine(paths,metadata){
 // Only signal heads facing our lane, seen within a few metres of the path.
 // Stop before the pole, with room for the front overhang and crossing.
 export function routeSignals(line){
- const axes=signalAxes(crossings.signals),lights=[]
- for(const row of crossings.signals){
+ const axes=signalAxes(roadSignals),lights=[]
+ for(const row of roadSignals){
   const [x,z,a]=row
   const {s,d}=line.nearest(x,z)
   if(d>7.8||Math.cos(line.pose(s).yaw-a*.001)>-.77)continue

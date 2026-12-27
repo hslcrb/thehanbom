@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Scene, Matrix4} from 'three'
 import {elevation} from '../city.js'
-import {streetscape} from '../crossings.js'
+import {streetscape,roadSignals} from '../crossings.js'
 import data from '../crossings.json' with {type:'json'}
 
 test('paint lies on rendered roads with the matching width, including divided roads',()=>{
@@ -111,25 +111,26 @@ test('simulated signal clock switches both road axes through amber and all-red w
 test('opposed signals on nearby parallel approaches share a phase, perpendicular pairs alternate',()=>{
   const scene=new Scene(), update=streetscape(scene,()=>10,true)
   const matrix=new Matrix4(), axes=new Map()
-  for(const [x,z] of data.signals) {
-    if(axes.has([x,z].join())) continue
+  const coords=(x,z)=>[x,z].map(v=>Math.round(v*10)/10).join()
+  for(const [x,z] of roadSignals) {
+    if(axes.has(coords(x,z))) continue
     update({x,z},12)
     for(const kind of ['signals','wide']) {
       const batch=scene.getObjectByName('Suwon '+kind)
       const axis=batch.geometry.getAttribute('signalAxis')
       for(let i=0;i<batch.count;i++) {
         batch.getMatrixAt(i,matrix)
-        const key=[matrix.elements[12],matrix.elements[14]].map(v=>Math.round(v*10)/10).join()
+        const key=coords(matrix.elements[12],matrix.elements[14])
         if(axes.has(key)) assert.equal(axis.getX(i),axes.get(key))
         axes.set(key,axis.getX(i))
       }
     }
   }
-  assert.equal(axes.size,data.signals.length)
-  for(const [x,z,a] of data.signals) for(const [u,v,b] of data.signals) {
+  assert.equal(axes.size,roadSignals.length)
+  for(const [x,z,a] of roadSignals) for(const [u,v,b] of roadSignals) {
     if(Math.hypot(x-u,z-v)>=60) continue
     const align=Math.abs(Math.cos((a-b)*.001))
-    const same=axes.get([x,z].join())===axes.get([u,v].join())
+    const same=axes.get(coords(x,z))===axes.get(coords(u,v))
     if(align>.94) assert.ok(same)
     if(align<.34) assert.ok(!same)
   }

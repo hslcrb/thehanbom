@@ -1,11 +1,10 @@
 // Derive local through lanes from the same directed OSM graph as the driver.
 // No turns across junctions where there is no aligned outgoing road.
-import {signalAxes} from './crossings.js'
-import crossings from './crossings.json' with {type:'json'}
+import {roadSignals,signalAxes} from './crossings.js'
 import line from './bus-route.json' with {type:'json'}
 
 const tile=256,key=(x,z)=>x*2048+z
-const axes=signalAxes(crossings.signals)
+const axes=signalAxes(roadSignals)
 const busWays=new Map(line.ways.map(([id,...ends])=>[id,ends]))
 function reserved(p,id){
  const ends=busWays.get(id)
@@ -128,7 +127,7 @@ export function trafficNetwork(paths,metadata,lanes={}){
   matches.sort((a,b)=>b.score-a.score)
   for(const {e,n} of matches)if(!e.next&&!n.prev){e.next=n;n.prev=e}
   const lights=[]
-  for(const row of crossings.signals){
+  for(const row of roadSignals){
    const [x,z,angle]=row
    if(Math.abs(x-px)>550||Math.abs(z-pz)>550)continue
    lights.push({x,z,dx:Math.sin(angle*.001),dz:Math.cos(angle*.001),shift:21*axes.get(row)})

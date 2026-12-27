@@ -1,9 +1,17 @@
 import * as T from 'three'
+import {school,schoolSignals} from './places.js'
 import {split,paintGrain} from './paint.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import locations from './crossings.json' with {type:'json'}
 
 import route from './bus-route.json' with {type:'json'}
+
+// Explicit paired heads on an 11 m road. Keep the OSM point extract intact.
+const paired=schoolSignals.map(([a,b,yaw])=>{
+  const c=Math.cos(school.angle),s=Math.sin(school.angle)
+  return [school.x+a*c+b*s,school.z-a*s+b*c,yaw,11]
+})
+export const roadSignals=[...locations.signals,...paired]
 
 // Two GBIS platforms missing from the OSM stop extract.
 const extra=route.stops.filter(row=>row.length===4)
@@ -179,15 +187,15 @@ export function streetscape(scene,height,low) {
   group.name='Suwon streetscape'
   scene.add(group)
   const radius=low?158:214, cells=new Map(), labels=new Map()
-  for(const [kind,rows] of Object.entries({...locations,stops:[...locations.stops,...extra]})) {
+  for(const [kind,rows] of Object.entries({...locations,signals:roadSignals,stops:[...locations.stops,...extra]})) {
     for(const row of rows) {
       const id=Math.floor(row[0]/128)*1000+Math.floor(row[1]/128)
       if(!cells.has(id)) cells.set(id,[])
-      cells.get(id).push([kind==='signals'&&row[3]>=14?'wide':kind,row])
+      cells.get(id).push([kind==='signals'&&(row[3]>=14||paired.includes(row))?'wide':kind,row])
     }
   }
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
-  const axes=signalAxes(locations.signals)
+  const axes=signalAxes(roadSignals)
   const lit=new T.Vector2(), heads=signalMaterial(lit)
   const batches={}
   for (const kind of ['stops','lights','signals','wide']) {

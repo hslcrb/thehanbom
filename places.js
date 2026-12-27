@@ -13,6 +13,8 @@ import reference from './school-camera.json' with {type:'json'}
 import {stationView,stationWalkView,stationHallView} from './station.js'
 // Coordinates on the Suwon grid: metres east and south of 126.97 E, 37.26 N.
 export const school={x:-55,z:68,angle:.16}
+// Paired heads on the east crossing. See docs/frontage.md.
+export const schoolSignals=[[89.92,75.13,1775],[91.68,62.37,-1366]]
 export const palace={x:3870,z:-2428,angle:0}
 export const gate={x:4148,z:-1954,angle:.025}
 export const stadium={x:5935.27,z:-2937.16,angle:0}
@@ -214,6 +216,7 @@ export function landmarkCollision(x,z){
  const depth=Math.max(-35-a,a-7),across=Math.abs(b-35)
  const net=depth>-.25&&depth<1.53&&across<1.81&&(across>1.3||depth>.53)
  const westDoors=Math.abs(a+41.13)<1.96&&b>0&&b<1.56
+ if(a>88&&a<93&&schoolSignals.some(([u,v])=>Math.hypot(a-u,b-v)<.4))return true
  return westDoors||net||hall||annex||lockers||shade||mainBlocked(a,b)||
  frontBlocked(a,b)||
  annexBlocked(a,b)||gateBlocked(a,b)||
