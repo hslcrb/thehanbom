@@ -20,15 +20,24 @@
 
 중간차는 같은 차체를 공유한다. 집전장치는 일부 차량에서만 보이며 상단 높이 5.20m는 이 장면의 전차선에 맞춘 값이다. 실제 중간차마다 다른 전장품과 좌석 종류, 광고, 차호는 개별 복원하지 않았다. 문은 좌우 각각 한쪽으로 0.65m씩 열려 통로 폭이 약 1.30m가 된다. 안쪽 통로가 뚫린 연결부와 양면 유리 때문에 운전실과 객실 양쪽에서 선로와 승강장을 볼 수 있다.
 
+## Blender에서 출발 장면 보기
+
+[![수원역 승강장 옆 선두차, Blender Cycles 35번째 프레임](views/suwon-departure.jpg)](https://twin.thehanbom.rhee.life/downloads/line-one-blender.zip)
+
+[Blender 묶음](https://twin.thehanbom.rhee.life/downloads/line-one-blender.zip)에서 `tools/Commuter.blend`를 열면 수원역에 정차한 10량 열차가 보인다. 첫 번째 장면 `01 · Suwon departure`에서 스페이스로 재생한다. 초당 24프레임이다. 66프레임 부근에서 문이 닫히기 시작하고 102프레임에 열차가 출발한다. 313프레임까지 첫 13초만 담았다. F12로 현재 장면을 렌더링한다. 화면에는 선두차 앞에서 따라가는 기본 카메라 외에도 운전실, 2호차 실내, 승강장 쪽 출입문과 고정된 역명판 앞 카메라가 있다. 아웃라이너에서 카메라를 선택하고 Ctrl과 숫자 패드 0을 함께 눌러 바꾼다.
+
+`02 · Vehicle studies`에는 편집할 선두차와 중간차를 나란히 살펴볼 수 있게 따로 배치했다. 두 장면이 차량의 메시와 재질을 공유한다. 이동과 출입문은 블렌더에 키프레임으로 저장했다. 열기와 재생에는 외부 스크립트나 인터넷이 필요 없다. 수원역 밖의 시가지와 화서역까지 이어지는 노선은 [웹 화면](https://twin.thehanbom.rhee.life/#train)에서 볼 수 있다.
+
 ## 생성 및 검증
 
-저장소 루트에서 Blender 4.3.2로 다음 명령을 실행한다. 별도 Python의 Pillow와 Noto Sans CJK Bold TTC가 필요하다. 설치 위치가 다르면 환경변수 `PYTHON`과 `CJK_FONT`로 지정한다.
+저장소 루트에서 Blender 4.3.2와 Node.js 22.12 이상으로 다음 명령을 실행한다. 다시 만들 때는 `tools/Station.blend`가 필요하다. 다운로드 묶음에서는 한봄고 묶음의 수원역 파일을 같은 tools 폴더에 넣고 먼저 public 폴더를 만든다. 별도 Python의 Pillow와 Noto Sans CJK Bold TTC가 필요하다. 설치 위치가 다르면 환경변수 `PYTHON`과 `CJK_FONT`로 지정한다.
 
 ```sh
 blender -b -t 4 --python-exit-code 1 -P tools/commuter.py
+blender -b tools/Commuter.blend --python-exit-code 1 -P tools/verify_departure.py
 node --test --test-name-pattern=commuter test/assets.test.js
 ```
 
-- Blender 원본은 비교하기 쉽도록 중간차를 20m 뒤로 뺐다. GLB는 그 전에 내보내므로 두 원형의 원점이 모두 레일 윗면 중앙이다. 전방은 Blender +Y, Three.js −Z다.
+- 두 번째 장면은 비교하기 쉽도록 중간차를 20m 뒤로 뺐다. GLB는 그 전에 내보내므로 두 원형의 원점이 모두 레일 윗면 중앙이다. 전방은 Blender +Y, Three.js −Z다.
 - `Front`는 삼각형 26,228개, `Trailer`는 집전장치를 포함해 23,378개다. `FrontInterior`와 `TrailerInterior`는 멀리 있는 차량의 실내를 생략할 때 쓴다. 출입문은 네 개씩 묶어 차량당 네 그룹으로 움직인다. 뒤집어 배치한 끝 차량에서는 `NorthID`를 숨기고 `SouthID`의 축척을 1로 복원한다.
 - 웹용 GLB를 Three.js로 다시 읽어 양쪽 출입문을 연 후 두 종류 차량의 16개 출입구를 검사했다. 각 문 중심에서 좌우 0.62m, 레일 위 1.19~3.09m 범위를 표본으로 잡았을 때 출입구를 가로막는 면이 검출되지 않았다. Blender에서 정면, 운전실, 객실, 측면 시점도 확인했다.

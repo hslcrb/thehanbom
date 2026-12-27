@@ -133,7 +133,7 @@
 
 ## 개발 환경과 Blender
 
-[**1호선 전동차와 화서역 원본**](https://twin.thehanbom.rhee.life/downloads/line-one-blender.zip) · [**한봄고 체육관 편집본과 사진 대조**](https://twin.thehanbom.rhee.life/downloads/gym-blender.zip) · [**한봄고·수원역·88번 등 원본 5개와 제작기**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [**수원시청·탑동·화서역 아파트·권선구청·월드컵경기장·승용차 원본 6개**](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip) · [**게임 화면과 제작기 모음**](https://twin.thehanbom.rhee.life/downloads/suwon-guide.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
+[**수원역 출발 애니메이션과 화서역 원본**](https://twin.thehanbom.rhee.life/downloads/line-one-blender.zip) · [**한봄고 체육관 편집본과 사진 대조**](https://twin.thehanbom.rhee.life/downloads/gym-blender.zip) · [**한봄고·수원역·88번 등 원본 5개와 제작기**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [**수원시청·탑동·화서역 아파트·권선구청·월드컵경기장·승용차 원본 6개**](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip) · [**게임 화면과 제작기 모음**](https://twin.thehanbom.rhee.life/downloads/suwon-guide.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
 
 Blender ZIP 안의 `tools` 폴더에서 원하는 장면을 열고 F12를 눌러 렌더링한다. 각 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다. [Blender에서 항공사진 구도 열기](DEVLOG.md#17--항공사진과-시점-대조)를 참고한다.
 
@@ -150,7 +150,7 @@ npm run dev
 | Blender 4.3.2 원본 | 제작 기록 |
 |---|---|
 | [Hanbom.blend](tools/Hanbom.blend) | [한봄고 사진 대조와 렌더링](DEVLOG.md#12--한봄고-사진-재대조와-blender-편집본) · [학교 앞 거리](docs/frontage.md) |
-| [Commuter.blend](tools/Commuter.blend) | [311×95편성 선두차와 중간차](docs/commuter.md) |
+| [Commuter.blend](tools/Commuter.blend) | [수원역 출발 애니메이션과 311×95편성](docs/commuter.md) |
 | [HwaseoStop.blend](tools/HwaseoStop.blend) | [화서역 역사와 두 승강장](docs/hwaseo-stop.md) |
 | [Gym.blend](tools/Gym.blend) | [체육관·무대와 서브 연습](docs/gym.md) |
 | [Palace.blend](tools/Palace.blend) | [화성행궁](docs/palace.md) |

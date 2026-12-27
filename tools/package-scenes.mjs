@@ -20,11 +20,11 @@ const bundles = {
   ],
   'line-one-blender': [
     ...models(['Commuter','HwaseoStop']),
-    'tools/commuter.py','tools/hwaseo_stop.py','tools/station.py','tools/render_scene.py',
+    'tools/commuter.py','tools/commuter_scene.py','tools/verify_departure.py','tools/departure.mjs','tools/hwaseo_stop.py','tools/station.py','tools/render_scene.py',
     'tools/line_one.py','tools/tracks.py','line-one.json','line-one.js','station.js','hwaseo-stop.js',
     'catenary.js','rail-bridges.js','train-motion.js','commuter.js','train-displays.js','train.js',
     ...docs(['line-one','commuter','hwaseo-stop','station','catenary','rail-bridges','tracks']),
-    ...['train','train-car','train-night','suwon-platform','hwaseo-stop','seoho-bridge'].map(n=>'docs/views/'+n+'.jpg')
+    ...['train','train-car','train-night','suwon-departure','suwon-platform','hwaseo-stop','seoho-bridge'].map(n=>'docs/views/'+n+'.jpg')
   ],
   'gym-blender': [
     ...models(['Gym']), 'tools/gym.py', 'tools/fit_aerial.py', 'tools/fit_gym.py',

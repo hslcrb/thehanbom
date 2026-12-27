@@ -42,7 +42,7 @@
 
 ## 편집과 재생성
 
-[화서역과 전철 Blender 원본](https://twin.thehanbom.rhee.life/downloads/line-one-blender.zip)에는 선두차와 중간차 원형, 화서역과 제작 스크립트가 들어 있다. [수원역 Blender 원본](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip)은 한봄고 묶음에 있다. 웹 앱이 선두차 두 대, 중간차 여덟 대와 선로, 교량, 수원시를 합친다. 편집용 두 차량은 한 파일에서 따로 볼 수 있다.
+[화서역과 전철 Blender 원본](https://twin.thehanbom.rhee.life/downloads/line-one-blender.zip)에는 수원역을 출발하는 13초 애니메이션과 선두차·중간차 원형, 화서역과 제작 스크립트가 들어 있다. [수원역 Blender 원본](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip)은 한봄고 묶음에 있다. 웹 앱이 선두차 두 대, 중간차 여덟 대와 선로, 교량, 수원시를 합친다. 편집용 두 차량은 한 파일에서 따로 볼 수 있다.
 
 저장소에서 `tools/scan.py`로 만든 로컬 자료를 이용해 `python tools/line_one.py`로 `line-one.json`을 다시 만든다. 지도에서 파생한 좌표는 © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)이다. 저장소에 생성된 좌표가 있어 게임을 실행할 때는 이 단계가 필요 없다.
 

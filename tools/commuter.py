@@ -623,4 +623,6 @@ b.ops.export_scene.gltf(filepath=str(Path('public/commuter.glb').resolve()),expo
 # Both prototypes must export at zero. Lay the second one out behind the
 # first in the source file for inspection without z-fighting.
 parent.location.y=-20
+import runpy
+runpy.run_path(str(Path(__file__).with_name('commuter_scene.py')))
 b.ops.wm.save_as_mainfile(filepath=str(Path('tools/Commuter.blend').resolve()),compress=True)
