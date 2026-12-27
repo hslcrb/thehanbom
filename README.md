@@ -12,6 +12,12 @@
 
 해 모양 버튼이나 L을 누르고 시각을 바꾸면 본관 시계와 유리창에 비치는 하늘이 함께 변한다. [현관과 단상](docs/portico.md), [농구장](docs/court.md)의 사진과 제작 과정을 살펴볼 수 있다.
 
+[교문](https://twin.thehanbom.rhee.life/#entrance)으로 걸어 들어가면 동관 옆 진입로가 나온다. [교문 양쪽 표찰](docs/gatehouse.md)에서 금색 글씨와 회색 돌의 줄눈, 접이식 철문을 비교할 수 있다.
+
+| [학교 이름이 적힌 동쪽 기둥](https://twin.thehanbom.rhee.life/#gate-sign) | [도로 건너편에서 본 교문과 상가](https://twin.thehanbom.rhee.life/#portal) |
+|---|---|
+| ![교문 표찰과 철문](docs/views/gate-sign.jpg) | ![교문과 편의점 앞 거리](docs/views/portal.jpg) |
+
 [동관 주차장](https://twin.thehanbom.rhee.life/#east-wing)에서는 왼쪽 난간 너머로 농구장이 보인다. 뒤로 돌아 교문 쪽으로 나오면 [상가](https://twin.thehanbom.rhee.life/#corner)와 [동쪽 보행로](https://twin.thehanbom.rhee.life/#east-walk)가 보인다. [주차장과 항공사진 대조 과정](docs/east.md)에서 연도별 차이와 추정 치수를 확인할 수 있다.
 
 [![동관 주차장과 운동장](docs/views/east-wing.jpg)](https://twin.thehanbom.rhee.life/#east-wing)
@@ -24,7 +30,7 @@
 
 ## 실제 사진과 어디가 다를까
 
-[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly)을 바꿔 볼 수 있다. 세 구도에 기준점은 모두 37곳이다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
+[한봄고 위치 비교](https://twin.thehanbom.rhee.life/references/compare/)에서 본관과 동관, 체육관이 나온 항공 시점, [운동장 사선](https://twin.thehanbom.rhee.life/references/compare/#field), [운동장 정면](https://twin.thehanbom.rhee.life/references/compare/#assembly), [교문 건너편](https://twin.thehanbom.rhee.life/references/compare/#portal)을 바꿔 볼 수 있다. 네 구도에 기준점은 모두 51곳이다. [창틀 모서리 96곳으로 본 층고](docs/bays.md)와 [구도별 차이](docs/portico.md)도 기록했다. 연두색은 사진에서 고른 기준점, 주황색은 같은 지점의 모델 위치다. 목록에서 기준점을 누르면 두 위치를 잇는 선이 강조된다. 원문 링크를 열면 촬영된 사진을 볼 수 있다.
 
 | [단상과 관람석](https://twin.thehanbom.rhee.life/#steps) | [관람석 뒤 벽돌길](https://twin.thehanbom.rhee.life/#brick-walk) |
 |---|---|
@@ -72,7 +78,7 @@
 |---|---|
 | 조망 | 드래그로 방향 전환, WASD 또는 화살표로 이동, 휠로 전후 이동, Q/E로 고도 조절, 왼쪽 Shift로 가속 |
 | 걷기 | 걷기 버튼으로 착지한다. 휴대폰은 가상 조이스틱으로 이동하고 두 손가락으로 비행 고도를 바꾼다. |
-| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 49개 시점이 있다. |
+| 지도 | M을 누르고 지도 위에서 목적지를 선택한다. H는 한봄고로 돌아간다. 장소 이동 목록에는 51개 시점이 있다. |
 | 참고 사진 | 장소 이동 옆의 참고 사진을 누른다. 한봄고 항공 시점과 본관, 현관 시점에서는 사진과 모델 위치도 비교할 수 있다. 사진 원문을 열거나 해당 시점으로 이동한다. 자료실에서는 장소·설명·출처로 검색한다. |
 | 사진 | 해 모양 버튼 또는 L로 2026년 5월 31일 수원의 햇빛을 06시부터 19시 30분까지 바꾼다. P 또는 카메라 버튼으로 풍경을 JPEG로 저장한다. |
 | [버스](docs/bus.md) | C로 차 안과 밖 전환, 드래그로 시점 회전, 스페이스로 일시 정지, 1·3·6배속 선택, 하차 요청으로 다음 정류장에서 걷기 |
