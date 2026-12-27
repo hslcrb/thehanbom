@@ -13,7 +13,7 @@
 
 ## 위치와 높이
 
-거리 d는 수원역 기준점에서 서울 방향으로 잰 역 좌표계의 투영 거리다. 실제 주행거리와는 조금 다르다. 네 본선의 위치와 레일 높이는 `line-one.js`의 `railwaySample`을 공유한다. 두 역 사이 d=245~2110m에서만 배선했다.
+거리 d는 수원역 기준점에서 서울 방향으로 잰 역 좌표계의 투영 거리다. 실제 주행거리와는 조금 다르다. 네 본선의 위치와 레일 높이는 `line-one.js`의 `railwaySample`을 공유한다. 두 역 사이 d=245~2110m에서 네 선로에 배선했다. 상행 열차가 다니는 선로 위에는 양쪽 역 구내에도 높이 5.2m의 접촉선을 이어 붙였다. 역사 바닥 아래 현수 방식은 생략했다.
 
 - [노보텔 건물](https://www.openstreetmap.org/way/617564356) 앞은 측선과 건물 사이가 좁아 첫 지주를 d=303m로 잡았다. [수인로 교량](https://www.openstreetmap.org/way/501172039) 주변 440~585m, [서호육교](https://www.openstreetmap.org/way/589958525) 주변 1835~1868m에는 기둥이나 상부 급전선을 두지 않았다.
 - [서쪽 측선](https://www.openstreetmap.org/way/495578238)과 [도로](https://www.openstreetmap.org/way/556954298)가 나란한 구간은 양쪽을 피해 지주 간격을 좁혔다. 동쪽의 [측선](https://www.openstreetmap.org/way/495578232)도 확인했다. [서호공원](https://www.openstreetmap.org/way/475057596)과 도로 사이의 울타리는 선로에서 물리고 육교 계단 전에 끝냈다.

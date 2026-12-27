@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {DoubleSide,Raycaster,Texture,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {platformDoors,commuter} from '../commuter.js'
-import {runLength} from '../line-one.js'
+import {runLength,railPoint,railWorld,railOffset} from '../line-one.js'
 import {station} from '../station.js'
 import {hwaseoStop,hwaseoStopBlocked,hwaseoStopClear,hwaseoStopFootprint,
  hwaseoStopLift,hwaseoStopPlatformView} from '../hwaseo-stop.js'
@@ -98,6 +98,23 @@ test('only the served platform and the matching train leaves move, then return t
      const expected=served.includes(node.name)&&side===1 ? .69 : .65
      assert.ok(Math.abs(travel/amount-expected)<.001,node.name+' unexpected slide '+travel)
     }
+   }
+  }
+ }
+})
+
+test('the collector clears the Suwon slab and the Hwaseo footway over the railway',()=>{
+ const ray=new Raycaster()
+ for(const [site,a,b] of [[suwon,-34,216],[hwaseo,2120,2370]]){
+  for(let d=a;d<b;d+=2){
+   const p=railPoint(d,()=>0)
+   for(const u of [-.75,0,.75]){
+    const q=railWorld(d,railOffset(d)+u)
+    ray.set(new Vector3(q.x,p.y+3.75,q.z),new Vector3(0,1,0))
+    ray.far=1.56
+    // Only test surfaces spanning this location.
+    const hit=ray.intersectObject(site,true)[0]
+    assert.ok(!hit,'d = '+d+', material '+hit?.object.material.name)
    }
   }
  }

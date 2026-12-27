@@ -101,3 +101,21 @@ test('distant travel allocates no members, hides close detail, and reuses the sa
  assert.equal(tile.getObjectByName('insulators'),near)
  assert.ok(near.visible)
 })
+
+test('contact strands continue over the train through both station limits',()=>{
+ const {scene,visit}=setup(true)
+ for(const d of [5,2230])visit(d)
+ let count=0
+ scene.traverse(o=>{
+  if(o.name!=='station contact wire')return
+  const xyz=o.geometry.attributes.position
+  for(let i=0;i<xyz.count;i++){
+   const x=xyz.getX(i),z=xyz.getZ(i),h=xyz.getY(i)-(40-.001*z+.312)
+   const [u,v]=stationLocal(x,z)
+   assert.ok(Math.abs(railOffset(-u)-v)<.161)
+   assert.ok(Math.abs(h-5.2)<.001)
+  }
+  count++
+ })
+ assert.equal(count,2)
+})

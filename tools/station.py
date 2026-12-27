@@ -50,7 +50,7 @@ def mat(name,tint,rough=.68,emit=0,metal=0,pattern=None,scale=8):
 
 for name,color in dict(ink='1f2c38',trim='b8b9b2',stone='898987',dark='383f49',
                         blue='195080',cream='d6cdc2',white='eff2e9',red='a53a31',
-                        gold='f5ae2d',paving='a29283',track='4a4441',black='172026').items():
+                        gold='f5ae2d',paving='a29283',black='172026').items():
     mat(name,color)
 mat('steel','a9bdc8',.33,.05,.4)
 mat('lit','fff4d8',.43,1.9)
@@ -95,6 +95,24 @@ materials['psd'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_valu
 materials['psd'].diffuse_color=(.23,.33,.4,.23)
 mat('teal','309c98')
 mat('seat','a87745')
+# Tileable angular ballast with coarse grain and a rim at the joints.
+j,i=np.indices((256,256))
+nearest=np.full_like(i,1e3,dtype=float)
+second=nearest.copy()
+aggregate=np.zeros_like(nearest)
+centres=rng.uniform(0,8,(32,32,2))
+shades=rng.normal(1,.24,(32,32))
+for di in (-1,0,1):
+    for dj in (-1,0,1):
+        a,b=i//8+di,j//8+dj
+        q=centres[a%32,b%32]
+        ds=(i-8*a-q[:,:,0])**2+(j-8*b-q[:,:,1])**2
+        second=np.minimum(second,np.maximum(ds,nearest))
+        aggregate=np.where(ds<nearest,shades[a%32,b%32],aggregate)
+        nearest=np.minimum(nearest,ds)
+aggregate*=np.clip(.48+(second-nearest)*.063,.48,1)*noise[::2,::2]
+aggregate+=.13*(np.roll(aggregate,1,axis=0)<aggregate-.24)
+mat('track','ffffff',.91,0,0,aggregate[:,:,None]*[110,98,89],2.27)
 ids=list(materials)
 
 
@@ -214,7 +232,7 @@ for i in range(45):
         box('gold',-d,v,1.45,5,.29,.012)
         box('cream',-d,v+.22,1.45,5,.05,.011)
     if d>121:
-        box('roof',-d,5.03,5.36,5,8.76,.32)
+        box('roof',-d,5.03,5.36,5,7.49,.32)
     if i%2==0:
         box('trim',-d,4.93,1.4,.46,.53,3.97)
         box('teal',-d,4.93,1.438,.477,.552,1.02)
@@ -283,7 +301,7 @@ for u in (-192,-153,153,190,224):
 
 # The main station building bridges the platforms. A large opening runs
 # from the eastern doors into the two-storey concourse.
-box('stone',3,-2,5.3,249,106,.9)
+box('stone',3,-2,5.7,249,106,.5)
 box('sandstone',-91,0,6.2,60,109,29.9)
 box('panels',58,-3,6.21,138,103,29.8)
 box('panels',-35,-49,6.2,55,13.5,29.75)

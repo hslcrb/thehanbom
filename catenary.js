@@ -234,6 +234,19 @@ export function catenary(scene,sample,low){
   metal:new T.MeshLambertMaterial(),enamel:new T.MeshPhongMaterial({shininess:44}),
   mesh:new T.LineBasicMaterial({color:0x474e48,transparent:true,opacity:.4,depthWrite:false}),
   wire:new T.LineBasicMaterial({color:0x38322e,transparent:true,opacity:.78,depthWrite:false})}
+ // A low contact wire continues beneath each concourse. A catenary
+ // messenger at open-line height would pass through the Suwon floor.
+ const extensions=[[-46,posts[0],0],[posts.at(-1),2450,posts.length-1]].map(([a,b,id])=>{
+  const points=[],n=Math.ceil((b-a)/3)
+  for(let i=0;i<=n;i++){
+   const d=a+(b-a)*i/n
+   const shift=stagger(id)*Math.cos(Math.PI*(d-posts[id])/46)
+   points.push(offset(sample(d)[0],shift,contact))
+  }
+  const wire=new T.Line(new T.BufferGeometry().setFromPoints(points),style.wire)
+  wire.name='station contact wire'
+  return {wire,mid:points[n>>1],range:(b-a)/2}
+ })
  const tiles=[]
  for(let i=0;i<posts.length;i+=5){
   const indices=posts.slice(i,i+5).map((_,j)=>i+j)
@@ -242,6 +255,10 @@ export function catenary(scene,sample,low){
   tiles.push({indices,x:(mid[0].x+mid[3].x)/2,z:(mid[0].z+mid[3].z)/2,r:(end-d)/2+12})
  }
  return (x,z,alt)=>{
+  for(const {mid,wire,range} of extensions){
+   wire.visible=Math.hypot(x-mid.x,z-mid.z,alt)<range+(low?235:400)
+   if(wire.visible&&!wire.parent)group.add(wire)
+  }
   for(const tile of tiles){
    const range=Math.hypot(Math.max(0,Math.hypot(x-tile.x,z-tile.z)-tile.r),alt)
    if(!tile.node){
