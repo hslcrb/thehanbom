@@ -38,18 +38,28 @@ export function alight(stop,bus,blocked){
  return {pos,yaw}
 }
 
+// Relative to the vehicle, forward is negative Z. The longer check
+// ahead lets the bus yield to a pedestrian crossing the lane.
+export function inBusPath(bus,x,z,ahead=0){
+ const dx=x-bus.x,dz=z-bus.z,c=Math.cos(bus.yaw),s=Math.sin(bus.yaw)
+ const forward=-dx*s-dz*c
+ return Math.abs(dx*c-dz*s)<1.53&&forward> -5.78&&forward<5.78+ahead
+}
+
 export function busService(scene,loader,height,blocked,drop,loadJSON){
  let resolve,prepared,model,trip,stops,active=false,pending=false,serial=0,request=false
+ let attempted=false
  let interior=false,freeze=false,rate=1,orbit=2.22,pitch=.19,range=13.7
  const source=new Promise(r=>{resolve=r}),display=$('rider'),control=$('bus'),menu=$('bus-stop')
  const materials={},look=new T.Vector3()
- for(const [i,p] of platforms.entries())menu.add(new Option(p.name,i))
+ for(const [i,p] of platforms.entries())menu.add(new Option(p.id+' · '+p.name,i))
  function prepare(){
   if(!prepared)prepared=Promise.all([source,loader.loadAsync('/bus88.glb'),loadJSON('/driveways.json')])
    .then(([paths,gltf,meta])=>{
     const line=buildLine(paths,meta)
     stops=line.stops
-    trip=busTrip(line)
+    trip=busTrip(line,1)
+    trip.advance(13,13)
     model=gltf.scene
     model.traverse(o=>{
      if(!o.isMesh)return
@@ -131,13 +141,33 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
   if(trip.bus.state==='road')request=!request
   else getOff()
  }
- function update(dt,clock,cam,evening){
-  const p=trip.advance(dt,clock)
-  if(request&&p.state!=='road'&&p.doors>.85){getOff();return}
+ function show(p,evening){
   model.visible=true
   placeBus(model,p,height)
   materials.brake.emissiveIntensity=p.braking?5:.32
   materials.beam.emissiveIntensity=evening?1.65:.56
+ }
+ function street(dt,clock,eye,evening,walking,driving){
+  if(!model){
+   if(!attempted&&!driving&&!pending&&Math.hypot(eye.x+19,eye.z-141)<340&&eye.y-height(eye.x,eye.z)<170){
+    attempted=true
+    prepare().catch(()=>{}) // Optional traffic asset. Boarding can retry.
+   }
+   return
+  }
+  if(driving||pending){model.visible=false;return}
+  const bus=trip.bus
+  const yieldToWalker=walking&&inBusPath(bus,eye.x,eye.z,.65+bus.speed*.68)
+  if(!yieldToWalker)trip.advance(dt,clock)
+  if(Math.hypot(bus.x-eye.x,bus.z-eye.z)>550||eye.y-height(eye.x,eye.z)>310){
+   model.visible=false
+   if(bus.state==='end')trip.stop(0)
+  }else show(bus,evening)
+ }
+ function update(dt,clock,cam,evening){
+  const p=trip.advance(dt,clock)
+  if(request&&p.state!=='road'&&p.doors>.85){getOff();return}
+  show(p,evening)
   const yaw=p.yaw+orbit
   if(interior){
    cam.position.set(-.095,1.91,-2.32).applyQuaternion(model.quaternion).add(model.position)
@@ -166,7 +196,8 @@ export function busService(scene,loader,height,blocked,drop,loadJSON){
   $('bus-exit').setAttribute('aria-pressed',String(request))
   return {alt:cam.position.y-height(cam.position.x,cam.position.z),yaw:cam.rotation.y}
  }
- return {start,leave,update,index:resolve,
+ return {start,leave,update,street,index:resolve,
+  blocks:(x,z)=>model?.visible&&inBusPath(trip.bus,x,z),
   get active(){return active},get pending(){return pending},get pace(){return active?freeze?0:rate:1},
   get inside(){return interior},get vehicle(){return trip?.bus},
   rotate(dx,dy){orbit-=dx*.006;pitch=clamp(pitch+dy*(interior?-.004:.004),interior?-1.1:-.03,1.25)},

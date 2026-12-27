@@ -61,7 +61,7 @@ test('doors interlock, every platform is served, signals release and the final s
  assert.equal(trip.bus.s,line.stops[2].s)
 })
 
-import {alight,placeBus} from '../bus.js'
+import {alight,placeBus,inBusPath} from '../bus.js'
 import {Texture} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -103,4 +103,16 @@ test('exported bus wheels, doors, slope and stop lights use the actual scene gra
  for(const door of ['front','rear'])assert.ok(gap(door)<.68)
  placeBus(scene,{...pose,doors:1},height)
  for(const door of ['front','rear'])assert.ok(gap(door)>1.7)
+})
+
+test('pedestrians on the sidewalk can walk while the bus yields to someone in the lane',()=>{
+ for(const stop of line.stops){
+  const bus=line.pose(stop.s),c=Math.cos(bus.yaw),s=Math.sin(bus.yaw)
+  assert.ok(!inBusPath(bus,stop.x,stop.z,8))
+  assert.ok(inBusPath(bus,bus.x,bus.z))
+  assert.ok(!inBusPath(bus,bus.x+8*s,bus.z+8*c,8))
+  const front=[bus.x-8*s,bus.z-8*c]
+  assert.ok(!inBusPath(bus,...front))
+  assert.ok(inBusPath(bus,...front,8))
+ }
 })

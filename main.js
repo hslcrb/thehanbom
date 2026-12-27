@@ -390,11 +390,12 @@ async function start(){
   stick.firstElementChild.style.transform='translate('+joy.x*34+'px,'+joy.y*34+'px)'
  }
  stick.onlostpointercapture=()=>{joy.set(0,0);stick.firstElementChild.style.transform=''}
+ const walkBlocked=(x,z)=>blocked(x,z)||bus.blocks(x,z)
  function move(side,fwd){
   if(!side&&!fwd)return
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)
   const z=clamp(p.z-side*Math.sin(yaw)-fwd*Math.cos(yaw),-10230,10230)
-  if(walking){[p.x,p.z]=step(p.x,p.z,x-p.x,z-p.z,blocked)}
+  if(walking){[p.x,p.z]=step(p.x,p.z,x-p.x,z-p.z,walkBlocked)}
   else{p.x=x;p.z=z}
  }
  canvas.onwheel=e=>{
@@ -454,6 +455,7 @@ async function start(){
   sun.target.position.set(tx,height(tx,tz),tz)
   sun.position.copy(sun.target.position).add(direction)
   if(alt<300)roads.update(p)
+  if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending)
   signals(p,elapsed)
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
