@@ -11,12 +11,12 @@ const bundles = {
     ...models(['Hanbom','Bus88','Palace','Paldalmun','Station']),
     'tools/render_scene.py', 'tools/evening.py', 'tools/fit_southwest.py', 'southwest-camera.json', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_stage.py', 'tools/stage_profile.py', 'stage-camera.json', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','bus','streets','trees','water'])
+    ...docs(['night','night-drive','night-station','night-windows','frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','bus','streets','trees','water'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Stadium','Vehicle']),
     'tools/render_scene.py', 'tools/evening.py',
-    ...docs(['streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','stadium','vehicle','gwonseon','tracks','parcels','facade','traffic','farmland','corner'])
+    ...docs(['night','night-stadium','night-water','streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','stadium','vehicle','gwonseon','tracks','parcels','facade','traffic','farmland','corner'])
   ],
   'suwon-guide': [
     'README.md', 'DEVLOG.md',

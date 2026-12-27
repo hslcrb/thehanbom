@@ -5,6 +5,10 @@ import {photos} from '../photos.js'
 
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
+ ['수원 야경과 문화유산 조명','night-gate','paldalmun paldal-north bongsudang sinpungnu school-stop','night night-windows',true],
+ ['정다운 다리와 호수 야경','night-water','jeongdaun boardwalk manseok','night-water',true],
+ ['야간 경기의 지붕과 그라운드','night-stadium','bigbird pitch','night-stadium',true],
+ ['수원역 광장과 야간 주행','night-station','station-plaza station station-hall','night-station night-drive',true],
  ['한봄고 교문과 진입로','entrance','entrance portal gate-sign','gatehouse'],
  ['자전거 보관대와 횡단보도','cycle','cycle rack signal crossing southwest cafe','frontage parked'],
  ['본관 시계와 현관','field','field assembly clock','portico bays'],
@@ -36,6 +40,10 @@ const sections=[
  ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
 ]
 const notes={
+ 'night-gate':'팔달문 돌벽과 단청, 화성행궁 격자문에 비치는 조명을 비교했습니다. 한봄고의 점등 상태와 도시의 창 불빛은 추정했습니다.',
+ 'night-water':'신대호수 정다운 다리를 따라 구형 조명과 수면에 비친 불빛을 살펴보세요. 조명 간격과 수위는 추정했습니다.',
+ 'night-stadium':'수원월드컵경기장의 푸른 지붕과 입구 위 따뜻한 조명을 비교했습니다. 야간 경기가 열렸을 때의 예시입니다.',
+ 'night-station':'수원역 광장에서 역명과 대합실 입구를 확인해 보세요. 버스와 승용차의 야간 주행도 체험할 수 있습니다.',
  cycle:'교문 옆 작은 지붕과 바퀴 고정대, 그 너머의 승강장을 구분했습니다. 건너편에서는 편의점 옆 횡단보도와 카페, 주차 차량을 살펴보세요. 차종과 보관대 크기는 추정했습니다.',
  bus:'수원역 방면 88번의 지붕과 창, 문을 비교했습니다. 16개 정류장 순서는 경기버스정보 자료를 따랐고 차로와 시간은 추정했습니다.',
  drive:'수원 골목의 차선과 보도, 승용차의 비례를 참고했습니다. 운전할 수 있는 승용차의 외관과 번호판은 창작했습니다.',
@@ -51,12 +59,12 @@ const repo='https://github.com/hslcrb/thehanbom/blob/main/'
 const home='https://twin.thehanbom.rhee.life/'
 const dir='dist/references'
 mkdirSync(dir,{recursive:true})
-const cards=sections.map(([title,image,slugs,files],i)=>{
+const cards=sections.map(([title,image,slugs,files,evening=false],i)=>{
  const entries=new Map()
  const slug=slugs.split(' ')[0]
  // A group has one lead photograph but several in-game viewpoints.
- const aliases=slugs.split(' ').filter(id=>photos[id]).map(id=>photos[id][0]+' '+photos[id][2]).join(' ')
- const text=notes[files]??notes[slug]??photos[slug][2]
+ const aliases=(evening?'야경 야간 밤 조명 20:30 ':'')+slugs.split(' ').filter(id=>photos[id]).map(id=>photos[id][0]+' '+photos[id][2]).join(' ')
+ const text=notes[image]??notes[files]??notes[slug]??photos[slug][2]
  const insert=(url,label)=>{
   const u=new URL(url)
   if(!hosts.has(u.hostname)||!['https:','http:'].includes(u.protocol))return
@@ -84,7 +92,7 @@ const cards=sections.map(([title,image,slugs,files],i)=>{
   const by=u.host==='blog.naver.com'?u.pathname.split('/')[1]:u.host.replace(/^www\./,'')
   return '<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><span>'+escape(label)+'</span><small>'+escape(by)+' ↗</small></a></li>'
  }).join('')
- return '<article id="'+image+'" data-places="'+escape(aliases)+'"><a class="image" href="'+home+'#'+slug+'"><img loading="'+(i<2?'eager':'lazy')+'" alt="'+title+' 게임 화면" src="'+image+'.jpg"><span>3D 탐방 ↗</span></a>'+
+ return '<article id="'+image+'" data-places="'+escape(aliases)+'"><a class="image" href="'+home+(evening?'?time=20:30':'')+'#'+slug+'"><img loading="'+(i<2?'eager':'lazy')+'" alt="'+title+' 게임 화면" src="'+image+'.jpg"><span>'+(evening?'20시 30분 야경':'3D 탐방')+' ↗</span></a>'+
   '<div class="info"><h2>'+title+'</h2><p>'+escape(text)+'</p><a class="doc" href="'+repo+doc+'" target="_blank" rel="noopener noreferrer">제작 과정과 한계 ↗</a>'+
   '<details><summary>원문 '+entries.size+'건</summary><ul>'+links+'</ul></details></div></article>'
 }).join('\n')

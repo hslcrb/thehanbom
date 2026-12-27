@@ -115,6 +115,8 @@
 #sun-time{font-size:17px;color:#cef791}
 #minute{width:100%;accent-color:#cef791;cursor:pointer;margin:12px 0}
 #daylight button{font-size:12px;padding:6px 0;flex:1;white-space:nowrap}
+#night-view{margin-top:10px;width:100%;font-size:13px;min-height:36px;background:#ffffff13;color:#fff;border:1px solid #fff3;border-radius:11px}
+#night-view option{color:white;background:#132f30}
 #daylight button[aria-pressed=true]{background:#cef791;color:#142722}
 @media(max-width:750px),(max-height:550px){#daylight{top:60px}}
 

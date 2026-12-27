@@ -40,7 +40,7 @@ export function twilight(altitude){
  }
 }
 
-export function sunlightPanel(update){
+export function sunlightPanel(update,visit){
  const panel=document.querySelector('#daylight')
  const slider=document.querySelector('#minute')
  const light=document.querySelector('#light')
@@ -80,6 +80,16 @@ export function sunlightPanel(update){
   degrees.textContent='태양 고도 '+sun.altitude.toFixed(1)+'°'
   slider.setAttribute('aria-valuetext',display)
   update(minute,sun)
+ }
+ const tour=panel.querySelector('#night-view')
+ tour.onchange=()=>{
+  const slug=tour.value
+  if(!slug)return
+  tour.value=''
+  if(Number(slider.value)<1200)set(1230)
+  visit(slug)
+  hide()
+  light.focus({preventScroll:true})
  }
  slider.oninput=()=>{set(Number(slider.value));preview()}
  light.onclick=()=>{set(Number(slider.value)>=1080?870:1150);preview()}

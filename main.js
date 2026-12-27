@@ -1,3 +1,7 @@
+import {stadiumLights} from './night-stadium.js'
+import {stationLights} from './night-station.js'
+import {monumentLights} from './floodlights.js'
+import {lamplight} from './lamplight.js'
 import {schoolShade} from './occlusion.js'
 import {streetside,streetsideClear,streetsideBlocked,streetsideWalkBlocked} from './streetside.js'
 import {golf,golfClear,golfBlocked} from './golf.js'
@@ -124,7 +128,7 @@ async function start(){
   hemi.groundColor.copy(dayGround).lerp(groundLight,blue)
   hemi.intensity=(.84-.22*glow+(low?.47:0))*(1-.52*blue-.19*dark)
  }
- sunlightPanel(lighting)
+ sunlightPanel(lighting,slug=>jump(spots.findIndex(s=>s[1]===slug)))
  // Load the detailed venues as they approach the camera. Flight between
  // destinations reuses the same decoded scenes.
  const buildings=[]
@@ -149,7 +153,11 @@ async function start(){
    if(!venue.state){
     venue.state='loading'
     loader.loadAsync('/'+venue.file+'.glb').then(model=>{
-     place(model,venue.site);venue.state='loaded'
+     place(model,venue.site)
+     if(venue.file==='station')stationLights(model.scene,scene.userData.night)
+     else if(venue.file==='stadium')stadiumLights(model.scene,scene.userData.night)
+     else monumentLights(model.scene,venue.file,scene.userData.night)
+     venue.state='loaded'
     }).catch(e=>{venue.state='error';console.error(e)})
    }
    pending ||= venue.state==='loading'
@@ -173,6 +181,8 @@ async function start(){
     schoolWindows(scene,o.material,low)
     if(o.material.name==='Grass')roads.turf(o.material)
     if(group===campusScene)shade(o.material)
+    if(['Interlock','Tactile','Livery','Cabinet','Rack','GateSteel','PierGrey','PierPale','Ivory','Brick','GateBrick','Stainless','Pavers'].includes(o.material.name))
+     lamps.apply(o.material)
    }
    if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
   })
@@ -180,12 +190,14 @@ async function start(){
  }
  const parcels=parcelAtlas()
  const roads=streets(parcels)
+ const viaduct=streetside(scene,height,low)
+ const lamps=lamplight(scene,height,viaduct)
  place(model,school)
- buildings.push(streetside(scene,height,low),corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
+ buildings.push(viaduct,corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
  const updateParking=parking(model.scene,low)
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
- terrain(scene,height,roads.shader,prefix)
+ terrain(scene,height,s=>{roads.shader(s);lamps.shader(s)},prefix)
  Promise.all([fetchAsset('/outskirts.bin').then(r=>r.arrayBuffer()),texture.loadAsync('/outskirts.webp')])
   .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
   .catch(e=>console.warn('Regional terrain unavailable',e))
@@ -241,7 +253,7 @@ async function start(){
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,5,34,46,37,38,39]]]
+ const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -505,6 +517,7 @@ async function start(){
   if(alt<720)parcels.update(p,moment[1])
   if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending)
   cars.update(p,stepTime,elapsed,evening,walking,bus.vehicle,auto.active||auto.pending||bus.active||bus.pending)
+  lamps.update(p)
   signals(p,elapsed)
   updateParking(p)
   updateRail(p)

@@ -47,7 +47,7 @@ export const spots=[
  ['교문','entrance',campusView(55.5,70.96,1.73,0,.075),null,54],
  ['경기장 잔디 구장','pitch',[stadium.x,stadium.z,1.73,1.49,.09]],
  ['신대호수','sindae',[9150,-2600,56,-.2,-.26],[9190,-2850]],
- ['원천호수 산책로','boardwalk',[8153,-1818,1.73,.63,-.08]],
+ ['원천호수 산책로','boardwalk',[8128,-1845,1.73,.49,-.09]],
  ['신풍루','sinpungnu',[3960,-2427,1.73,1.51,.13]],
  ['수원역 광장','station-plaza',stationWalkView],
  ['수원역 대합실','station-hall',stationHallView],
@@ -91,7 +91,10 @@ export const spots=[
  ['편의점 동쪽 횡단보도','signal',campusView(85.29,80.6,1.73,.203,.134),null,59],
  ['보관대 안쪽','rack',campusView(45.79,66.62,1.73,.534,-.264),null,57],
  ['삼거리 위에서 본 한봄고','southwest',campusView(...southwest.pose),null,southwest.pose[5],700/455],
- ['카페 동쪽 출입구','cafe',campusView(95.12,32.65,1.73,2.382,.22),null,62]
+ ['카페 동쪽 출입구','cafe',campusView(95.12,32.65,1.73,2.382,.22),null,62],
+ ['정다운 다리','jeongdaun',[9040,-3095,8,-.55,-.38]],
+ ['봉수당 앞마당','bongsudang',[3842,-2434.15,1.73,1.51,.075],null,50],
+ ['팔달문 북쪽','paldal-north',[4140,-1992,5.7,-2.934,.084],null,52]
 ]
 
 export function replaced([h,x,z]){
