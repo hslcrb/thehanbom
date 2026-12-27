@@ -5,6 +5,7 @@ import {photos} from '../photos.js'
 
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
+ ['한봄고 체육관과 배구 서브 연습','volleyball','gym','gym'],
  ['수원 야경과 문화유산 조명','night-gate','paldalmun paldal-north bongsudang sinpungnu school-stop','night night-windows',true],
  ['정다운 다리와 호수 야경','night-water','jeongdaun boardwalk manseok','night-water',true],
  ['야간 경기의 지붕과 그라운드','night-stadium','bigbird pitch','night-stadium',true],
@@ -40,6 +41,7 @@ const sections=[
  ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
 ]
 const notes={
+ volleyball:'주 전광판의 화면 크기와 무대로 사진 구도를 맞췄습니다. 교내 대회와 훈련 장면의 네트와 바닥을 살펴보세요. 창 수와 조명은 추정했습니다.',
  'night-gate':'팔달문 돌벽과 단청, 화성행궁 격자문에 비치는 조명을 비교했습니다. 한봄고의 점등 상태와 도시의 창 불빛은 추정했습니다.',
  'night-water':'신대호수 정다운 다리를 따라 구형 조명과 수면에 비친 불빛을 살펴보세요. 조명 간격과 수위는 추정했습니다.',
  'night-stadium':'수원월드컵경기장의 푸른 지붕과 입구 위 따뜻한 조명을 비교했습니다. 야간 경기가 열렸을 때의 예시입니다.',
@@ -51,7 +53,7 @@ const notes={
  parcels:'주차장의 포장과 농지, 운동장 경계를 비교했습니다. 지도에 표면 정보가 부족한 주차장에는 아스팔트를 적용했습니다.'
 }
 const sources=new Set(),viewpoints=new Set()
-const hosts=new Set(['blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
+const hosts=new Set(['www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
  'www.suwonilbo.kr','www.kyeonggi.com','cnbnews.com','news-s.kr','www.joongboo.com','www.kyeongin.com',
  'www.m-i.kr','www.kns.tv','commons.wikimedia.org','brunch.co.kr'])
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -92,7 +94,8 @@ const cards=sections.map(([title,image,slugs,files,evening=false],i)=>{
   const by=u.host==='blog.naver.com'?u.pathname.split('/')[1]:u.host.replace(/^www\./,'')
   return '<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><span>'+escape(label)+'</span><small>'+escape(by)+' ↗</small></a></li>'
  }).join('')
- return '<article id="'+image+'" data-places="'+escape(aliases)+'"><a class="image" href="'+home+(evening?'?time=20:30':'')+'#'+slug+'"><img loading="'+(i<2?'eager':'lazy')+'" alt="'+title+' 게임 화면" src="'+image+'.jpg"><span>'+(evening?'20시 30분 야경':'3D 탐방')+' ↗</span></a>'+
+ const visit=image==='volleyball'?home+'gym/':home+(evening?'?time=20:30':'')+'#'+slug
+ return '<article id="'+image+'" data-places="'+escape(aliases)+'"><a class="image" href="'+visit+'"><img loading="'+(i<2?'eager':'lazy')+'" alt="'+title+' 게임 화면" src="'+image+'.jpg"><span>'+(evening?'20시 30분 야경':'3D 탐방')+' ↗</span></a>'+
   '<div class="info"><h2>'+title+'</h2><p>'+escape(text)+'</p><a class="doc" href="'+repo+doc+'" target="_blank" rel="noopener noreferrer">제작 과정과 한계 ↗</a>'+
   '<details><summary>원문 '+entries.size+'건</summary><ul>'+links+'</ul></details></div></article>'
 }).join('\n')

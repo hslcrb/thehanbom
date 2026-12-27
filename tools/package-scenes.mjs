@@ -18,6 +18,11 @@ const bundles = {
     'tools/render_scene.py', 'tools/evening.py',
     ...docs(['night','night-stadium','night-water','streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','stadium','vehicle','gwonseon','tracks','parcels','facade','traffic','farmland','corner'])
   ],
+  'gym-blender': [
+    ...models(['Gym']), 'tools/gym.py', 'tools/fit_aerial.py', 'tools/fit_gym.py',
+    'gym-camera.json', 'tools/school_profile.py', 'school-profile.json', 'docs/gym.md', 'docs/views/volleyball.jpg',
+    'docs/views/volleyball-stage.jpg', 'serve.js'
+  ],
   'suwon-guide': [
     'README.md', 'DEVLOG.md',
     ...published('docs',/^[a-z0-9-]+\.md$/),

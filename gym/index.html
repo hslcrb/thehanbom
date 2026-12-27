@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<title>한봄고 체육관 · 배구 서브 연습</title>
+</head>
+<body>
+<canvas id="court" aria-label="한봄고등학교 체육관 3D 코트"></canvas>
+<header>
+ <a id="school" href="/#gym">‹ 학교로</a>
+ <nav aria-label="체육관 보기">
+  <button id="serve" aria-pressed="true">서브 연습</button>
+  <button id="walk" aria-pressed="false">걷기</button>
+  <button id="view" aria-pressed="false">조망</button>
+ </nav>
+ <div class="tools">
+  <button id="audio" aria-label="효과음" title="효과음" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6m0-6-5 6"/><path d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+  <button id="help" aria-label="조작법 및 사진 출처">?</button>
+ </div>
+</header>
+<div id="board">
+ <section>
+  <div class="caption">한봄고 체육관 <span>· 3D 재구성</span></div>
+  <h1 id="goal">서브 연습</h1>
+  <div id="record">시도 0　인 0　적중 0</div>
+ </section>
+ <div id="mini" aria-hidden="true"><i></i><b></b></div>
+</div>
+<div id="play">
+ <div id="result" role="status" hidden><strong></strong><span></span></div>
+ <div id="console">
+  <div id="panel">
+   <div class="controls">
+    <button id="assist" aria-pressed="false" title="현재 표적에 맞춰 각도와 세기 설정 (A)">자동 조준</button>
+    <button id="predict" aria-pressed="true" title="예상 경로 켜기 또는 끄기 (V)">궤적</button>
+    <button id="reset" title="공 다시 놓기 (R)">다시</button>
+   </div>
+   <div id="readout">화면을 드래그해 조준</div>
+   <div class="power">
+    <label for="speed">세기</label>
+    <input id="speed" type="range" min="8" max="26" step=".01">
+    <output for="speed" id="kmh"></output>
+   </div>
+  </div>
+  <button id="hit"><span>서브</span><small>SPACE</small></button>
+ </div>
+</div>
+<div id="explore" hidden>
+ <p id="directions">W A S D로 이동 · 드래그로 시선 조절</p>
+ <div id="stick"><i></i></div>
+ <div id="presets">
+  <button data-place="end">엔드라인</button>
+  <button data-place="side">옆선</button>
+  <button data-place="stage">무대</button>
+  <button data-place="gallery">관람석</button>
+ </div>
+</div>
+<dialog id="guide">
+ <form method="dialog"><button>닫기 ×</button></form>
+ <h2>한봄고 체육관</h2>
+ <p>먼저 <b>서브</b>를 눌러 보세요. 바닥의 원 안에 공을 떨어뜨리면 적중입니다. 여섯 구역을 번갈아 연습합니다.</p>
+ <p>화면을 드래그하거나 방향키로 좌우와 높이를 바꾸고, 슬라이더로 속도를 조절하세요. 스페이스로 서브하고 R로 공을 다시 놓습니다. 자동 조준(A)은 현재 표적에 맞춰 주고 궤적(V)은 예상 경로를 표시합니다.</p>
+ <p>걷기에서는 왼쪽 조이스틱이나 WASD로 이동합니다. 조망에서는 시점을 고르고 드래그로 주위를 둘러보세요.</p>
+ <h3>사진과 다른 부분</h3>
+ <p>훈련 사진과 설치업체의 전광판 사양을 토대로 만든 연습 공간입니다. 창과 객석의 수, 무대의 깊이와 조명은 추정했습니다. 화면 풍경은 창작했습니다. 9 × 18 m 코트와 여자 일반 규격 2.24 m 네트로 설정했습니다. 실제 학교의 네트 높이는 확인되지 않았습니다.</p>
+ <p><a href="/references/#volleyball" target="_blank" rel="noopener">사진 출처와 제작기 ↗</a> · <a href="/references/compare/#stage" target="_blank" rel="noopener">무대 사진 대조 ↗</a> · <a href="/downloads/gym-blender.zip" download>Blender 원본 ↓</a></p>
+ <button id="clear">연습 기록 초기화</button>
+</dialog>
+<div id="loading" role="status">한봄고 체육관을 여는 중…</div>
+<script type="module" src="./play.js"></script>
+</body>
+</html>
