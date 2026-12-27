@@ -39,7 +39,7 @@
 ## 어디까지 추정했나
 
 - **정류장 위치**는 경기버스정보 [정류소 자료](https://www.gbis.go.kr/service/adm/banner/download.action?cmd=download&fName=GGD_StationInfo_M.xls)의 `STATION_ID`를 노선 자료와 대조해 확인했다. 화면에서는 승강장과 문이 마주 보도록 14곳에 [지도에서 배치한 정류장 표지](crossings.md)의 좌표를 사용했다. 표지 자료에 없는 02831과 02133은 경기버스정보의 경도·위도(`X`, `Y`)를 월드의 미터 좌표로 옮겼다. 예를 들어 한봄고 02084의 화면 속 표지는 경기버스정보 좌표에서 약 15m 떨어져 있다. 실제 정차 위치도 화면과 다를 수 있다.
-- **주행 경로**는 승강장이 오른쪽에 오도록 도로를 고르고 일방통행 방향을 따라 연결했다. [경로 파일](../bus-route.json)의 도로 구간 28개를 [주행 코드](../bus-line.js)에서 읽고 도로 폭을 바탕으로 차로 위치와 회전 곡선을 추정한다. 실제 차량의 GPS 주행 기록은 사용하지 않았다. 도로와 표지의 지도 원본은 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)이며 파생 지도 자료는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)에 따라 제공한다.
+- **주행 경로**는 승강장이 오른쪽에 오도록 도로를 고르고 일방통행 방향을 따라 연결했다. [경로 파일](../bus-route.json)의 도로 구간 28개를 [주행 코드](../bus-line.js)에서 읽고 도로 폭을 바탕으로 차로 위치와 회전 곡선을 추정한다. 정차 전후 37m 안에서는 굽은 교차로가 없고 차도 폭이 충분한 경우에만 연석 쪽으로 최대 1.28m 접근한다. 출입문과 표지 사이가 실제보다 넓은 곳이 있다. 실제 차량의 GPS 주행 기록은 사용하지 않았다. 도로와 표지의 지도 원본은 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)이며 파생 지도 자료는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)에 따라 제공한다.
 - **운행 시간**은 모의 주행에 맞췄다. 하차 요청과 관계없이 모든 정류장에서 약 6초씩 정차하며 마지막에는 문을 열고 기다린다. 굽은 길에서 감속하고 진행 방향의 [모의 신호](crossings.md#화면-속-신호-주기)에 반응한다. 실제 배차, 교통량, 신호 운영표와 연동하지 않는다. 실제 이용 시에는 경기버스정보에서 노선과 도착 시간을 다시 확인해야 한다.
 
 ## 차량 사진과 모델

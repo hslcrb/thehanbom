@@ -25,7 +25,7 @@ export function buildLine(paths,metadata){
    if(!l)continue
    const dx=(a-x)/l,dz=(b-z)/l
    const lane=dir?-p[0]/2-2.25:Math.min(3.12,-p[0]*.235)
-   legs.push({x,z,a,b,l,dx,dz,lane,id})
+   legs.push({x,z,a,b,l,dx,dz,lane,id,halfWidth:-p[0]/2})
   }
  }
  // Position joints at the intersection of the two offset lane lines.
@@ -79,10 +79,25 @@ export function buildLine(paths,metadata){
   const p=segments[lo],t=s-p.s
   return {x:p.x+p.dx*t,z:p.z+p.dz*t}
  }
+ // Ease the vehicle toward the curb on the approach and release it back
+ // into the travel lane. A platform marker may be far across a sidewalk.
+ // Use the road edge for clearance, independently of that marker.
+ function position(s){
+  const p=sample(s)
+  for(const stop of stops){
+   const d=Math.abs(s-stop.s)
+   if(d>=37)continue
+   const t=clamp((37-d)/30,0,1),blend=t*t*(3-2*t)
+   p.x+=stop.shiftX*blend
+   p.z+=stop.shiftZ*blend
+   break
+  }
+  return p
+ }
  function pose(s){
   // Front/rear axle heading smooths the joints. Positive yaw turns left.
-  const f=sample(s+2.7),r=sample(s-2.7)
-  return {...sample(s),yaw:Math.atan2(r.x-f.x,r.z-f.z)}
+  const f=position(s+2.7),r=position(s-2.7)
+  return {...position(s),yaw:Math.atan2(r.x-f.x,r.z-f.z)}
  }
  function nearest(x,z){
   let result,best=Infinity
@@ -93,17 +108,29 @@ export function buildLine(paths,metadata){
   }
   return result
  }
- const stops=platforms.map(p=>{
-  const {s,d}=nearest(p.x,p.z)
-  if(d>17)throw Error('Stop off route '+p.id)
-  return {...p,s:s-4.32}
- })
- for(let i=1;i<stops.length;i++)if(stops[i].s<=stops[i-1].s)throw Error('Out of sequence '+stops[i].id)
  const bends=junctions.slice(1).flatMap(([x,z],i)=>{
   const a=legs[i],b=legs[i+1]
   if(a.dx*b.dx+a.dz*b.dz>.935)return []
   return [nearest(x,z).s]
  })
+ const stops=platforms.map(p=>{
+  const {s,d}=nearest(p.x,p.z)
+  if(d>17)throw Error('Stop off route '+p.id)
+  const at=sample(s)
+  let road,best=Infinity
+  for(const r of legs){
+   const u=clamp((p.x-r.x)*r.dx+(p.z-r.z)*r.dz,0,r.l)
+   const dist=length(p.x-r.x-u*r.dx,p.z-r.z-u*r.dz)
+   if(dist<best){road=r;best=dist}
+  }
+  const {x,z,dx,dz,halfWidth}=road
+  const lane=(at.z-z)*dx-(at.x-x)*dz
+  // Stay centred where a bend is tighter than the approach distance.
+  const sharp=bends.some(corner=>Math.abs(corner-(s-4.32))<37)
+  const shift=sharp?0:clamp(Math.min(halfWidth-1.72-lane,d-2.14),0,1.28)
+  return {...p,s:s-4.32,shiftX:-dz*shift,shiftZ:dx*shift}
+ })
+ for(let i=1;i<stops.length;i++)if(stops[i].s<=stops[i-1].s)throw Error('Out of sequence '+stops[i].id)
  return {stops,legs,bends,nearest,pose,length:distance}
 }
 

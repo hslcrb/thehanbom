@@ -16,6 +16,9 @@ const line=buildLine(data,meta)
 
 test('GBIS 88 runs in station order and its door faces each platform',()=>{
  assert.deepEqual(line.stops.map(s=>s.id),['02949','02072','02084','02831','02097','02301','02104','02114','02125','02126','02133','02275','02148','02279','03015','03196'])
+ const school=line.stops[2]
+ assert.ok(Math.hypot(school.shiftX,school.shiftZ)>1)
+ assert.equal(Math.hypot(line.stops[1].shiftX,line.stops[1].shiftZ),0)
  const length=line.stops.at(-1).s-line.stops[0].s
  assert.ok(length>6600&&length<6700)
  for(const {id,s,x,z} of line.stops){
