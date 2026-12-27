@@ -12,7 +12,7 @@ export function atlas(jump,move){
   const [x,z]=position(...pin)
   const button=document.createElement('button')
   button.className='pin'
-  const [left,top]=anchors[i]
+  const [left,top]=anchors[i]??[x/16,z/16]
   button.style.left=left+'%';button.style.top=top+'%'
   const svg=$('#frame svg')
   const line=document.createElementNS(svg.namespaceURI,'path')
