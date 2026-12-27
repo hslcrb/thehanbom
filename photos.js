@@ -40,6 +40,8 @@ export const photos={
  entrance:['한봄고 교문',blog('9999toeic','223007224924'),'돌기둥 안쪽 홈에 접이식 철문이 들어갑니다. 동관 옆 진입로까지 걸어갈 수 있습니다. 폭과 높이는 추정값입니다.'],
  portal:['교문과 상가 정면',blog('morning_ginger','223145465371'),'글 마지막의 교문과 상가가 나란히 보이는 사진입니다. 양쪽 표찰과 돌기둥, 현수막 지주 등 14곳으로 시점을 맞췄습니다.'],
  'gate-sign':['한봄고등학교 표찰',blog('wantoberich','222427766927'),'흰색과 회색 석판 위에 녹색 표찰과 금색 한글을 올렸습니다. 글씨체와 석재 무늬는 재구성했습니다.'],
+ fence:['동관 통로에서 본 농구장',blog('amicusmin','223635970686'),'초록 펜스 기둥 7개의 위아래 끝으로 시점을 맞췄습니다. 앞쪽 코트 모서리와 이동식 골대는 원본과 차이가 큽니다.'],
+ tiles:['본관 쪽 농구 연습 코트',blog('9999toeic','223007224924'),'사진 왼쪽의 펜스에 연결된 골대와 그 뒤에 있는 이동식 골대를 살펴보세요. 코트의 폭과 선 위치는 추정치입니다.'],
  court:['농구장 옆 보행로',blog('amicusmin','223635970686'),'녹색 펜스와 보행로 사이의 간격, 파란 코트와 본관의 위치를 비교할 수 있습니다.'],
  gym:['체육관과 농구장',blog('morning_ginger','223145465371'),'상부 유리블록과 밝은 민트색 패널을 참고했습니다. 별동에 가린 창의 수는 추정했습니다. 배구를 누르면 체육관 안으로 들어갑니다.'],
  station:['수원역과 AK플라자 전경',news('421','0001765204'),'유리 외벽의 곡선과 상가의 위치를 확인할 수 있습니다. 사진 촬영 뒤 일부 시설이 바뀌었습니다.'],
@@ -86,8 +88,9 @@ export function referencePanel(spots,jump){
   const shade=['south','shade','deck'].includes(list.value)
   const southwest=['crossing','southwest'].includes(list.value)
   const indoor=list.value==='gym'
-  compare.parentElement.hidden=!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
-  compare.href='/references/compare/#'+(indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
+  const court=['court','court-floor','tiles','fence'].includes(list.value)
+  compare.parentElement.hidden=!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
+  compare.href='/references/compare/#'+(court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail

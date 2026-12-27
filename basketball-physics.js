@@ -144,7 +144,7 @@ function fixture(b){
   const post=i<0 ? 10.9 : 18+4*i
   const r=i>=0&&i<8&&b.y<1.803 ? .098 : .067
   if(bar(b,33,.054,post,33,4.665,post,r)||
-     push(b,33,clamp(b.y,.113,4.62),clamp(b.z,10.9,50),radius+.0042,.26,.45))return 'fence'
+     push(b,33,clamp(b.y,.113,4.62),clamp(b.z,10.9,52.5),radius+.0042,.26,.45))return 'fence'
  }
  if(b.y>4.22)return null
  for(const frame of frames){

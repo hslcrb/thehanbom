@@ -6,6 +6,8 @@ import {photos} from '../photos.js'
 import assembly from '../assembly-camera.json' with {type:'json'}
 import front from '../front-camera.json' with {type:'json'}
 import gate from '../gate-camera.json' with {type:'json'}
+import fence from '../fence-camera.json' with {type:'json'}
+import tiles from '../tiles-camera.json' with {type:'json'}
 import stage from '../stage-camera.json' with {type:'json'}
 import southwest from '../southwest-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
@@ -44,6 +46,14 @@ frames.push(['stage',1170,878,gym,[
  image:'volleyball-stage',visit:'/gym/#stage',
  url:'http://www.dbdt.co.kr/bbs/board.php?bo_table=product&wr_id=151'
 }])
+frames.push(['fence',1200,676,fence,
+ Array.from({length:7},(_,i)=>['기둥 '+(i+1)+' 상단','기둥 '+(i+1)+' 하단']).flat(),
+ ['북쪽 림','본관 시계','남쪽 림','코트 남동쪽 흰 선 모서리']])
+frames.push(['tiles',900,506,tiles,[
+ '타일 북동쪽','타일 북서쪽','흰 선 북동쪽','흰 선 북서쪽','완충선 시작','완충선 끝',
+ '자유투 선 북쪽','자유투 선 남쪽','적갈색 띠 북동쪽','이동식 받침 하단','북쪽 림',
+ '백보드 오른쪽 위','백보드 왼쪽 위','백보드 오른쪽 아래','백보드 왼쪽 아래'
+],['그늘막 앞 아치 정점','동쪽 연습대 림']])
 const indoor=frames.find(([slug])=>slug==='stage')
 frames.push(['floor',1170,878,gym.court,[...indoor[4],...indoor[5]],
  ['엔드라인 왼쪽 끝','엔드라인 오른쪽 끝'],{

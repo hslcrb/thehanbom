@@ -9,7 +9,7 @@ function exposed(x,z){
  if(x<=-47.25||x>=33.44||z<=12.55||z>=55.36)return false
  if(x>16&&x<32&&z<49.25)return false // tandem courts, including the northern extension
  if(Math.abs(x-24)<.72&&Math.abs(z-34)<15.42)return false // wheeled hoops
- if(Math.abs(x-33)<.18&&z<50.15)return false // high net
+ if(Math.abs(x-33)<.18&&z<52.65)return false // high net
  if(z>48.7&&Math.abs(x)<6.53)return false // stage, seats and arch foundations
  if(z>54.65&&Math.abs(x-Math.round(x/12)*12)<1.34)return false
  if(x< -40.35&&z>40.6||x< -45.28&&z>37.72)return false // west annex

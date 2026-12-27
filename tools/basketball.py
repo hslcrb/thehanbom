@@ -191,21 +191,21 @@ def court(box, rod, circle, V, F, M, UV, palette):
     # All three targets share this fence, including the practice apron.
     x, top = 33, 4.62
     for h in (.113, top):
-        rod('Green', (x, 10.9, h), (x, 50, h), .042, 8)
-    for j, y in enumerate([10.9]+list(range(18,51,4))):
+        rod('Green', (x, 10.9, h), (x, 52.5, h), .042, 8)
+    for j, y in enumerate([10.9]+[16.5+4*i for i in range(10)]):
         rod('Green', (x, y, .054), (x, y, top+.045), .067, 10)
         box('Green', x, y, top+.04, .134, .134, .03)
-        if 0 < j < 9:
+        if 0 < j < 10:
             rod('GoalPad', (x, y, .083), (x, y, 1.72), .098, 10)
-        if j in (0, 4, 8):
+        if j in (0, 4, 9):
             rod('Green', (x, y+.43, .08), (x, y+.43, top), .048)
             for h in (1.58, 2.91, 4.26):
                 box('Green', x, y+.215, h, .052, .414, .049)
     # Clip each complete strand analytically instead of drawing individual cells.
     for slope in (-1.18, 1.18):
-        for k in range(-21, 217):
+        for k in range(-21, 230):
             origin = 10.9+k*.20
-            a, b = sorted(((10.9-origin)*slope, (50-origin)*slope))
+            a, b = sorted(((10.9-origin)*slope, (52.5-origin)*slope))
             low, high = max(.113, a), min(top, b)
             if high-low < .02:
                 continue

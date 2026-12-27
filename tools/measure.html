@@ -54,7 +54,7 @@ footer{border-top:1px solid #ffffff30;margin-top:26px;padding:20px 0 30px;color:
 <body>
 <nav><span>한봄　/　SUWON 3D</span><a href="/references/">사진 자료실로 돌아가기</a></nav>
 <main>
-<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a></div></div>
+<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#portal">교문 건너편</a><a href="#shade">본관 단상</a><a href="#southwest">삼거리 상공</a><a href="#fence">농구장 펜스</a><a href="#tiles">연습 코트</a><a href="#stage">체육관 무대</a><a href="#floor">배구장 끝선</a></div></div>
 <article>
 <section>
 <figure><div id="frame"><img id="render" alt=""><svg id="overlay" aria-hidden="true"></svg></div></figure>
@@ -114,7 +114,9 @@ function draw(){
  const all=[...marks,...checks]
  const img=el('render')
  img.src=slug+'.jpg'
- img.alt=slug==='floor'?'체육관 무대와 배구 코트 끝선이 함께 보이는 게임 화면':
+ img.alt=slug==='fence'?'동관 옆 보행로에서 펜스와 농구대, 본관을 바라본 게임 화면':
+  slug==='tiles'?'본관 앞 연습 코트에서 이동식 골대와 그늘막을 바라본 게임 화면':
+  slug==='floor'?'체육관 무대와 배구 코트 끝선이 함께 보이는 게임 화면':
   slug==='stage'?'한봄고 배구 코트에서 무대와 전광판 두 개를 바라본 게임 화면':
   slug==='southwest'?'삼거리 상공에서 내려다본 한봄고와 운동장 앞 도로':slug==='shade'?'본관 단상에서 본 목재 무대와 그늘막의 게임 화면':slug==='portal'?'건너편에서 본 한봄고 교문과 편의점의 게임 화면':slug!=='aerial'?'한봄고 운동장에서 본 현관과 차양의 게임 화면':'한봄고 본관과 동관을 내려다본 게임 화면'
  img.style.aspectRatio=width+'/'+height
@@ -123,7 +125,11 @@ function draw(){
  el('max').textContent=frame.max.toFixed(2)+' px'
  el('photo').href=frame.url
  el('visit').href=frame.visit
- el('hint').textContent=slug==='floor'?
+ el('hint').textContent=slug==='fence'?
+  '2023년 5월 사진에서 두 번째로 가까운 기둥부터 7개를 골랐습니다. 각 기둥의 위아래로 시점을 맞췄습니다. 별도로 비교한 남쪽 림과 코트 모서리가 각각 '+checks[2].error.toFixed(1)+'픽셀, '+checks[3].error.toFixed(1)+'픽셀 어긋납니다. 펜스 끝을 정할 때 같은 사진도 참고했습니다. 독립적인 검증은 아닙니다.':
+  slug==='tiles'?
+  '2023년 2월에는 잔디가 누렇고 본관 쪽 코트에 직각으로 놓인 백보드 두 개가 보입니다. 바닥과 이동식 골대 15곳으로 시점을 맞춘 뒤 펜스에 달린 연습대와 그늘막을 따로 비교했습니다. 모델은 여름에 가까운 색입니다.':
+  slug==='floor'?
   '같은 설치 자료에서 좀 더 멀리 물러서서 찍은 사진입니다. 무대의 13곳만으로 카메라를 맞췄습니다. 위치 계산에서 뺀 코트 끝선의 왼쪽과 오른쪽은 각각 '+checks[0].error.toFixed(2)+'픽셀, '+checks[1].error.toFixed(2)+'픽셀 어긋납니다. 아래 두 지점을 골라 비교해 보세요.':
   slug==='stage'?
   '2026년 전광판 설치 자료에 실린 사진입니다. 두 전광판과 무대의 모서리 10곳으로 시점을 맞췄습니다. 주 전광판의 화면은 가로 10.5m, 세로 4.5m입니다. 교표와 양쪽 스피커는 시점 계산에서 뺐지만 위치를 같은 사진으로 추정해 독립 검증에는 쓸 수 없습니다.':

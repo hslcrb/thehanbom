@@ -55,7 +55,7 @@ test('tufts stay off both courts, the east walk, the shelter, bench feet and goa
  const structures=[
   [16.07,31.93,10.72,49.18], // main and practice paving
   [23.35,24.65,47.62,49.34], // wheel supports
-  [32.872,33.098,10.9,50.07], // fence and padded practice supports
+  [32.872,33.098,10.9,52.57], // fence and padded practice supports
   [-6.452,6.452,48.766,54.55],[-13.25,-10.75,54.75,55.55],
   [-49.1,-40.57,40.7,54.77],[-48.62,-45.38,37.95,40.81]
  ]

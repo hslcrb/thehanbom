@@ -1,6 +1,8 @@
 import {streetsideView} from './streetside.js'
 import profile from './school-profile.json' with {type:'json'}
 import southwest from './southwest-camera.json' with {type:'json'}
+import fence from './fence-camera.json' with {type:'json'}
+import tiles from './tiles-camera.json' with {type:'json'}
 import stage from './stage-camera.json' with {type:'json'}
 import portal from './gate-camera.json' with {type:'json'}
 import assembly from './assembly-camera.json' with {type:'json'}
@@ -100,7 +102,9 @@ export const spots=[
  ['수원역 1호선 승강장','suwon-platform',suwonPlatformView,null,63],
  ['화서역','hwaseo-stop',hwaseoStopView,[1743,-2652],51],
  ['화서역 1호선 승강장','hwaseo-platform',hwaseoStopPlatformView,null,65],
- ['서호육교','seoho-bridge',seohoBridgeView,null,59]
+ ['서호육교','seoho-bridge',seohoBridgeView,null,59],
+ ['농구장 펜스','fence',campusView(...fence.pose),null,fence.pose[5],1200/676],
+ ['본관 앞 연습 코트','tiles',campusView(...tiles.pose),null,tiles.pose[5],900/506]
 ]
 
 export function replaced([h,x,z]){
@@ -263,7 +267,7 @@ export function landmarkCollision(x,z){
  annexBlocked(a,b)||gateBlocked(a,b)||
  (Math.abs(b-63.2)<.98&&Math.abs(Math.abs(a-55.5)-4.5)<.98)||
  (Math.abs(b-63.2)<.56&&a>=-55&&a<=62.22&&(a<52.93||a>58.07))||
- (Math.abs(a-33)<.33&&b>=10.9&&b<=50)||
+ (Math.abs(a-33)<.33&&b>=10.9&&b<=52.5)||
  (Math.abs(a-24)<.85&&Math.abs(Math.abs(b-34)-14.48)<1.05)
 }
 
