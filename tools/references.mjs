@@ -5,6 +5,7 @@ import {photos} from '../photos.js'
 
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
+ ['한봄고 야외 농구장과 슛 연습','basketball','tiles fence','basketball court court-surface basketball-ball hoops'],
  ['한봄고 체육관과 배구 서브 연습','volleyball','gym','gym'],
  ['수원역에서 화서역까지 1호선','train','suwon-platform','line-one commuter'],
  ['화서역과 2번 승강장','hwaseo-stop','hwaseo-stop hwaseo-platform','hwaseo-stop'],
@@ -17,7 +18,7 @@ const sections=[
  ['자전거 보관대와 횡단보도','cycle','cycle rack signal crossing southwest cafe','frontage parked'],
  ['본관 시계와 현관','field','field assembly clock','portico bays'],
  ['관람석과 단상 옆 계단','brick-walk','brick-walk steps','portico trees'],
- ['한봄고 농구장과 축구 골대','court-floor','court-floor court fence tiles','court goalposts sports-turf'],
+ ['한봄고 농구장과 축구 골대','court-floor','court-floor court','court goalposts sports-turf'],
  ['그늘막과 남쪽 무대','shade','shade deck','shade'],
  ['웹툰창작체험관 앞 통로','webtoon','webtoon','webtoon'],
  ['동관 주차장과 보행로','east-wing','east-wing east-walk','east'],
@@ -44,6 +45,7 @@ const sections=[
  ['주차장과 녹지','gwonseon-gate','gwonseon-gate','parcels']
 ]
 const notes={
+ basketball:'한봄고 운동장의 농구대 세 개를 살펴보세요. 사진에서 펜스 쪽 연습 코트와 이동식 골대를 구분했습니다. 공의 돌기와 바닥의 눈금은 참고 사진을 보고 직접 만들었습니다.',
  train:'수원역에서 광운대행 열차에 탑니다. 사진에서 확인한 311×95편성의 정면, 실내 좌석과 손잡이를 살펴보세요. C를 눌러 시점을 바꿀 수 있습니다.',
  'seoho-bridge':'화서역 남쪽에서 철로를 가로지르는 흰 아치 두 개와 그 아래 네 선로를 확인해 보세요. 케이블과 전차선 기둥 간격은 추정했습니다.',
  volleyball:'주 전광판의 화면 크기와 무대로 사진 구도를 맞췄습니다. 교내 대회와 훈련 장면의 네트와 바닥을 살펴보세요. 창 수와 조명은 추정했습니다.',
@@ -60,7 +62,7 @@ const notes={
 const sources=new Set(),viewpoints=new Set()
 const hosts=new Set(['www.dbdt.co.kr','www.kgnews.co.kr','www.spochoo.com','blog.naver.com','n.news.naver.com','cafe.naver.com','hanbom-h.goesw.kr','www.enewstoday.co.kr',
  'www.suwonilbo.kr','www.kyeonggi.com','cnbnews.com','news-s.kr','www.joongboo.com','www.kyeongin.com',
- 'www.m-i.kr','www.kns.tv','commons.wikimedia.org','brunch.co.kr','namu.wiki'])
+ 'www.m-i.kr','www.kns.tv','commons.wikimedia.org','brunch.co.kr','namu.wiki','shop1.phinf.naver.net','www.crowdpic.net','unsplash.com','www.gettyimagesbank.com'])
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const repo='https://github.com/hslcrb/thehanbom/blob/main/'
 const home='https://twin.thehanbom.rhee.life/'
@@ -99,7 +101,7 @@ const cards=sections.map(([title,image,slugs,files,evening=false],i)=>{
   const by=u.host==='blog.naver.com'?u.pathname.split('/')[1]:u.host.replace(/^www\./,'')
   return '<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><span>'+escape(label)+'</span><small>'+escape(by)+' ↗</small></a></li>'
  }).join('')
- const visit=image==='train'?home+'#train-front':image==='volleyball'?home+'gym/':home+(evening?'?time=20:30':'')+'#'+slug
+ const visit=image==='basketball'?home+'#basketball':image==='train'?home+'#train-front':image==='volleyball'?home+'gym/':home+(evening?'?time=20:30':'')+'#'+slug
  return '<article id="'+image+'" data-places="'+escape(aliases)+'"><a class="image" href="'+visit+'"><img loading="'+(i<2?'eager':'lazy')+'" alt="'+title+' 게임 화면" src="'+image+'.jpg"><span>'+(evening?'20시 30분 야경':'3D 탐방')+' ↗</span></a>'+
   '<div class="info"><h2>'+title+'</h2><p>'+escape(text)+'</p><a class="doc" href="'+repo+doc+'" target="_blank" rel="noopener noreferrer">제작 과정과 한계 ↗</a>'+
   '<details><summary>원문 '+entries.size+'건</summary><ul>'+links+'</ul></details></div></article>'

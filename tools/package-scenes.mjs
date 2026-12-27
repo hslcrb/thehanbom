@@ -26,6 +26,12 @@ const bundles = {
     ...docs(['line-one','commuter','hwaseo-stop','station','catenary','rail-bridges','tracks']),
     ...['train','train-car','train-night','suwon-departure','suwon-platform','hwaseo-stop','seoho-bridge'].map(n=>'docs/views/'+n+'.jpg')
   ],
+  'hoops-blender': [
+    ...models(['Hoops']),'tools/hoops_scene.py','tools/verify_hoops.py','tools/hoops_motion.mjs',
+    'basketball-physics.js','basketball-ball.js','basketball.js','court-surface.js','package.json',
+    ...docs(['hoops','basketball','basketball-physics','basketball-ball','court','court-surface']),
+    ...['basketball','basketball-corner','basketball-east','basketball-rim'].map(n=>'docs/views/'+n+'.jpg')
+  ],
   'gym-blender': [
     ...models(['Gym']), 'tools/gym.py', 'tools/fit_aerial.py', 'tools/fit_gym.py',
     'gym-camera.json', 'tools/school_profile.py', 'school-profile.json', 'docs/gym.md', 'docs/views/volleyball.jpg',
