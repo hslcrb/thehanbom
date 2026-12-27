@@ -32,6 +32,10 @@
 
 ## 개발 환경과 Blender
 
+[**Blender 원본 4개와 제작기 다운로드**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
+
+ZIP 안의 `tools` 폴더에서 원하는 건물을 열고 F12를 눌러 렌더링한다. 건물별 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다.
+
 Node.js 22.12 이상과 WebGL 2 지원 브라우저가 필요하다. 지도와 모델은 저장소에 포함되어 있다.
 
 ```sh
