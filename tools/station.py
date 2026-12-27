@@ -90,6 +90,11 @@ windows[(x%64<4)|(y%128<4)]=[36,48,52]
 windows[(x%64==4)|(y%128==4)]=[150,173,175]
 windows[y%128>112]*=.68
 mat('curtain','ffffff',.19,.15,.36,windows,14.4)
+mat('psd','869ba8',.23,.13,.24)
+materials['psd'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.23
+materials['psd'].diffuse_color=(.23,.33,.4,.23)
+mat('teal','309c98')
+mat('seat','a87745')
 ids=list(materials)
 
 
@@ -158,13 +163,107 @@ def panel(m,a,b,v,h1,h2):
 # Gyeongbu alignment and platform widths, fitted to ways 624413018,
 # 624413020, 624413022, 624413025 and 1172708469.
 box('track',11,-8,.01,454,94,.075)
-for v in (-47,-42,-34.3,-17.5,-.4,17.7,34.4):
+for v in (-47,-42,-17.5,-.4,17.7,34.4):
     for sign in [-1,1]:
         box('steel',11,v+.72*sign,.1,453,.13,.11)
     for i in range(110):
         u=-208+i*4
         quad('stone',[(u,v-1.4,.095),(u+.34,v-1.4,.095),(u+.34,v+1.4,.095),(u,v+1.4,.095)])
-for v,a,b in [(-25,-178,47),(-9,-199,198),(6,-199,224),(25,-177,232)]:
+# Northbound Line 1. Local d increases towards Seoul. The through rail
+# follows OSM 495578268 and meets the web approach exactly at d=216.
+import json
+with open(os.path.join(os.path.dirname(__file__),'..','line-one.json')) as stream:
+    running=json.load(stream)[0]['points']
+def offset(d):
+    a,b,c=running[:3]
+    lo=(b[1]-a[1])/(b[0]-a[0])
+    hi=(c[1]-b[1])/(c[0]-b[0])
+    t=d-b[0]
+    return b[1]+t*lo+(hi-lo)*(0 if t< -24 else t if t>24 else (t+24)**2/96)
+
+def follow(first):
+    for k in range(first,len(V)):
+        x,y,z=V[k]
+        d=y*C-x*S
+        v=offset(d)
+        V[k]=(x+v*C,y+v*S,z)
+
+def flush_screen(label,starts):
+    # Separate two banks of leaves, all using the same baked axes.
+    iv,j=starts
+    mesh=bpy.data.meshes.new(label)
+    mesh.from_pydata(V[iv:],[],[[k-iv for k in f] for f in F[j:]])
+    for m in materials.values():mesh.materials.append(m)
+    mesh.polygons.foreach_set('material_index',M[j:])
+    mesh.uv_layers.new().data.foreach_set('uv',np.asarray(UV[iv:],dtype=np.float32).ravel())
+    bpy.context.collection.objects.link(bpy.data.objects.new(label,mesh))
+    del V[iv:],UV[iv:],F[j:],M[j:]
+
+iv=len(V)
+for k in range(227):
+    for side in (-1,1):
+        box('steel',-215+2*k,.754*side,.174,2,.073,.138)
+for k in range(732):
+    box('stone',-215.6+k*.62,0,.086,.235,2.51,.087)
+# At Suwon the northbound passengers board from the right. Keep
+# the complete first doorway on the 225 m long platform.
+for i in range(45):
+    d=-44.5+5*i
+    box('platform',-d,5.025,.085,5,6.59,1.364)
+    for v in (2.36,7.72):
+        box('gold',-d,v,1.45,5,.29,.012)
+        box('cream',-d,v+.22,1.45,5,.05,.011)
+    if d>121:
+        box('roof',-d,5.03,5.36,5,8.76,.32)
+    if i%2==0:
+        box('trim',-d,4.93,1.4,.46,.53,3.97)
+        box('teal',-d,4.93,1.438,.477,.552,1.02)
+        for v in (3.18,6.78):
+            box('lit',-d,v,5.19,7.32,.15,.064)
+            box('dark',-d,v,5.26,10,.24,.084)
+        if i%6==0:
+            box('seat',-d-1.64,5.07,1.84,2.38,.73,.097)
+            for a in (-.89,.89):box('ink',-d-1.64+a,5.07,1.45,.12,.5,.39)
+for d in (4.9,64.9,124.9,164.9):
+    box('sign',-d,3.73,3.96,3.61,.15,.81)
+    box('gold',-d,3.644,4.03,3.53,.012,.028)
+    for s in (-1,1):column('ink',-d+s*1.34,3.73,4.74,.55,.022)
+    text('수원   Suwon',-d,offset(d)+3.59,4.21,.51,'lit',pi-.0193)
+# Each waiting area has four pairs of doors per car, with a slimmer
+# fixed pane in the space between adjacent sets of leaves.
+centres=sorted(170-20*car+port for car in range(10) for port in (-6.75,-2.25,2.25,6.75))
+start=-20.5
+for d in centres+[179.5]:
+    width=d-.704-start
+    mid=-(start+width/2)
+    box('psd',mid,1.86,1.47,width,.03,2.22)
+    for h in (1.51,2.39,3.65):
+        box('trim',mid,1.86,h,width,.085,.052)
+    for z in (1.48,3.6):
+        box('ink',mid,1.86,z,width,.087,.079)
+    if d<179:
+        for s in (-1,1):
+            box('ink',-d+s*.728,1.86,1.45,.075,.135,2.26)
+        box('blue',-d,1.86,3.78,1.45,.22,.23)
+        box('sky',-d,1.86,3.79,.16,.241,.14)
+    start=d+.704
+for k in range(40):
+    box('trim',18-5*k,1.86,3.68,5,.197,.494)
+    box('steel',18-5*k,1.86,4.15,5,.255,.058)
+follow(iv)
+for s,label in [(1,'SuwonSouth'),(-1,'SuwonNorth')]:
+    start=(len(V),len(F))
+    for d in centres:
+        u=-d+.349*s
+        box('psd',u,1.809,1.47,.699,.024,2.17)
+        for edge in (-.328,.328):
+            box('black',u+edge,1.809,1.453,.04,.061,2.244)
+        for z in (1.45,3.54):box('ink',u,1.809,z,.7,.061,.141)
+        box('gold',u,1.809,2.38,.7,.061,.027)
+    follow(start[0])
+    flush_screen(label,start)
+
+for v,a,b in [(-9,-199,198),(6,-199,224),(25,-177,232)]:
     box('platform',(a+b)/2,v,.09,b-a,7.25,1.13)
     for s in (-1,1):
         box('gold',(a+b)/2,v+s*3,1.23,b-a,.25,.025)
@@ -178,7 +277,7 @@ for v,a,b in [(-25,-178,47),(-9,-199,198),(6,-199,224),(25,-177,232)]:
                 link('steel',(u,v,4.23),(u,v+s*3.3,5.5),.11)
                 box('lit',u,v+s*2.5,5.45,2.24,.17,.09)
 for u in (-192,-153,153,190,224):
-    for v in (-48,37):column('steel',u,v,0,9.1,.16)
+    for v in (-48,40):column('steel',u,v,0,9.1,.16)
     box('steel',u,-5.5,8.4,.29,85,.49)
 
 
