@@ -1,3 +1,4 @@
+import {sportsTurf} from './sports-turf.js'
 import {railService,trainView} from './train.js'
 import {railwaySample} from './line-one.js'
 import {railBridges} from './rail-bridges.js'
@@ -208,6 +209,7 @@ async function start(){
  const viaduct=streetside(scene,height,low)
  const lamps=lamplight(scene,height,viaduct)
  place(model,school)
+ const updateTurf=sportsTurf(scene,school,height,low)
  buildings.push(viaduct,corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
  const updateParking=parking(model.scene,low)
  const updateRail=railway(scene,height,low)
@@ -564,6 +566,7 @@ async function start(){
   cars.update(p,stepTime,elapsed,evening,walking,bus.vehicle,auto.active||auto.pending||bus.active||bus.pending||train.active)
   lamps.update(p)
   signals(p,elapsed)
+  updateTurf(p,elapsed)
   updateParking(p)
   updateRail(p)
   updateWire(p.x,p.z,alt)
