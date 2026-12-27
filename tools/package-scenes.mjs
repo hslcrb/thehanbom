@@ -1,27 +1,27 @@
 // Distribute editable scenes independently from web gameplay. Only named assets ship.
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { zipSync } from 'three/addons/libs/fflate.module.js'
 
 const models = names => names.map(n => 'tools/'+n+'.blend')
 const docs = names => names.map(n => 'docs/'+n+'.md')
-const views = names => names.map(n => 'docs/views/'+n+'.jpg')
+const published = (dir,pattern) => readdirSync(dir).filter(file=>pattern.test(file)).sort().map(file=>dir+'/'+file)
 const bundles = {
   'hanbom-blender': [
     ...models(['Hanbom','Stadium','Palace','Paldalmun','Station','Vehicle']),
     'tools/render_scene.py', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['bays','goalposts','portico','court','east','corner','station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water']),
-    ...views(['aerial','front'])
+    ...docs(['bays','goalposts','portico','court','east','corner','station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88']),
     'tools/render_scene.py',
-    ...docs(['streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade','traffic','farmland','corner']),
-    ...views(['north','east-wing','entrance','east-walk','corner','school-fields','tapdong-farm']),
-    ...views(['paldal-view','rear','clock','court-floor','chilbo','sirubong','court']),
-    ...views(['driving','station','hall','paldalmun','haenggung','bigbird','gwanggyo']),
-    ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop','hwaseo','jidong','bus','bus-cabin','gwonseon','gwonseon-gate','health-center','gyeongbu'])
+    ...docs(['streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade','traffic','farmland','corner'])
+  ],
+  'suwon-guide': [
+    'README.md', 'DEVLOG.md',
+    ...published('docs',/^[a-z0-9-]+\.md$/),
+    ...published('docs/views',/^[a-z0-9-]+\.jpg$/)
   ]
 }
 

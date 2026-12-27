@@ -87,9 +87,9 @@
 
 ## 개발 환경과 Blender
 
-[**한봄고·수원역 등 원본 6개와 제작기**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [**수원시청·탑동·화서역·권선구청·88번 원본 5개**](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
+[**한봄고·수원역 등 원본 6개와 제작기**](https://twin.thehanbom.rhee.life/downloads/hanbom-blender.zip) · [**수원시청·탑동·화서역·권선구청·88번 원본 5개**](https://twin.thehanbom.rhee.life/downloads/suwon-blender.zip) · [**게임 화면과 제작기 모음**](https://twin.thehanbom.rhee.life/downloads/suwon-guide.zip) · [SHA-256 확인](https://twin.thehanbom.rhee.life/downloads/SHA256SUMS)
 
-ZIP 안의 `tools` 폴더에서 원하는 장면을 열고 F12를 눌러 렌더링한다. 각 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다. [Blender에서 항공사진 구도 열기](DEVLOG.md#17--항공사진과-시점-대조)를 참고한다.
+Blender ZIP 안의 `tools` 폴더에서 원하는 장면을 열고 F12를 눌러 렌더링한다. 각 편집본은 텍스처·카메라·조명을 포함한다. 도시 지형은 웹 앱에서 불러온다. 이 다운로드는 현재 운영 빌드를 따른다. [Blender에서 항공사진 구도 열기](DEVLOG.md#17--항공사진과-시점-대조)를 참고한다.
 
 Node.js 22.12 이상과 WebGL 2 지원 브라우저가 필요하다. 지도와 모델은 저장소에 포함되어 있다.
 
