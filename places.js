@@ -51,7 +51,8 @@ export const spots=[
  ['지동 전경','jidong',[4660,-2192,47,-1.12,-.353],null,54],
  ['권선구청 일대','gwonseon',gwonseonView],
  ['권선구청 정문','gwonseon-gate',gwonseonWalkView],
- ['권선구보건소','health-center',healthCenterWalkView]
+ ['권선구보건소','health-center',healthCenterWalkView],
+ ['수원역 북쪽 경부선','gyeongbu',[2275.4,-1490,25,-2.6856,-.245]]
 ]
 
 export function replaced([h,x,z]){

@@ -1,3 +1,4 @@
+import {railway,railwayClear} from './tracks.js'
 import {parcelAtlas} from './parcels.js'
 import {gwonseon,gwonseonBlocked,gwonseonFootprint,gwonseonClear} from './gwonseon.js'
 import {busService} from './bus.js'
@@ -150,6 +151,7 @@ async function start(){
  const parcels=parcelAtlas()
  const roads=streets(parcels)
  place(model,school)
+ const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
  const blocked=(x,z)=>landmarkCollision(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
@@ -191,14 +193,14 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&!bus.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,28,29,30,26,27,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -462,6 +464,7 @@ async function start(){
   if(alt<720)parcels.update(p,moment[1])
   if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending)
   signals(p,elapsed)
+  updateRail(p)
   updateVenues()
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)

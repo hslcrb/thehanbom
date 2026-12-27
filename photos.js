@@ -2,6 +2,7 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ gyeongbu:['수원역과 화서역 사이',blog('joltek','222210353632'),'나란히 달리는 경부선의 지상 선로를 지도에서 추출했습니다. 자갈과 침목을 사진과 비교했습니다. 철도 교량과 전차선, 운행 차량은 생략했습니다.'],
  gwonseon:['권선구청 부설 주차장',blog('suwon_sudc','222595045076'),'정문에서 청사로 이어지는 중앙 화단과 양쪽 주차장을 살펴보세요. 주차선과 차양 개수, 차량 위치는 추정했습니다.'],
  'gwonseon-gate':['권선구청 현관',blog('legorilla','224207541466'),'현관 양옆의 노란 벽과 돌출된 덮개, 띠창을 반영했습니다. 건물 높이와 뒷면은 추정했습니다.'],
  'health-center':['권선구보건소 입구',blog('flying_yy','223383551757'),'붉은 창틀과 출입구 기둥, 2층 난간을 확인했습니다. 주차장 조경과 옥상 설비는 단순화했습니다.'],
