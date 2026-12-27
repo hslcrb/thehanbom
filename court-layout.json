@@ -1,0 +1,20 @@
+{
+  "x": 24.9,
+  "z": 37.4,
+  "edge": 5.9,
+  "side": 5.55,
+  "baseline": 10.6,
+  "rimOffset": 8.32,
+  "cartOffset": 11.06,
+  "bottom": 50.1,
+  "top": 13.1,
+  "joint": 24.5,
+  "practiceZ": 18.8,
+  "practiceEnd": 5.3,
+  "practiceCorner": 4.7,
+  "practiceX": 28.87,
+  "arc": 6.71,
+  "corner": 4.95,
+  "fenceX": 31,
+  "posts": [14.95, 17.5, 22.5, 27.5, 32.5, 37.5, 42.5, 47.5, 52.5]
+}
