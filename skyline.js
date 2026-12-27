@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {cityWindowLighting} from './facade.js'
 
 const cutoff=13000
 // Both renderers use the same aerial perspective and wall colour where
@@ -105,7 +106,10 @@ function refresh(batch){
 export function skyline(scene,height,tiles,facade){
  extendFacade(facade)
  const mat=new T.MeshLambertMaterial({side:T.DoubleSide,flatShading:true,vertexColors:true})
- mat.onBeforeCompile=haze
+ mat.onBeforeCompile=s=>{
+  cityWindowLighting(s,scene,true)
+  haze(s)
+ }
  const groups=new Map()
  for(const t of tiles){
   const paths=t.towers.filter(p=>p[0]>=40)

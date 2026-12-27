@@ -6,7 +6,7 @@ import * as T from 'three'
 const skyReflection=/* glsl */`
 uniform sampler2D skyMap,duskMap;
 uniform vec3 haze;
-uniform float glow,spin;
+uniform float glow,spin,night;
 
 // Sample the same rotated panoramas as the sky dome, blurred for ordinary
 // glazing. Below the skyline, approximate reflections of the surrounding blocks.
@@ -19,12 +19,82 @@ vec3 reflectedSky(vec3 ray,float roughness){
  float lod=2.+roughness*2.;
  vec3 sky=textureLod(skyMap,uv,lod).rgb;
  if(glow>0.)sky=mix(sky,textureLod(duskMap,uv+vec2(.054,0.),lod).rgb*.91,glow);
+ sky=mix(sky,vec3(.18,.28,.45)*haze+sky*.04,night);
  return mix(grey,mix(haze,sky,smoothstep(.013,.175,ray.y)),up);
  #else
- return mix(vec3(.07,.1,.13),vec3(.37,.53,.72),smoothstep(-.1,.2,ray.y));
+ return mix(vec3(.07,.1,.13),vec3(.37,.53,.72),smoothstep(-.1,.2,ray.y))*(1.-.95*night);
  #endif
 }
 `
+
+// Pack early/late warm and cool lights into four linear channels. At a
+// distance a whole room fits inside a pixel. Trilinear filtering averages
+// its emitted light instead of switching a bright point on and off.
+let windowMap
+function districtWindows(){
+ if(windowMap)return windowMap
+ const width=512,height=256,pixels=new Uint8Array(width*height*4)
+ let seed=29593
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216
+ for(let x=0;x<width;x+=8){
+  // Blank vertical strips represent cores and narrow end walls.
+  const probability=rand()<.18?0:.21+.27*rand()
+  for(let y=0;y<height;y+=8){
+   if(rand()>probability)continue
+   const group=(rand()<.59?0:1)+(rand()<.54?0:2)
+   const energy=60+189*rand()**2
+   const right=.46+.54*rand()
+   for(let v=2;v<6;v++)for(let u=1;u<7;u++){
+    const light=energy*(u>=4?right:1)*(v===2?.6:1)
+    pixels[((y+v)*width+x+u)*4+group]=light
+   }
+  }
+ }
+ windowMap=new T.DataTexture(pixels,width,height)
+ windowMap.name='Suwon evening windows'
+ windowMap.wrapS=windowMap.wrapT=T.RepeatWrapping
+ windowMap.magFilter=T.LinearFilter
+ windowMap.minFilter=T.LinearMipmapLinearFilter
+ windowMap.generateMipmaps=true
+ windowMap.needsUpdate=true
+ return windowMap
+}
+
+const districtLight=/* glsl */`
+ uniform float windowNight;
+ uniform sampler2D windowMap;
+ varying vec3 cityPoint;
+ vec3 windowTone(vec2 power){
+  return vec3(1.,.645,.325)*power.x+vec3(.655,.847,1.)*power.y;
+ }
+ // Both city meshes use the same projections. Offset successive parallel
+ // walls and blend the two directions so diagonal walls have no seams.
+ vec3 cityLight(float amount){
+  vec3 dx=dFdx(cityPoint),dy=dFdy(cityPoint);
+  vec3 n=abs(cross(dx,dy));
+  if(amount<=0.||n.y>max(n.x,n.z))return vec3(0.);
+  mat3 turn=mat3(1.,0.,-.37, 0.,1.,0., .37,0.,1.);
+  vec3 scale=vec3(1./220.8,1./100.8,1./220.8);
+  vec3 p=(turn*cityPoint)*scale,X=(turn*dx)*scale,Y=(turn*dy)*scale;
+  vec4 front=textureGrad(windowMap,p.xy,X.xy,Y.xy);
+  vec4 side=textureGrad(windowMap,p.zy,X.zy,Y.zy);
+  vec4 power=mix(front,side,smoothstep(.25,.75,n.x/max(.000001,n.x+n.z)));
+  vec2 on=smoothstep(vec2(0.,.34),vec2(.57,.99),vec2(windowNight));
+  return amount*windowNight*windowTone(power.xy*on.x+power.zw*on.y);
+ }
+`
+
+export function cityWindowLighting(shader,scene,distant){
+ shader.uniforms.windowNight=scene.userData?.night??{value:0}
+ shader.uniforms.windowMap={value:districtWindows()}
+ shader.vertexShader='varying vec3 cityPoint;\n'+shader.vertexShader
+  .replace('#include <begin_vertex>','#include <begin_vertex>\n cityPoint=position;')
+ shader.fragmentShader=shader.fragmentShader.replace('void main() {',districtLight+'\nvoid main() {')
+ if(distant)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+  #include <emissivemap_fragment>
+  if(windowNight>0.)totalEmissiveRadiance+=cityLight(1.);
+ `)
+}
 
 const openings=/* glsl */`
 varying float usage;
@@ -93,6 +163,7 @@ vec3 entryFinish(vec2 p,vec2 slope,float aa,bool shared){
 `
 
 const glazing=/* glsl */`
+ vec3 roomLight=vec3(0.);
  vec2 uvWall=vec2(vMapUv.x,(7.-usage+.005+.99*fract(vMapUv.y))*.125);
  vec2 uvGrad=vMapUv*vec2(1.,.125);
  vec4 atlas=textureGrad(map,uvWall,dFdx(uvGrad),dFdy(uvGrad));
@@ -156,6 +227,20 @@ const glazing=/* glsl */`
     rail=max(bars*smoothstep(135.-aa,135.+aa,p.y),lineMask(p.y-137.,2.6,aa));
     finish=mix(finish,vec3(.35,.39,.40),rail);
    }
+   if(windowNight>0.&&bay.y>=0.){
+    // One circuit per bay, behind the glass, mullions and balcony bars.
+    // Neither view direction nor elapsed time enters the ignition seed.
+    vec3 lamp=roomNoise(key+vec3(71.,19.,83.));
+    float chance=usage<1.5||usage>5.5?.36:usage<2.5?.56:usage<3.5?.31:usage<4.5?.13:.065;
+    float start=lamp.y*.61;
+    float lit=(1.-step(chance,lamp.x))*smoothstep(start,start+.31,windowNight);
+    float white=smoothstep(.21,.83,room.z+(shop?.24:0.));
+    vec3 light=windowTone(vec2(1.-white,white));
+    float transmission=opening*(1.-rail)*(1.-frame)*shade;
+    transmission*=mix(.9+.1*paneTint.y,.36*weave,curtain);
+    float spread=.72+.28*clamp(1.-sash.y/box.w,0.,1.);
+    roomLight=light*(transmission*spread*(.32+.94*lamp.z*lamp.z)*lit*windowNight);
+   }
    float weight=(1.-smoothstep(29.,70.,aa))*smoothstep(0.,.42*aa,edge);
    atlas.rgb=mix(atlas.rgb,finish,weight);
    vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(vNormal)),viewMatrix);
@@ -164,6 +249,14 @@ const glazing=/* glsl */`
    totalEmissiveRadiance+=reflectedSky(reflected,paneTint.x)*tint*
      (weight*opening*(1.-rail)*(1.-frame)*reflectance*shade);
   }
+ }
+ if(windowNight>0.){
+  // Carry the street material over to the skyline well before tile swaps.
+  // At grazing angles derivative width reaches the threshold sooner.
+  float rangeMix=smoothstep(1200.,2400.,length(vViewPosition));
+  float lowPass=max(smoothstep(42.,70.,aa),rangeMix);
+  float visibility=usage<6.5&&vMapUv.y>=0.?1.:rangeMix;
+  totalEmissiveRadiance+=roomLight*(1.-lowPass)+cityLight(lowPass*visibility);
  }
  diffuseColor*=atlas;
 `
@@ -189,6 +282,7 @@ export function facade(scene){
   `)
   s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+openings+'\nvoid main() {')
    .replace('#include <map_fragment>',glazing)
+  cityWindowLighting(s,scene,false)
  }
  return material
 }
@@ -294,6 +388,17 @@ export function schoolWindows(scene,material,low){
      metalnessFactor=mix(metalnessFactor,.11,cloth);
      // Diffuse light passing through fabric at the other side of the glass.
      totalEmissiveRadiance+=linen*cloth*(.12-.075*glow)*contact;
+     // One switching pattern per classroom, shared by all its panes.
+     // Keep the blinds, reveal and curtain folds visible from the yard.
+     if(night>0.){
+      vec2 room=floor(paneBounds.xy/vec2(5.,3.64));
+      float useRoom=fract(dot(room,vec2(.379,.713))+.48);
+      float onDuty=smoothstep(.81,.88,useRoom)*smoothstep(.13,.61,night);
+      vec3 tube=mix(vec3(.79,.87,.96),vec3(1.,.79,.52),fract(room.x*.41));
+      float falloff=.32+.23*smoothstep(.0,1.,back.y/h);
+      vec3 curtainLight=linen*vec3(.65,.57,.43);
+      totalEmissiveRadiance+=onDuty*contact*falloff*mix(tube,curtainLight,cloth);
+     }
      reflected=(.5+.55*paneSeed.y)*(1.-.42*cloth)*contact;
     }else{
      float folds=cos(along*46.)*.13+sin(along*28.)*.09;
