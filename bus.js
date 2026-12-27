@@ -33,7 +33,7 @@ export function alight(stop,bus,blocked){
   (x-bus.x)*c-(z-bus.z)*s>1.95
  const pos=landing(stop.x+1.85*s+.52*c,stop.z+1.85*c-.52*s,(x,z)=>!free(x,z))
  if(!pos)return null
- const target={'02084':[-55,68],'02831':[165,280],'03196':[2665,-623]}[stop.id]
+ const target={'02084':[-55,68],'02831':[165,280],'03196':[2725.46,-692.75]}[stop.id]
  const yaw=target?Math.atan2(pos[0]-target[0],pos[1]-target[1]):bus.yaw-Math.PI/2
  return {pos,yaw}
 }

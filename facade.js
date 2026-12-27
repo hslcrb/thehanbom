@@ -30,6 +30,45 @@ float edgeDistance(vec2 p,vec2 size){
 float lineMask(float d,float radius,float aa){
  return clamp(.5+(radius-abs(d))/aa,0.,1.)*min(1.,2.*radius/aa);
 }
+// Door bands replace one bay in a nearby house. Coordinates are metres from
+// the threshold. The frame stays on the facade and the leaf is recessed.
+vec3 entryFinish(vec2 p,vec2 slope,float aa,bool shared){
+ float x=abs(p.x),width=shared?.79:.59;
+ vec3 stone=mix(vec3(.42,.405,.36),vec3(.64,.62,.58),fract(wallID*.373));
+ float joint=min(abs(mod(p.y+.015,.49)-.015),abs(mod(p.x+.5,.93)-.465));
+ vec3 trim=stone*(1.-.29*lineMask(joint,.006,aa));
+ vec3 metal=vec3(.055,.065,.078);
+ if(x<width+.17&&p.y<2.5)trim=stone*.69;
+ if(x<width+.07&&p.y<2.39)trim=metal;
+ if(x<width&&p.y<2.33){
+  vec2 leaf=p+slope*.14;
+  float side=abs(leaf.x);
+  trim=stone*.19;
+  if(side<width&&leaf.y<2.33){
+   trim=metal*.6;
+   float rise=leaf.y;
+   if(shared){
+    if(side<width-.065&&side>.024&&rise>.16&&rise<2.25){
+     trim=vec3(.074,.132,.166)*(rise>2.04?.55:1.);
+     if(abs(rise-1.14)<.037)trim=stone;
+    }
+    if(abs(side-.092)<.017&&abs(rise-1.1)<.39)trim=vec3(.73);
+   }else{
+    if(side<.49&&rise<2.12&&rise>.1)
+     trim=mix(vec3(.22,.11,.066),vec3(.135,.16,.17),step(.5,fract(wallID*.23)))*
+          (1.-.43*lineMask(mod(rise,.27)-.135,.006,aa));
+    if(rise>2.19&&side<width-.045)trim=vec3(.11,.24,.26);
+    if(abs(leaf.x-.37)<.045&&abs(rise-1.08)<.155)trim=metal*.23;
+    if(abs(leaf.x-.32)<.085&&abs(rise-1.02)<.018)trim=vec3(.79);
+   }
+  }
+ }
+ if(abs(p.x-width-.24)<.075&&abs(p.y-1.35)<.125)
+  trim=abs(p.y-1.28)<.024?vec3(.47):metal;
+ if(x<width+.22&&p.y<.105)trim=p.y>.074?stone:stone*.5;
+ if(x<width+.32&&abs(p.y-2.48)<.055)trim=p.y>2.50?stone:metal;
+ return trim;
+}
 // Sample the same rotated panoramas as the sky dome, blurred for ordinary
 // glazing. Below the skyline, approximate reflections of the surrounding blocks.
 vec3 reflectedSky(vec3 ray,float roughness){
@@ -56,7 +95,10 @@ const glazing=/* glsl */`
  // wrapping. Fade to the mipmapped atlas as a complete window becomes subpixel.
  vec2 footprint=fwidth(vMapUv*vec2(1024.,512.));
  float aa=max(.65,max(footprint.x,footprint.y));
- if(usage<6.5&&aa<70.){
+ if(usage>7.5){
+  vec2 slope=-toEye.xy/max(.13*length(toEye),abs(toEye.z));
+  atlas.rgb=entryFinish(vMapUv,slope,max(.004,aa/1024.),usage>8.5);
+ }else if(usage<6.5&&aa<70.){
   vec2 bay=floor(vMapUv*vec2(4.,2.));
   float column=mod(bay.x,4.);
   vec4 box=aperture(usage,column);

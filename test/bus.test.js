@@ -119,3 +119,18 @@ test('pedestrians on the sidewalk can walk while the bus yields to someone in th
   assert.ok(inBusPath(bus,...front,8))
  }
 })
+
+test('alighting at AK Plaza faces an unobstructed walk to the station forecourt',t=>{
+ globalThis.document={createElement:()=>({getContext:()=>({})})}
+ t.after(()=>{delete globalThis.document})
+ t.mock.method(TextureLoader.prototype,'load',()=>({}))
+ const walls=streets()
+ walls.index(data.filter(p=>!stationFootprint(p)).concat(load('infill')))
+ const stop=line.stops.at(-1)
+ const {pos:[x,z],yaw}=alight(stop,line.pose(stop.s),stationBlocked)
+ for(let d=0;d<=171;d+=.25){
+  const a=x-d*Math.sin(yaw),b=z-d*Math.cos(yaw)
+  assert.ok(!stationBlocked(a,b)&&!walls.blocked(a,b))
+ }
+ assert.ok(Math.hypot(x-171*Math.sin(yaw)-2725.46,z-171*Math.cos(yaw)+692.75)<1)
+})

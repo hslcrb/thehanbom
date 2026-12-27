@@ -72,16 +72,85 @@ export function terrain(scene,height,shader,prefix){
   ground.material.onBeforeCompile=shader;ground.position.set(x,0,z);ground.receiveShadow=true;scene.add(ground)
  }
 }
+// Cache the mapped lane edges in 40 m cells. Only low-rise houses in the
+// near-detail pass need a frontage, and through roads are poor entrance hints.
+function frontages(data){
+ const cells=new Map()
+ for(const p of data){
+  if(!(p[0]<0&&p[0]>=-6))continue
+  for(let i=1;i+3<p.length;i+=2){
+   const x=p[i],z=p[i+1],dx=p[i+2]-x,dz=p[i+3]-z,l2=dx*dx+dz*dz
+   if(!l2)continue
+   const line={x,z,dx,dz,l2,half:-p[0]/2}
+   const steps=Math.ceil(Math.sqrt(l2)/40)
+   for(let j=0;j<steps;j++){
+    const u=x+dx*(j+.5)/steps,v=z+dz*(j+.5)/steps
+    const w=15+Math.abs(dx)/(2*steps),d=15+Math.abs(dz)/(2*steps)
+    for(let a=Math.floor((u-w)/40);a<=Math.floor((u+w)/40);a++)
+     for(let b=Math.floor((v-d)/40);b<=Math.floor((v+d)/40);b++){
+      const id=a+1024*b
+      if(!cells.has(id))cells.set(id,[])
+      cells.get(id).push(line)
+     }
+   }
+  }
+ }
+ return (p,height,base,storey)=>{
+  let winding=0,score=Infinity,best
+  for(let i=0;i<p.length-2;i+=2)winding+=p[i]*p[i+3]-p[i+1]*p[i+2]
+  if(!winding)return
+  for(let i=0;i<p.length-2;i+=2){
+   const x=p[i],z=p[i+1],dx=p[i+2]-x,dz=p[i+3]-z
+   const len=Math.hypot(dx,dz)
+   if(len<2.6||len>28)continue
+   const bays=Math.max(1,Math.round(len/3.45))
+   const nx=Math.sign(winding)*dz/len,nz=-Math.sign(winding)*dx/len
+   for(let j=0;j<bays;j++){
+    const u=x+dx*(j+.5)/bays,v=z+dz*(j+.5)/bays
+    const lines=cells.get(Math.floor(u/40)+1024*Math.floor(v/40))
+    if(!lines)continue
+    for(const line of lines){
+     const t=clamp(((u-line.x)*line.dx+(v-line.z)*line.dz)/line.l2,0,1)
+     const a=line.x+t*line.dx-u,b=line.z+t*line.dz-v
+     const front=nx*a+nz*b
+     if(front<=line.half||front>line.half+12||front*front<.64*(a*a+b*b))continue
+     const rank=Math.hypot(a,b)-line.half+.6*Math.abs(nx*b-nz*a)+.3*Math.abs(j+.5-bays*.5)
+     if(rank>=score)continue
+     const ground=height(u,v)
+     if(Math.abs(ground-base)>.4||base+storey-ground<2.56)continue
+     score=rank
+     best={i,j,bays,ground}
+    }
+   }
+  }
+  return best
+ }
+}
+
 export function city(scene,height,data,types,levels=new Map()){
  const tiles=new Map(),mat=facade(scene)
  for(const p of data){
   if(!(p[0]>0))continue
   const x=Math.floor(p[1]/400),z=Math.floor(p[2]/400),id=x+z*100
-  if(!tiles.has(id))tiles.set(id,{x:x*400+200,z:z*400+200,list:[],towers:[]})
+  if(!tiles.has(id))tiles.set(id,{x:x*400+200,z:z*400+200,list:[],towers:[],lanes:[]})
   tiles.get(id).list.push(p)
   if(p[0]>=25)tiles.get(id).towers.push(p)
  }
- function build(list,close){
+ // Store references per tile. Expand lane segments only while building a
+ // near tile, avoiding a citywide copy of the road network.
+ for(const lane of data){
+  if(!(lane[0]<0&&lane[0]>=-6))continue
+  let minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity
+  for(let i=1;i<lane.length;i+=2){
+   minX=Math.min(minX,lane[i]);maxX=Math.max(maxX,lane[i])
+   minZ=Math.min(minZ,lane[i+1]);maxZ=Math.max(maxZ,lane[i+1])
+  }
+  for(let x=Math.floor((minX-45)/400);x<=Math.floor((maxX+45)/400);x++)
+   for(let z=Math.floor((minZ-45)/400);z<=Math.floor((maxZ+45)/400);z++)
+    tiles.get(x+z*100)?.lanes.push(lane)
+ }
+ function build(list,close,lanes){
+  const entry=close&&lanes.length?frontages(lanes):null
   const pos=[],uv=[],col=[],idx=[],band=[]
   for(const path of list){
    const [h,...p]=path,kind=types.get(path)
@@ -91,22 +160,41 @@ export function city(scene,height,data,types,levels=new Map()){
    const cool=seed>.68
    const roofColor=roofTint(kind,h,seed)
    const floors=levels.get(path)??Math.max(1, Math.round(h/3.15))
+   const entrance=entry&&h<=18&&(kind===1||kind===6)?entry(p,height,y,h/floors):null
    for(let i=0;i<p.length-2;i+=2){
-    const x=p[i],z=p[i+1],a=p[i+2],b=p[i+3],n=pos.length/3
+    const x=p[i],z=p[i+1],a=p[i+2],b=p[i+3]
     const length=Math.hypot(x-a,z-b)
     if(!length)continue
     vertices.push(new T.Vector2(x,z))
     const bottom=Math.min(y,height(x,z),height(a,b))-3
-    const w=Math.max(1,Math.round(length/3.45))/4
-    pos.push(x,bottom,z,x,roof,z,a,roof,b,a,bottom,b)
+    const bays=Math.max(1,Math.round(length/3.45))
     const u=Math.floor(seed*4)/4,top=floors*.5,end=(bottom-y)*top/h
-    uv.push(u,end,u,top,u+w,top,u+w,end)
-    for(let j=0;j<4;j++){
-     const shade=tone*(j===0||j===3?.48:1)
-     col.push(shade*(cool?.86:1),shade,shade*(cool?1:.9))
-     band.push(length<1.6||kind===0&&length<6?7:kind)
+    const label=length<1.6||kind===0&&length<6?7:kind
+    function section(start,finish,lo,hi,v0,v1,door=false){
+     if(start>=finish||hi<=lo)return
+     const n=pos.length/3
+     const x0=x+(a-x)*start,z0=z+(b-z)*start,x1=x+(a-x)*finish,z1=z+(b-z)*finish
+     pos.push(x0,lo,z0,x0,hi,z0,x1,hi,z1,x1,lo,z1)
+     const l=door?-length/(2*bays):u+start*bays/4
+     const r=door?-l:u+finish*bays/4
+     uv.push(l,v0,l,v1,r,v1,r,v0)
+     for(let j=0;j<4;j++){
+      const elev=j===0||j===3?lo:hi
+      const shade=tone*(.48+.52*(elev-bottom)/(roof-bottom))
+      col.push(shade*(cool?.86:1),shade,shade*(cool?1:.9))
+      band.push(door?(floors>=3?9:8):label)
+     }
+     idx.push(n,n+1,n+2,n,n+2,n+3)
     }
-    idx.push(n,n+1,n+2,n,n+2,n+3)
+    if(entrance?.i===i){
+     // Replace exactly one ground-floor bay. The door's UVs are metres
+     // relative to its threshold. Other sections retain their original UVs.
+     const l=entrance.j/bays,r=(entrance.j+1)/bays,cap=y+h/floors
+     section(0,l,bottom,roof,end,top)
+     section(r,1,bottom,roof,end,top)
+     section(l,r,cap,roof,.5,top)
+     section(l,r,bottom,cap,bottom-entrance.ground,cap-entrance.ground,true)
+    }else section(0,1,bottom,roof,end,top)
    }
    if(vertices.length<3)continue
    const n=pos.length/3
@@ -139,7 +227,7 @@ export function city(scene,height,data,types,levels=new Map()){
   }
   for(const [,t,target] of todo.sort((a,b)=>a[0]-b[0]).slice(0,budget)){
    if(t.mesh)unload(t)
-   t.mesh=build(target==='towers'?t.towers:t.list,target==='roof')
+   t.mesh=build(target==='towers'?t.towers:t.list,target==='roof',t.lanes)
    t.detail=target
   }
  }
