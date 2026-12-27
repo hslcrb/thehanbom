@@ -8,15 +8,15 @@ const docs = names => names.map(n => 'docs/'+n+'.md')
 const published = (dir,pattern) => readdirSync(dir).filter(file=>pattern.test(file)).sort().map(file=>dir+'/'+file)
 const bundles = {
   'hanbom-blender': [
-    ...models(['Hanbom','Stadium','Palace','Paldalmun','Station','Vehicle']),
+    ...models(['Hanbom','Stadium','Palace','Paldalmun','Station']),
     'tools/render_scene.py', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['bays','goalposts','gatehouse','portico','court','east','corner','station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water'])
+    ...docs(['bays','goalposts','gatehouse','portico','court','east','corner','station','crossings','driving','football','palace','paldal','stadium','streets','trees','water'])
   ],
   'suwon-blender': [
-    ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88']),
+    ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88','Vehicle']),
     'tools/render_scene.py',
-    ...docs(['streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade','traffic','farmland','corner'])
+    ...docs(['streetside','golf','rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','bus','vehicle','gwonseon','tracks','parcels','facade','traffic','farmland','corner'])
   ],
   'suwon-guide': [
     'README.md', 'DEVLOG.md',
