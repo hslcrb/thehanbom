@@ -204,25 +204,88 @@ export function schoolWindows(scene,material,low){
   Object.assign(s.uniforms,dome.material.uniforms)
   s.uniforms.fabric={value:curtain?1:0}
   s.uniforms.skyWeight={value:low?.235:.132}
-  s.vertexShader='varying vec3 panePosition;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+  // Match the south classroom bays in tools/campus.py, in GLB metres.
+  // Compute a stable key once per vertex, with the same key above the
+  // transom. The rear stair glazing and entrance retain the simpler finish.
+  const varyings=`
+   varying vec3 panePosition;
+   varying vec3 paneEye;
+   flat varying vec3 paneBounds;
+   flat varying vec3 paneSeed;
+  `
+  s.vertexShader=varyings+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    panePosition=position;
+   paneEye=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix)-position;
+   paneBounds=vec3(0.);
+   paneSeed=vec3(0.);
+   if(normal.z>.99&&abs(position.z-.1075)<.017&&abs(position.x)<40.){
+    float bay=floor(position.x/5.);
+    float level=floor(position.y/3.64);
+    float offset=(bay+.5)*5.;
+    float col=floor((position.x-offset)/1.04+2.);
+    bool upper=position.y-level*3.64>2.34;
+    paneBounds=vec3(offset+(col-1.5)*1.04,level*3.64+(upper?2.36:1.),upper ? .29 : 1.32);
+    vec3 key=fract(vec3(1.+4.*(bay+8.)+col+64.*level)*vec3(.1031,.1030,.0973));
+    key+=dot(key,key.yzx+33.33);
+    paneSeed=fract((key.xxy+key.yxx)*key.zyx);
+   }
   `)
-  s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+`
-   varying vec3 panePosition;
+  s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+varyings+`
    uniform float fabric,skyWeight;
    void main() {`).replace('#include <emissivemap_fragment>',`
     #include <emissivemap_fragment>
     vec3 look=normalize(vViewPosition);
     vec3 outside=inverseTransformDirection(reflect(-look,normal),viewMatrix);
-    float along=panePosition.x+panePosition.z;
-    float folds=cos(along*46.)*.13+sin(along*28.)*.09;
-    float blind=cos(panePosition.y*73.)*.051;
-    float visible=1.-smoothstep(.012,.105,fwidth(along)+fwidth(panePosition.y));
-    diffuseColor.rgb*=1.+mix(blind,folds,fabric)*visible;
     float sheen=pow(1.-clamp(dot(normal,look),0.,1.),3.);
+    float along=panePosition.x+panePosition.z;
+    float footprint=fwidth(along)+fwidth(panePosition.y);
+    float visible=1.-smoothstep(.012,.105,footprint);
+    float reflected=1.-.47*fabric;
+    if(paneBounds.z>0.){
+     vec2 pane=panePosition.xy-paneBounds.xy;
+     float h=paneBounds.z;
+     float aa=clamp(.68*footprint,.002,.105);
+     float detail=1.-smoothstep(.036,.205,footprint);
+     // Intersect the ray past the glass with the curtain. Its edge moves
+     // behind the physical frame, which is left to Blender.
+     vec2 slope=paneEye.xy/max(abs(paneEye.z),.23*length(paneEye));
+     vec2 back=pane-slope*(.115+.083*paneSeed.z);
+     float side=paneSeed.x>.5?-1.:1.;
+     float bow=.014*sin(3.3*back.y+paneSeed.z*6.28);
+     float gathered=.5+side*back.x+bow;
+     float pull=mix(max(-.1,(paneSeed.y-.47)*.69),.63+.61*paneSeed.y,fabric);
+     float coverage=1.-smoothstep(pull-aa,pull+aa,gathered);
+     float cloth=h<.4?0.:mix(fabric,coverage,detail);
+     // Keep each group of folds fixed in room space. Let fine creases and
+     // the horizontal louvres disappear before they become subpixel.
+     float phase=back.x*(40.+16.*paneSeed.x)+6.28*paneSeed.z+.18*back.y;
+     float fluting=cos(phase+.61*sin(phase*.41))*.148+sin(phase*1.97)*.041;
+     float hem=1.-smoothstep(.008,.017+aa,abs(back.y-.088));
+     vec3 linen=mix(vec3(.201,.247,.222),vec3(.329,.321,.286),paneSeed.x);
+     linen*=1.+(fluting-.115*hem)*visible;
+     vec3 inner=mix(vec3(.046,.057,.069),vec3(.127,.142,.136),paneSeed.z);
+     inner*=.87+.19*clamp(back.y/h,0.,1.);
+     float slats=smoothstep(.19,.57,paneSeed.x);
+     inner*=1.+.058*cos(back.y*74.+phase*.025)*visible*slats;
+     // The fabric casts a narrow soft shadow on the darker backing.
+     inner*=1.-.18*(1.-smoothstep(0.,.067+aa,gathered-pull))*detail;
+     float edge=min(.505-abs(pane.x),min(pane.y,h-pane.y));
+     float rim=smoothstep(-aa,.016+aa,edge);
+     float recess=min(.505-abs(pane.x-.035*slope.x),min(pane.y,h-pane.y));
+     float reveal=.64+.36*smoothstep(-.018,.102,recess);
+     float lintel=.83+.17*smoothstep(0.,.17,h-pane.y);
+     float contact=mix(1.,reveal*lintel*(.58+.42*rim),detail);
+     diffuseColor.rgb=mix(inner,linen,cloth)*contact;
+     metalnessFactor=mix(metalnessFactor,.11,cloth);
+     reflected=(.83+.38*paneSeed.y)*(1.-.33*cloth)*contact;
+    }else{
+     float folds=cos(along*46.)*.13+sin(along*28.)*.09;
+     float blind=cos(panePosition.y*73.)*.051;
+     diffuseColor.rgb*=1.+mix(blind,folds,fabric)*visible;
+    }
     vec3 skyTint=reflectedSky(outside,.18);
-    totalEmissiveRadiance+=skyTint*vec3(.75,.93,.98)*(skyWeight+.27*sheen)*(1.-.47*fabric);
+    totalEmissiveRadiance+=skyTint*vec3(.75,.93,.98)*(skyWeight+.27*sheen)*reflected;
    `)
  }
 }
