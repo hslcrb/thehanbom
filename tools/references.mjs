@@ -5,6 +5,7 @@ import {photos} from '../photos.js'
 
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
+ ['한봄고 교실과 칠판, 창가','classroom','classroom class-seat class-rear class-window class-board','classroom class-board class-rear pupil-desk'],
  ['한봄고 야외 농구장과 슛 연습','basketball','tiles fence','basketball court court-surface basketball-ball hoops'],
  ['한봄고 체육관과 배구 서브 연습','volleyball','gym','gym'],
  ['수원역에서 화서역까지 1호선','train','suwon-platform','line-one commuter'],

@@ -1,5 +1,6 @@
 // Local Z increases towards the field. Blender's Y points towards the corridor.
 import plan from './classroom-plan.json' with {type:'json'}
+import camera from './classroom-camera.json' with {type:'json'}
 import school from './school-profile.json' with {type:'json'}
 
 export const roomOrigin=[
@@ -45,11 +46,16 @@ export function walkRoom(x,z,dx,dz){
 }
 export const indoorViews=[
  ['한봄고 교실','classroom',[3.63,-2.08,1.55,1.98,-.09]],
+ ['교실 칠판 사진 시점','class-board',camera.pose],
  ['교실 가운데 자리','class-seat',seatView(12)],
  ['교실 창밖 운동장','class-window',[1.88,3.33,1.68,3.34,-.165]],
  ['교탁에서 본 교실','class-rear',[-3.92,.25,1.62,-1.55,-.12]]
 ]
 export function classroomViews(campusView){
  const [cx,cz,h]=roomOrigin
- return indoorViews.map(([name,id,[x,z,eye,yaw,pitch]])=>[name,id,campusView(cx+x,cz+z,h+eye,yaw,pitch)])
+ return indoorViews.map(([name,id,[x,z,eye,yaw,pitch,vertical]])=>{
+  const item=[name,id,campusView(cx+x,cz+z,h+eye,yaw,pitch)]
+  if(vertical)item.push(null,vertical,895/512)
+  return item
+ })
 }

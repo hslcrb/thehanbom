@@ -45,6 +45,15 @@ const bundles = {
     ...docs(['hoops','basketball','basketball-physics','basketball-ball','court','court-surface']),
     ...['basketball','basketball-corner','basketball-east','basketball-rim'].map(n=>'docs/views/'+n+'.jpg')
   ],
+  'classroom-blender': [
+    ...models(['Classroom']),
+    'tools/classroom.py','tools/class_shell.py','tools/class_rear.py','tools/class_board.py','tools/pupil_desk.py',
+    'tools/class_light.py','tools/fit_classroom.py','tools/fit_aerial.py','tools/school_profile.py',
+    'school-profile.json','classroom-plan.json','classroom-camera.json',
+    'classroom.js','classroom-layout.js','classroom-render.js',
+    ...docs(['classroom','class-board','class-rear','pupil-desk','bays']),
+    ...['classroom','class-seat','class-window','class-rear','class-night','measure-class-board'].map(n=>'docs/views/'+n+'.jpg')
+  ],
   'gym-blender': [
     ...models(['Gym']), 'tools/gym.py', 'tools/fit_aerial.py', 'tools/fit_gym.py',
     'gym-camera.json', 'tools/school_profile.py', 'school-profile.json', 'docs/gym.md', 'docs/views/volleyball.jpg',

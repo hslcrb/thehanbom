@@ -11,6 +11,7 @@ import tiles from '../tiles-camera.json' with {type:'json'}
 import stage from '../stage-camera.json' with {type:'json'}
 import southwest from '../southwest-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
+import classroom from '../classroom-camera.json' with {type:'json'}
 import gym from '../gym-camera.json' with {type:'json'}
 
 const frames=[
@@ -59,6 +60,11 @@ frames.push(['floor',1170,878,gym.court,[...indoor[4],...indoor[5]],
  ['엔드라인 왼쪽 끝','엔드라인 오른쪽 끝'],{
  image:'volleyball-floor',visit:'/gym/#floor',url:indoor[6].url
 }])
+frames.push(['class-board',895,512,classroom,[
+ '외곽 틀 왼쪽 아래','외곽 틀 오른쪽 위','외곽 틀 오른쪽 아래',
+ '필기면 왼쪽 위','필기면 오른쪽 위','필기면 오른쪽 아래','필기면 왼쪽 아래',
+ '교훈 중심','태극기 중심','오른쪽 표찰 중심','칠판등 왼쪽 끝','칠판등 첫 이음부','칠판등 둘째 이음부','칠판등 오른쪽 끝'
+],['TV 오른쪽 아래','TV 오른쪽 위','교탁 상판 오른쪽 앞','교탁 왼쪽 앞발','디지털 시계 중심']])
 export const markCount=frames.reduce((total,frame)=>total+frame[3].points.length,0)
 export function measure([slug,width,height,{pose,points,checks=[]},labels,verify=[],source={}]){
  const {image='measure-'+slug,visit='/#'+slug,url=photos[slug][1]}=source

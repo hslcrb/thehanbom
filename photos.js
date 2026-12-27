@@ -2,6 +2,11 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ classroom:['2026년 시험장 교실 정면',blog('jangggu_','224391018176'),'칠판, 교탁과 보조 책상, 천장등과 책상 다리를 확인했습니다. 여러 시기의 사진을 합친 재구성으로 실제 교실 위치와 좌석 수는 확인되지 않았습니다.'],
+ 'class-board':['교실 칠판과 교탁 사진',blog('jangggu_','224391018176'),'필기면, 표찰, 칠판등 등 14곳으로 시점을 맞췄습니다. 오른쪽 시계와 이동 가능한 TV, 교탁 다섯 곳에서 남은 차이를 비교해 보세요.'],
+ 'class-seat':['한봄고 시험장 책상과 전면',blog('com2636','222886061804'),'가운데 자리에 앉아 왼쪽 창, TV와 칠판을 바라보는 시점입니다. 2022년 사진과 달리 이후에 설치한 가림판을 반영했습니다.'],
+ 'class-window':['진로 수업 중 보이는 남향 창과 가로대',blog('zampina2016','224223658033'),'가로대 두 줄과 모아 둔 커튼을 대조했습니다. 창밖은 가상으로 정한 층과 위치에서 바라본 운동장입니다.'],
+ 'class-rear':['2023년 7월 고사장 후면과 창가',blog('morning_ginger','223145465371'),'사물함 12열 두 단, 게시판, 청소도구와 공기청정기 모양을 비교했습니다. 게시물과 시간표는 임의로 그렸습니다.'],
  'east-command':['동장대 연무대',blog('apexism','223369751727'),'열린 마루와 단층 처마, 앞쪽으로 나온 단을 참고했습니다. 기둥 간격과 장식은 근사했습니다.'],
  'west-command':['팔달산 정상 서장대',blog('walkinhealing','223314162896'),'상층과 하층의 너비, 서노대와의 상대적인 위치를 비교했습니다. 마루 높이와 처마 곡선은 추정했습니다.'],
  fortress:['수원화성과 팔달산 능선',blog('csbae426','223068797421'),'팔달산과 성곽을 상공에서 내려다봅니다. 원문은 산 위의 길을 걸어가며 기록했습니다. 남쪽의 끊어진 구간은 그대로 비웠습니다.'],
@@ -107,10 +112,11 @@ export function referencePanel(spots,jump){
   const gate=['portal','gate-sign','entrance','corner'].includes(list.value)
   const shade=['south','shade','deck'].includes(list.value)
   const southwest=['crossing','southwest'].includes(list.value)
+  const classroom=list.value.startsWith('class')
   const indoor=list.value==='gym'
   const court=['court','court-floor','tiles','fence'].includes(list.value)
-  compare.parentElement.hidden=!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
-  compare.href='/references/compare/#'+(court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
+  compare.parentElement.hidden=!classroom&&!court&&!indoor&&!southwest&&!front&&!gate&&!shade&&!['hanbom','aerial'].includes(list.value)
+  compare.href='/references/compare/#'+(classroom?'class-board':court?(['fence','court'].includes(list.value)?'fence':'tiles'):indoor?'stage':southwest?'southwest':shade?'shade':gate?'portal':list.value==='assembly'?'assembly':front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail

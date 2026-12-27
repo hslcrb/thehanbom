@@ -288,3 +288,35 @@
 @media(max-width:480px){#wall-tour button,#wall-tour select{padding:9px 7px}#wall-tour:not([hidden]){bottom:auto;top:85px}}
 @media(min-width:481px) and (max-width:700px){#wall-tour:not([hidden]){bottom:auto;top:85px}}
 @media(max-height:500px) and (max-width:700px){#wall-tour:not([hidden]){bottom:37px;top:auto;left:3%;transform:none}}
+
+/* The room toolbar remains reachable above the movement stick. */
+#class-go{background:#cef791;color:#142723}
+#class-controls:not([hidden]),#room-error:not([hidden]){position:fixed;z-index:2;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:98vw;background:#0d2324ea;border:1px solid #fff3;border-radius:26px;padding:5px}
+#class-controls button,#class-controls select{padding:9px 13px;font-size:13px}
+#class-controls [aria-pressed=true],#blackboard [aria-pressed=true]{background:#cef791;color:#142723}
+#room-error:not([hidden]){padding:12px 15px;text-align:center}
+.indoors section:before{content:'사진 기반 재구성 · 층과 배치는 추정';font-size:12px;text-shadow:0 1px 5px #111}
+.indoors footer span,.indoors #coords{display:none}
+#blackboard{width:min(96vw,132vh,1130px);max-width:96vw;padding:12px;border-radius:18px;background:#172527}
+#chalk-surface{width:100%;display:block;touch-action:none;cursor:crosshair;outline:3px solid #b2a481}
+#blackboard form{margin-top:12px;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;float:none}
+#blackboard small{text-align:center;letter-spacing:0;margin-top:9px}
+@media(max-width:750px),(pointer:coarse){
+ #class-controls:not([hidden]){top:auto;bottom:177px}
+ .indoors section{top:71px}
+ #class-controls button,#class-controls select{padding:9px 7px;font-size:12px}
+ #class-go{padding-inline:6px}
+ .indoors #travel{max-width:68vw}
+ .indoors aside{bottom:42px}
+}
+@media(max-width:389px){
+ #class-controls button,#class-controls select{padding-inline:4px;font-size:11px}
+ section:has(#class-go:not([hidden])) #travel{max-width:43vw}
+}
+@media(max-height:550px){
+ .indoors aside,.indoors section:before,.indoors h1{display:none}
+ .indoors section{top:67px;bottom:auto}
+ #class-controls:not([hidden]){top:auto;bottom:43px;right:2%;left:auto;transform:none}
+ #class-controls button,#class-controls select{padding:8px;font-size:12px}
+}
+.indoors:has(#chalk:disabled) #progress:not([hidden]){top:50%;right:50%;transform:translate(50%,-50%);background:#102423ef;border:1px solid #fff3;border-radius:24px;padding:12px 19px;white-space:nowrap;pointer-events:none}

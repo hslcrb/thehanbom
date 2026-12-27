@@ -1,3 +1,5 @@
+import {classroom} from './classroom.js'
+import {indoorViews} from './classroom-layout.js'
 import {basketballLink,courtGame} from './basketball.js'
 import {courtSurface} from './court-surface.js'
 import {sportsTurf} from './sports-turf.js'
@@ -185,7 +187,7 @@ async function start(){
    pending ||= venue.state==='loading'
    failed ||= venue.state==='error'
   }
-  const status=failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
+  const status=room.pending?'교실 불러오는 중…':failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
   if(progress.textContent!==status){progress.textContent=status;progress.hidden=!status}
  }
  const campusScene=model.scene,schoolMaterials=new WeakSet()
@@ -280,12 +282,13 @@ async function start(){
   }
   trees=landscape(scene,height,data,(x,z)=>fortressClear(x,z)||streetsideClear(x,z)||keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||hwaseoStopClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
-  if(!hoops.active&&!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
+  if(!room.active&&!hoops.active&&!train.active&&!game.active&&!bus.active&&walking&&footBlocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
+ const classroomIds=indoorViews.map(([,slug])=>spots.findIndex(s=>s[1]===slug))
+ const groups=[['한봄고등학교',[0,...classroomIds,20,9,43,47,41,44,45,19,10,67,68,42,11,22,51,52,53,32,33,12,50,49,54,57,55,58,56,59,25,36,23,24,40,35]],['수원시',[48,8,3,63,66,64,65,2,62,16,61,1,17,18,31,4,21,28,29,30,26,27,6,13]],['수원화성',fortressViews.map(v=>spots.indexOf(v))],['호수와 산, 공원',[7,15,14,60,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -301,6 +304,9 @@ async function start(){
  }
  let walking=false,yaw=0,pitch=0,alt=0
  const keys=new Set(),joy=new T.Vector2()
+ const room=classroom({loader,campus:campusScene,renderer,low,
+  turn:(a,t)=>{yaw=a;pitch=t;if(lens)viewAngle()},toSchool:()=>jump(spots.findIndex(s=>s[1]==='clock'))})
+ $('#class-go').onclick=()=>jump(classroomIds[0])
  const game=football(scene,height)
  const hoops=courtGame(campusScene,low)
  const auto=motoring(scene,loader,height,(x,z)=>blocked(x,z)||stationLift(x,z)>0||hwaseoStopLift(x,z)>0||railwayClear(x,z),file=>fetchAsset(file).then(r=>r.json()))
@@ -354,6 +360,7 @@ async function start(){
  }
  $('#basketball').onclick=()=>{if(!hoops.active)practice()}
  function mode(w){
+  room.leave()
   feet=0
   tour.stop()
   hoops.leave()
@@ -395,10 +402,12 @@ async function start(){
  }
  function jump(i){
   const [name,slug,[x,z,h,angle,tilt]]=spots[i]
-  mode(h<2||slug==='suwon-platform'||slug==='hwaseo-platform'||slug==='hwahong-bridge')
+  const indoor=classroomIds.includes(i)
+  mode(indoor||h<2||slug==='suwon-platform'||slug==='hwaseo-platform'||slug==='hwahong-bridge')
   if(spots[i][4])viewAngle(spots[i][4],spots[i][5])
   p.set(x,height(x,z)+h,z)
-  if(walking&&footBlocked(p.x,p.z))land()
+  if(indoor)room.enter(slug)
+  else if(walking&&footBlocked(p.x,p.z))land()
   yaw=angle;alt=walking&&h>=2?1.73:h;pitch=tilt
   $('#place').textContent=name;select.value=-1
   history.replaceState(null,'','#'+slug)
@@ -446,7 +455,7 @@ async function start(){
  }
  initial();window.onhashchange=initial
  select.onchange=()=>{if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
- $('#fly').onclick=()=>mode(false)
+ $('#fly').onclick=()=>room.active?jump(0):mode(false)
  $('#walk').onclick=()=>{
   if(hoops.active||train.active||bus.active||game.active||auto.active){mode(true);return}
   if(walking)return
@@ -467,7 +476,7 @@ async function start(){
    if(!e.repeat)tour.toggle()
    return
   }
-  if(hoops.key(e))return
+  if(room.key(e)||hoops.key(e))return
   if(train.active&&['Space','KeyC'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)(e.code==='Space'?train.togglePause():train.switchView())
@@ -540,6 +549,7 @@ async function start(){
  const walkBlocked=(x,z)=>footBlocked(x,z)||bus.blocks(x,z)||cars.blocks(x,z)
  function move(side,fwd){
   if(!side&&!fwd)return
+  if(room.active){room.move(side*.54,fwd*.54,yaw);return}
   const x=clamp(p.x+side*Math.cos(yaw)-fwd*Math.sin(yaw),-5110,15350)
   const z=clamp(p.z-side*Math.sin(yaw)-fwd*Math.cos(yaw),-10230,10230)
   if(walking){[p.x,p.z]=step(p.x,p.z,x-p.x,z-p.z,walkBlocked)}
@@ -556,6 +566,7 @@ async function start(){
  const clock=new T.Clock(),key=(a,b)=>Number(keys.has(a)||keys.has(b))
  $('#shot').onclick=()=>{
   renderer.render(scene,cam)
+  if(room.active)room.render(cam)
   const photo=document.createElement('canvas')
   photo.width=canvas.width;photo.height=canvas.height
   const ctx=photo.getContext('2d')
@@ -599,7 +610,11 @@ async function start(){
    move(side*speed/length,fwd*speed/length)
    if(!walking)alt=clamp(alt+(key('KeyE')-key('KeyQ'))*speed,2,9500)
   }
-  if(!hoops.active&&!train.active&&!bus.active&&!auto.active){
+  if(room.active){
+   room.update(dt,p,moment,sun)
+   alt=p.y-campusScene.position.y
+   cam.rotation.set(pitch,yaw,0,'YXZ')
+  }else if(!hoops.active&&!train.active&&!bus.active&&!auto.active){
    const [lateral,forward]=local(p.x,p.z)
    const stair=walking?campusLift(lateral,forward):0
    feet=walking?fortressLift(p.x,p.z,feet,height):0
@@ -624,6 +639,8 @@ async function start(){
   updateRail(p)
   updateWire(p.x,p.z,alt)
   updateVenues()
+  $('#class-go').hidden=room.active||game.active||hoops.active||tour.active||auto.active||train.active||bus.active||
+   p.distanceTo(campusScene.position)>112
   updatePosts(p);walls(p);falls(p,clock.elapsedTime,scene.userData.night)
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   fields(p);trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
@@ -638,6 +655,7 @@ async function start(){
   }
   compass(bus.active?bus.vehicle:auto.active?auto.car:p,alt,auto.active?auto.car.yaw:yaw)
   renderer.render(scene,cam)
+  if(room.active)room.render(cam)
   requestAnimationFrame(render)
  }
  render();$('#loading').remove()
