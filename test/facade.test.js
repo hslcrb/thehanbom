@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {MeshStandardMaterial,ShaderLib} from 'three'
 import {schoolWindows} from '../facade.js'
+import {schoolShade} from '../occlusion.js'
 
 test('school panes share the sky dome’s live light settings in both rendering modes',()=>{
  const uniforms={skyMap:{value:{}},duskMap:{value:{}},glow:{value:0},spin:{value:0},haze:{value:{}}}
@@ -40,6 +41,9 @@ test('the south classroom mask fits both glass bands of every existing bay',()=>
     a.count*(a.type==='VEC3'?3:1))
  }
  const panes=new Map()
+ // The shader uses the real bay width for curtain placement. A single
+ // opening spans both the lower panes and their narrower top lights.
+ const rooms=new Map()
  for(const mesh of gltf.meshes)for(const prim of mesh.primitives){
   const name=gltf.materials[prim.material].name
   if(!['Curtain','Glass','Smoke'].includes(name))continue
@@ -57,9 +61,21 @@ test('the south classroom mask fits both glass bands of every existing bay',()=>
    const u=x-((bay+.5)*5+(slot-(level===4?2:1.5))*pitch),v=y-level*3.64-(upper?2.36:1)
    assert.ok(Math.abs(Math.abs(u)-(pitch-.03)/2)<.002)
    assert.ok(Math.min(Math.abs(v),Math.abs(v-(upper ? .29 : 1.32)))<.002)
+   const id=bay+8+16*level
+   if(!rooms.has(id))rooms.set(id,{x:new Set(),y:new Set()})
+   const opening=rooms.get(id)
+   opening.x.add((pos[i]-(bay+.5)*4.63).toFixed(3))
+   opening.y.add((y-level*3.64).toFixed(3))
    const key=[bay,level,col,upper].join()
    panes.set(key,(panes.get(key)||0)+1)
   }
+ }
+ assert.equal(rooms.size,16*5)
+ for(const opening of rooms.values()){
+  assert.equal(opening.x.size,8)
+  assert.ok(Math.abs(Math.max(...opening.x)-1.912)<.002)
+  assert.ok(Math.abs(Math.min(...opening.x)+1.912)<.002)
+  assert.deepEqual([...opening.y].sort(),['1.000','2.320','2.360','2.650'])
  }
  assert.equal(panes.size,16*5*4*2)
  for(const count of panes.values())assert.equal(count,6)
@@ -79,4 +95,23 @@ test('school glass keeps directional shading and filters fine folds at a distanc
  assert.equal(mat.roughness,.16)
  assert.equal(mat.metalness,.44)
  assert.equal(mat.map,null)
+})
+
+test('both glass finishes keep the baked shading and existing night uniforms without a reflection texture',()=>{
+ const shared={skyMap:{value:{}},duskMap:{value:{}},night:{value:0},haze:{value:{}},glow:{value:0},spin:{value:0}}
+ const map={},shade=schoolShade(map)
+ for(const low of [true,false])for(const name of ['Curtain','Glass']){
+  const mat=new MeshStandardMaterial({name})
+  schoolWindows({children:[{material:{uniforms:shared}}]},mat,low)
+  shade(mat)
+  const s={...ShaderLib.standard,uniforms:{}}
+  mat.onBeforeCompile(s)
+  assert.equal(s.uniforms.night,shared.night)
+  assert.equal(s.uniforms.campusLight.value,map)
+  assert.deepEqual(Object.keys(s.uniforms).sort(),[...Object.keys(shared),'fabric','skyWeight','campusLight'].sort())
+  assert.match(s.vertexShader,/metricPane=vec4\(position.xy/)
+  assert.match(s.fragmentShader,/schoolYard\(courtyard,metricPane.xy/)
+  assert.match(s.fragmentShader,/campusProbe.z\*\(1.-skyAccess\)/)
+  assert.match(s.fragmentShader,/onDuty\*contact\*falloff\*aperture/)
+ }
 })

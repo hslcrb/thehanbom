@@ -287,6 +287,59 @@ export function facade(scene){
  return material
 }
 
+const courtyardReflection=/* glsl */`
+// Rays reflected by the flat south glazing stay in school-local metres.
+// Use broad silhouettes, with the sky panorama visible between them. No
+// scene capture or second camera is needed. Positive slope.y looks down.
+vec3 schoolYard(vec3 sky,vec2 p,vec2 slope,float footprint){
+ if(night>=.99||footprint>.28||(slope.y<-.30&&abs(slope.x)<.33))return sky;
+ vec3 light=haze*vec3(1.,.90,.78);
+ // The post office's north elevation, then the nearer row of trees.
+ vec2 post=p-154.*slope;
+ float tower=(1.-smoothstep(25.,30.,abs(post.x-36.4)))*(1.-smoothstep(38.,44.,post.y));
+ float ribbon=1.-smoothstep(9.56,11.,abs(post.x-46.7));
+ float windows=mix(.5+.5*cos(1.44*(post.y-17.25)),.94,ribbon);
+ windows*=smoothstep(-.54,.44,cos(1.68*post.x))*(1.-smoothstep(36.,38.,post.y));
+ vec3 image=mix(sky,light*(.61-.25*windows),tower*.78);
+ vec2 yard=p-61.*slope;
+ float crowns=8.26+.75*sin(yard.x*1.16)+.48*cos(yard.x*2.54);
+ float leaves=sin(6.14*yard.x+2.42*yard.y+cos(yard.y*4.1-yard.x*4.8));
+ leaves*=1.-smoothstep(.039,.11,footprint);
+ crowns+=leaves*.33;
+ float trees=(1.-smoothstep(33.,41.,abs(yard.x+2.)))*(1.-smoothstep(crowns-.69,crowns+.56,yard.y));
+ image=mix(image,light*vec3(.20,.29,.18)*(1.+.13*leaves),trees);
+ // At an oblique angle the gym or the red east wing obscures the skyline.
+ bool east=slope.x<0.;
+ float wall=(east?36.-p.x:p.x+51.1)/max(.001,abs(slope.x));
+ float height=p.y-wall*slope.y;
+ float span=smoothstep(east?2.:12.,east?4.:14.,wall)*(1.-smoothstep(51.,54.,wall));
+ float cap=east?11.44:13.87;
+ float band=east?smoothstep(7.,7.5,height):1.-smoothstep(1.9,2.45,abs(height-8.5));
+ vec3 side=east?mix(vec3(.49),vec3(.46,.094,.137),band):mix(vec3(.088,.245,.205),vec3(.64),band);
+ image=mix(image,light*side,span*(1.-smoothstep(cap-.5,cap+.5,height))*smoothstep(-.24,.36,height));
+ // Grass and the blue basketball court from tools/basketball.py.
+ if(slope.y>.0){
+  float b=(p.y-.08)/max(slope.y,.009);
+  vec2 ground=vec2(p.x-b*slope.x,b);
+  vec2 d=abs(ground-vec2(24.,34.))-vec2(7.36,14.);
+  float court=1.-smoothstep(-.86,.86,max(d.x,d.y));
+  vec3 surface=mix(vec3(.37,.48,.155),vec3(.156,.31,.49),court);
+  float field=smoothstep(10.,14.,b)*(1.-smoothstep(53.,59.,b))*(1.-smoothstep(38.,44.,abs(ground.x+5.9)));
+  image=mix(image,light*surface,field);
+ }
+ // Teal, white and mint seating shelter, 2.57 m roof panels (portico.py).
+ vec2 porch=p-9.*slope;
+ float a=abs(porch.x);
+ float end=porch.x<0.?37.45:32.31;
+ float roof=smoothstep(6.3,7.,a)*(1.-smoothstep(end-.5,end+.5,a));
+ roof*=1.-smoothstep(.28,.61+2.16*abs(slope.y),abs(porch.y-3.34));
+ float stripe=cos((a-7.89)*PI/2.57);
+ vec3 panel=mix(vec3(.22,.58,.49),vec3(.96,.99,.98),1.-smoothstep(.49,.87,abs(stripe)));
+ image=mix(image,light*panel,roof);
+ return mix(sky,image,(1.-night)*(1.-smoothstep(.11,.28,footprint)));
+}
+`
+
 // Project daylight and cloud colour on the individually modelled school
 // panes, including devices where scene-wide environment lighting is disabled.
 export function schoolWindows(scene,material,low){
@@ -307,6 +360,8 @@ export function schoolWindows(scene,material,low){
    varying vec3 paneEye;
    flat varying vec3 paneBounds;
    flat varying vec3 paneSeed;
+   flat varying vec3 roomSeed;
+   varying vec4 metricPane;
   `
   s.vertexShader=varyings+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
@@ -314,9 +369,11 @@ export function schoolWindows(scene,material,low){
    paneEye=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix)-position;
    paneBounds=vec3(0.);
    paneSeed=vec3(0.);
+   roomSeed=vec3(0.);
+   metricPane=vec4(0.);
    if(normal.z>.99&&abs(position.z-.1075)<.017&&abs(position.x)<8.*float(${profile.bay})){
     // Undo the construction transform used by school_profile.py for the
-    // pane-local frame and blind calculations, leaving world positions intact.
+    // pane-local frame and curtain calculations, leaving world positions intact.
     panePosition.x*=5./float(${profile.bay});
     panePosition.y-=float(${profile.threshold})+step(float(${profile.floor+profile.threshold+profile.firstExtra}),position.y)*float(${profile.firstExtra});
     float bay=floor(panePosition.x/5.);
@@ -334,9 +391,16 @@ export function schoolWindows(scene,material,low){
     vec3 key=fract(vec3(1.+4.*(bay+8.)+col+64.*level)*vec3(.1031,.1030,.0973));
     key+=dot(key,key.yzx+33.33);
     paneSeed=fract((key.xxy+key.yxx)*key.zyx);
+    // One pair of drapes per classroom opening and independent pane tint.
+    key=fract(vec3(1.+bay+8.+16.*level)*vec3(.1171,.131,.1379));
+    key+=dot(key,key.yzx+33.33);
+    roomSeed=fract((key.xxy+key.yxx)*key.zyx);
+    // School coordinates, distance from bay centre and half width, metres.
+    float scaleX=float(${profile.bay})/5.;
+    metricPane=vec4(position.xy,position.x-offset*scaleX,.5*(pitch-.03)*scaleX);
    }
   `)
-  s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+varyings+`
+  s.fragmentShader=s.fragmentShader.replace('void main() {',skyReflection+courtyardReflection+varyings+`
    uniform float fabric,skyWeight;
    void main() {`).replace('#include <emissivemap_fragment>',`
     #include <emissivemap_fragment>
@@ -347,66 +411,92 @@ export function schoolWindows(scene,material,low){
     float footprint=fwidth(along)+fwidth(panePosition.y);
     float visible=1.-smoothstep(.012,.105,footprint);
     float reflected=1.-.47*fabric;
+    vec3 courtyard=reflectedSky(outside,.18);
     if(paneBounds.z>0.){
      vec2 pane=panePosition.xy-paneBounds.xy;
      float h=paneBounds.z;
      float aa=clamp(.68*footprint,.002,.105);
      float detail=1.-smoothstep(.036,.205,footprint);
-     // Intersect the ray past the glass with the curtain. Its edge moves
-     // behind the physical frame, which is left to Blender.
+     // The cloth hangs behind the complete bay.
+     // Both the transom and main panes see the same edge and folds.
      vec2 slope=paneEye.xy/max(abs(paneEye.z),.23*length(paneEye));
-     vec2 back=pane-slope*(.115+.083*paneSeed.z);
-     float side=paneSeed.x>.5?-1.:1.;
-     float bow=.014*sin(3.3*back.y+paneSeed.z*6.28);
-     float gathered=.5+side*back.x+bow;
-     float pull=mix(max(-.1,(paneSeed.y-.47)*.69),.63+.61*paneSeed.y,fabric);
-     float coverage=1.-smoothstep(pull-aa,pull+aa,gathered);
-     float cloth=h<.4?0.:mix(fabric,coverage,detail);
-     // Keep each group of folds fixed in room space. Let fine creases and
-     // the horizontal louvres disappear before they become subpixel.
-     float phase=back.x*(40.+16.*paneSeed.x)+6.28*paneSeed.z+.18*back.y;
-     float fluting=cos(phase+.61*sin(phase*.41))*.148+sin(phase*1.97)*.041;
-     float hem=1.-smoothstep(.008,.017+aa,abs(back.y-.088));
-     vec3 linen=mix(vec3(.46,.544,.322),vec3(.672,.635,.433),paneSeed.x);
-     linen*=1.+(fluting-.115*hem)*visible;
-     // A cross rail seen through the pane in classroom photographs.
-     float rail=1.-smoothstep(.019,.029+aa,abs(back.y-.35));
-     linen=mix(linen,vec3(.18,.196,.156),rail*detail*.72);
-     vec3 inner=mix(vec3(.046,.057,.069),vec3(.127,.142,.136),paneSeed.z);
-     inner*=.87+.19*clamp(back.y/h,0.,1.);
-     float slats=smoothstep(.19,.57,paneSeed.x);
-     inner*=1.+.058*cos(back.y*74.+phase*.025)*visible*slats;
-     // The fabric casts a narrow soft shadow on the darker backing.
-     inner*=1.-.18*(1.-smoothstep(0.,.067+aa,gathered-pull))*detail;
-     float edge=min(.505-abs(pane.x),min(pane.y,h-pane.y));
-     float rim=smoothstep(-aa,.016+aa,edge);
-     float recess=min(.505-abs(pane.x-.035*slope.x),min(pane.y,h-pane.y));
-     float reveal=.64+.36*smoothstep(-.018,.102,recess);
-     float lintel=.83+.17*smoothstep(0.,.17,h-pane.y);
-     float contact=mix(1.,reveal*lintel*(.58+.42*rim),detail);
-     diffuseColor.rgb=mix(inner,linen,cloth)*contact;
-     metalnessFactor=mix(metalnessFactor,.11,cloth);
-     // Diffuse light passing through fabric at the other side of the glass.
-     totalEmissiveRadiance+=linen*cloth*(.12-.075*glow)*contact;
+     float depth=.149+.054*roomSeed.z;
+     vec2 back=pane-slope*depth;
+     float across=metricPane.z-slope.x*depth;
+     float elevation=back.y+(h<.4?1.36:0.);
+     float bow=.025*sin(2.62*elevation+roomSeed.z*6.28);
+     float pin=1.-smoothstep(.01,.32,abs(elevation-.35));
+     float gathered=1.92-abs(across)+bow+.036*pin;
+     float draw=across<0.?roomSeed.x:roomSeed.y;
+     float pull=.12+1.97*draw*draw;
+     float width=max(aa,.013);
+     float coverage=1.-smoothstep(pull-width,pull+width,gathered);
+     float cloth=mix(coverage,.32,smoothstep(.125,.31,footprint));
+     // A muted yellow-green sheer, or a cooler grey drape. Tighter folds
+     // collect near the jamb. The rail and sill cast soft horizontal bands.
+     float phase=across*(40.+9.*roomSeed.z+6.*(1.-draw))+6.28*roomSeed.x+.26*elevation+1.5*bow;
+     float fluting=cos(phase+.66*sin(phase*.38));
+     float fold=(fluting*.162-.081*fluting*fluting+sin(phase*1.93)*.041)*visible;
+     float hem=1.-smoothstep(.011,.019+aa,abs(elevation-.109));
+     vec3 linen=mix(vec3(.491,.562,.437),vec3(.472,.493,.532),smoothstep(.72,.89,roomSeed.z));
+     linen*=.916+fold-.084*hem*visible+.084*roomSeed.x;
+     linen*=1.-.32*(1.-smoothstep(0.,.117+aa,pull-gathered))*detail;
+     // Interior metal safety rail visible across the whole window. It lies
+     // behind the cloth. Its shadow remains visible through the sheer.
+     float railY=elevation-.38-.052*slope.y;
+     float rail=(1.-smoothstep(.014,.023+aa,abs(railY)))*visible;
+     float glint=1.-smoothstep(.002,.007+aa,abs(railY-.009));
+     linen*=1.-.22*rail;
+     vec3 inner=mix(vec3(.019,.026,.033),vec3(.166,.17,.175),sqrt(paneSeed.z));
+     inner*=.85+.23*clamp(elevation/1.65,0.,1.);
+     inner*=1.-.26*(1.-smoothstep(0.,.115+aa,gathered-pull))*detail;
+     inner=mix(inner,vec3(.038,.044,.045)+.28*glint,rail);
+     inner+=vec3(.059,.07,.061)*(1.-smoothstep(.02,.135,abs(back.y)))*detail;
+     // The offset interior sash reveals its edge at an oblique angle.
+     // Inset distances use the actual glass width, including floor five.
+     float halfWidth=metricPane.w;
+     vec2 glass=vec2(pane.x*halfWidth/.505,pane.y);
+     vec2 sash=glass-.066*slope;
+     float inset=min(halfWidth-abs(sash.x),min(sash.y,h-sash.y));
+     float edge=min(halfWidth-abs(glass.x),min(glass.y,h-glass.y));
+     float bevel=1.-smoothstep(.009-aa,.019+aa,edge);
+     float seal=1.-smoothstep(.017,.027+aa,edge);
+     float returnEdge=1.-smoothstep(-aa,.017+aa,inset);
+     float line=1.-smoothstep(.005,.009+aa,abs(inset-.019));
+     float reveal=.68+.32*smoothstep(-.02,.111,inset);
+     float lintel=.77+.23*smoothstep(0.,.225,h-glass.y);
+     float contact=mix(1.,reveal*lintel*(1.-.31*seal),detail);
+     vec3 trim=mix(vec3(.29,.275,.229),vec3(.48,.48,.443),smoothstep(0.,h,sash.y));
+     vec3 backing=mix(inner,linen,cloth);
+     backing=mix(backing,trim,detail*returnEdge);
+     backing=mix(backing,vec3(.049,.062,.061),max(line,seal)*visible*.94);
+     backing=mix(backing,vec3(.64,.65,.61),visible*bevel);
+     diffuseColor.rgb=backing*contact*vec3(.957,.968,1.024);
+     metalnessFactor=mix(.34,.104,cloth);
+     float transmission=cloth*(1.-returnEdge*detail);
+     totalEmissiveRadiance+=linen*transmission*(.084-.061*glow)*contact;
+     // A small variation in pane squareness breaks up long reflected edges.
+     vec2 tilt=.003*(paneSeed.xy-.5)*detail;
+     courtyard=schoolYard(courtyard,metricPane.xy,slope+tilt,footprint);
      // One switching pattern per classroom, shared by all its panes.
-     // Keep the blinds, reveal and curtain folds visible from the yard.
+     // Keep the rail, reveal and curtain folds visible from the yard.
      if(night>0.){
       vec2 room=floor(paneBounds.xy/vec2(5.,3.64));
       float useRoom=fract(dot(room,vec2(.379,.713))+.48);
       float onDuty=smoothstep(.81,.88,useRoom)*smoothstep(.13,.61,night);
       vec3 tube=mix(vec3(.79,.87,.96),vec3(1.,.79,.52),fract(room.x*.41));
-      float falloff=.32+.23*smoothstep(.0,1.,back.y/h);
+      float falloff=.32+.23*smoothstep(.0,1.65,elevation);
       vec3 curtainLight=linen*vec3(.65,.57,.43);
-      totalEmissiveRadiance+=onDuty*contact*falloff*mix(tube,curtainLight,cloth);
+      float aperture=(1.-returnEdge*detail)*(1.-rail*.87);
+      totalEmissiveRadiance+=onDuty*contact*falloff*aperture*mix(tube,curtainLight,cloth);
      }
-     reflected=(.5+.55*paneSeed.y)*(1.-.42*cloth)*contact;
+     reflected=(.77+.42*paneSeed.y)*(1.-.24*cloth)*contact*mix(.63,1.,smoothstep(.02,.39,paneSeed.z));
     }else{
      float folds=cos(along*46.)*.13+sin(along*28.)*.09;
      float blind=cos(panePosition.y*73.)*.051;
      diffuseColor.rgb*=1.+mix(blind,folds,fabric)*visible;
     }
-    vec3 skyTint=reflectedSky(outside,.18);
-    totalEmissiveRadiance+=skyTint*vec3(.75,.93,.98)*(skyWeight+.27*sheen)*reflected;
+    totalEmissiveRadiance+=courtyard*vec3(.75,.93,.98)*(skyWeight+.27*sheen)*reflected;
    `)
  }
 }
