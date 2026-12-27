@@ -4,7 +4,7 @@ import {readdirSync,readFileSync} from 'node:fs'
 import {Raycaster,Box3,Scene,Texture,TextureLoader,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {terrain,elevation,city} from '../city.js'
-import {spots} from '../places.js'
+import {campusLift,spots} from '../places.js'
 
 const asset=path=>readFileSync(new URL('../public/'+path,import.meta.url))
 
@@ -78,6 +78,19 @@ for(const file of models)test(file+' loads as a self-contained, textured Three.j
   for(const z of [19.52,48.48]){
    const stand=hit(24,1.98,z,0,-1,0)
    assert.ok(stand.point.y>.25)
+  }
+  for(const a of [-5.3,5.3]){
+   for(let j=-1;j<5;j++){
+    const b=10.11+.32*j
+    const stair=hit(a,1.65,b,0,-1,0)
+    assert.equal(stair.object.material.name,'Landing')
+    assert.ok(Math.abs(stair.point.y-campusLift(a,b))<.005)
+   }
+  }
+  for(const a of [-24,-7.25,14,31]){
+   const path=hit(a,2.3,4.64,0,-1,0)
+   assert.equal(path.object.material.name,'Pavers')
+   assert.ok(Math.abs(path.point.y-campusLift(a,4.64))<.003)
   }
   const aisle=hit(45,1.73,61,0,0,-1)
   assert.ok(aisle.distance>46&&aisle.distance<48)

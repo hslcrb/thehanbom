@@ -1,3 +1,4 @@
+import {golf,golfClear,golfBlocked} from './golf.js'
 import {schoolWindows} from './facade.js'
 import {rear,rearClear,rearBlocked} from './rear.js'
 import {ridges} from './ridges.js'
@@ -46,11 +47,12 @@ async function start(){
  renderer.shadowMap.type=T.PCFSoftShadowMap
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.2,24000),p=cam.position
  cam.rotation.order='YXZ'
- let lens
- function viewAngle(vertical){
+ let lens,photoAspect
+ function viewAngle(vertical,aspect=640/427){
+  photoAspect=aspect
   lens=vertical
   // Keep the photographic frame in view on narrower displays.
-  const ratio=Math.max(1,(640/427)/cam.aspect)
+  const ratio=Math.max(1,aspect/cam.aspect)
   cam.fov=lens?Math.min(91,2*T.MathUtils.radToDeg(Math.atan(Math.tan(T.MathUtils.degToRad(lens/2))*ratio))):cam.aspect<1?75:58
   cam.updateProjectionMatrix()
  }
@@ -58,7 +60,7 @@ async function start(){
   renderer.setPixelRatio(Math.min(software?.8:low?1.1:1.7,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight)
   cam.aspect=innerWidth/innerHeight
-  viewAngle(lens)
+  viewAngle(lens,photoAspect)
  }
  resize();window.onresize=resize
  const loader=new GLTFLoader(),texture=new T.TextureLoader()
@@ -161,7 +163,7 @@ async function start(){
  const parcels=parcelAtlas()
  const roads=streets(parcels)
  place(model,school)
- buildings.push(corner(scene,height,low),rear(scene,height,low))
+ buildings.push(corner(scene,height,low),rear(scene,height,low),golf(scene,height,low))
  parking(model.scene)
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
@@ -170,7 +172,7 @@ async function start(){
   .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
   .catch(e=>console.warn('Regional terrain unavailable',e))
  const fields=farmland(scene,height,low)
- const blocked=(x,z)=>landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  const cars=traffic(scene,height,low,blocked)
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
@@ -213,14 +215,14 @@ async function start(){
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||golfClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&!bus.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,41,19,10,42,11,22,32,33,12,25,36,23,24,40,35]],['수원시',[8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,5,34,37,38,39]]]
+ const groups=[['한봄고등학교',[0,20,9,43,41,44,45,19,10,42,11,22,32,33,12,25,36,23,24,40,35]],['수원시',[8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,5,34,46,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -302,7 +304,7 @@ async function start(){
  function jump(i){
   const [name,slug,[x,z,h,angle,tilt]]=spots[i]
   mode(h<2)
-  if(spots[i][4])viewAngle(spots[i][4])
+  if(spots[i][4])viewAngle(spots[i][4],spots[i][5])
   p.set(x,height(x,z)+h,z)
   if(walking&&blocked(p.x,p.z))land()
   yaw=angle;alt=h;pitch=tilt

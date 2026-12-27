@@ -1,0 +1,41 @@
+// Render the same pairs of image marks as the Blender and Three.js checks.
+// No original photographs, tracking data or external scripts are included.
+import {PerspectiveCamera,Vector3} from 'three'
+import {readFileSync,copyFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {photos} from '../photos.js'
+import front from '../front-camera.json' with {type:'json'}
+import school from '../school-camera.json' with {type:'json'}
+
+const frames=[
+ ['aerial',640,427,school,
+  ['본관 서쪽 끝','서쪽 계단실','본관 동쪽 끝','본관 시계','서쪽 옥탑','동쪽 계단실','동관 북쪽 지붕','동관 남서쪽 지붕','동관 남동쪽 지붕','동관 주차장 입구','체육관 남쪽 끝','체육관 옆 건물','체육관 북쪽 끝']],
+ ['field',800,450,front,
+  ['본관 시계','윗단 왼쪽','윗단 오른쪽','가운데 단 왼쪽','가운데 단 오른쪽','아랫단 왼쪽','아랫단 오른쪽','왼쪽 지주 상단','오른쪽 지주 상단','왼쪽 지주 밑동','오른쪽 지주 밑동','차양 꼭대기']]
+]
+export function measure([slug,width,height,{pose,points},labels]){
+ const [x,z,h,yaw,pitch,vertical]=pose
+ const cam=new PerspectiveCamera(vertical,width/height,.16,24000)
+ cam.position.set(x,h,z)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ cam.updateMatrixWorld()
+ if(points.length!==labels.length)throw Error('Check reference labels for '+slug)
+ const marks=points.map(([a,b,c,u,v],i)=>{
+  const p=new Vector3(a,c,b).project(cam)
+  const r=(1+p.x)*width/2,s=(1-p.y)*height/2
+  if(!(r>=0&&s>=0&&r<=width&&s<=height&&Math.abs(p.z)<1))throw Error('Invalid mark '+i)
+  return {label:labels[i],u,v,r,s,error:Math.hypot(u-r,v-s)}
+ })
+ const half=marks.length/2
+ const numbers=marks.map(m=>m.error).sort((a,b)=>a-b)
+ const median=(numbers[Math.floor(half)]+numbers[Math.ceil(half)-1])/2
+ return {slug,width,height,url:photos[slug][1],marks,median,max:numbers.at(-1)}
+}
+
+export function report(root){
+ const dir=root+'/compare'
+ mkdirSync(dir,{recursive:true})
+ const content=frames.map(measure)
+ for(const {slug} of content)copyFileSync('docs/views/measure-'+slug+'.jpg',dir+'/'+slug+'.jpg')
+ const html=readFileSync('tools/measure.html','utf8').replace('{{frames}}',JSON.stringify(content))
+ writeFileSync(dir+'/index.html',html)
+}

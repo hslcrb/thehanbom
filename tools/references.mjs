@@ -1,13 +1,16 @@
+import {report} from './measure.mjs'
 // Compile public source links, not third-party photos, from the production notes.
 import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
 import {photos} from '../photos.js'
 
 const sections=[
  ['한봄고등학교','aerial','aerial hanbom front north gym entrance school-stop','DEVLOG'],
- ['본관 시계와 현관','clock','clock','portico'],
+ ['본관 시계와 현관','field','field clock','portico'],
+ ['관람석과 단상 옆 계단','brick-walk','brick-walk steps','portico trees'],
  ['한봄고 농구장','court-floor','court-floor court','court'],
  ['동관 주차장과 보행로','east-wing','east-wing east-walk','east'],
  ['교문 동쪽 상가','corner','corner','corner'],
+ ['탑동 푸른지대 골프클럽','golf','golf','golf'],
  ['권선로 상가','rear','rear','rear'],
  ['탑동시민농장과 학교 주변 농지','tapdong-farm','tapdong-farm school-fields','farmland'],
  ['88번 저상버스','bus','bus','bus'],
@@ -81,3 +84,4 @@ if(viewpoints.size!==Object.keys(photos).length)throw Error('A viewpoint is miss
 const html=readFileSync('tools/references.html','utf8').replaceAll('{{count}}',sources.size).replaceAll('{{groups}}',sections.length).replace('{{cards}}',cards)
 writeFileSync(dir+'/index.html',html)
 console.log('References:',sources.size,'unique source URLs for',viewpoints.size,'viewpoints')
+report(dir)

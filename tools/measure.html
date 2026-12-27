@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>한봄고 사진과 모델 비교 · 수원 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102928;color:#f8fff5;font:16px/1.55 system-ui,sans-serif;letter-spacing:-.03em;word-break:keep-all}
+main,nav,footer{width:min(1260px,93%);margin:auto}
+a{color:inherit;text-underline-offset:4px}
+nav,.row,.tabs,.legend,.control,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.row,.control{justify-content:space-between}
+nav{font-size:14px;padding:20px 0;border-bottom:1px solid #ffffff40}
+nav span{color:#d7ffa1;font-size:12px;font-weight:750;letter-spacing:.14em}
+h1{font-size:clamp(27px,3vw,41px);letter-spacing:-.065em;line-height:1.2;margin:0}
+.row{margin:24px 0 20px}
+button,.tabs a{font:inherit;font-size:15px;background:#203c39;color:inherit;border:0;cursor:pointer;border-radius:26px;padding:10px 16px;font-weight:650;text-decoration:none}
+.tabs a[aria-current=true],button[aria-pressed=true]{background:#d7ffa1;color:#142b29}
+button:focus-visible,a:focus-visible{outline:3px solid #93cce4;outline-offset:3px}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,27%);gap:24px;align-items:start}
+section{min-width:0}
+figure{margin:0;position:relative;overflow:hidden;background:#162420;border-radius:15px}
+img,svg{display:block;width:100%;height:auto}
+svg{position:absolute;inset:0;pointer-events:none}
+g{filter:drop-shadow(0 1px 1px #000)}
+g.dim{opacity:.25}
+g.active{opacity:1}
+g.active line{stroke-width:2.7}
+.mark{fill:none;stroke:white;stroke-width:1.5}
+.control{margin:14px 0;color:#e9f6ea;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:100%;background:#d7ffa1}
+.legend span+span::before{background:transparent;border:2px solid #ffb246;width:9px;height:9px}
+#show{font-size:13px;padding:8px 14px}
+aside{padding:22px;background:#f5f8f1;color:#163732;border-radius:15px}
+aside small,#size{font-size:13px;font-weight:600;color:#51695f}
+.stats{gap:26px;padding:12px 0;border-bottom:1px solid #c8d5c8}
+.stats b{display:block;font-size:27px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#marks{max-height:320px;overflow:auto;margin:10px -8px 0;padding:3px}
+#marks button{display:flex;gap:8px;width:100%;justify-content:space-between;border-radius:8px;padding:9px;font-size:14px;font-weight:560;background:none}
+#marks button span:last-child{font-variant-numeric:tabular-nums;font-weight:720}
+#marks button[aria-pressed=true]{background:#d9f1b9}
+#marks button:hover{background:#e5ecd7}
+#hint{margin:0 0 15px;font-size:15px;color:#c8dacf}
+#photo,#visit{color:#d7ffa1;display:inline-block;margin-right:24px;font-weight:690}
+footer{border-top:1px solid #ffffff30;margin-top:26px;padding:20px 0 30px;color:#abc0bb;font-size:13px}
+@media(max-width:840px){
+ article{grid-template-columns:1fr;gap:20px}.stats{justify-content:start}
+ #marks{max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+ nav{padding:14px 0}.row{margin:18px 0 16px}.control{gap:6px}aside{padding:16px}
+}
+</style>
+</head>
+<body>
+<nav><span>한봄　/　SUWON 3D</span><a href="/references/">사진 자료실로 돌아가기</a></nav>
+<main>
+<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 시점</a></div></div>
+<article>
+<section>
+<figure><img id="render" alt=""><svg id="overlay" aria-hidden="true"></svg></figure>
+<div class="control"><div class="legend"><span>사진 기준점</span><span>3D 모델 위치</span></div><button id="show" aria-pressed="true">표시 끄기</button></div>
+<p id="hint"></p><a id="photo" target="_blank" rel="noopener noreferrer">사진 원문 열기 ↗</a><a id="visit">3D 탐방 시작 →</a>
+</section>
+<aside>
+<div id="size"></div>
+<div class="stats" aria-live="polite"><div><small>오차 중앙값</small><b id="median"></b></div><div><small>최대 오차</small><b id="max"></b></div></div>
+<div id="marks" aria-label="기준점별 차이"></div>
+</aside>
+</article>
+</main>
+<footer>배경은 3D 게임 화면입니다. 목록에서 한 지점을 선택하면 원본 사진의 좌표와 모델 위치가 강조됩니다. 차이는 기준 사진 크기에서 잰 픽셀 거리입니다. 실측 오차나 도시 전체의 정확도를 의미하지 않습니다.<br>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Copernicus Sentinel (2026) · ESA WorldCover (2021) · Overture · Qian Shi 외 · <a href="https://github.com/hslcrb/thehanbom/blob/main/docs/portico.md">사진 대조 과정</a></footer>
+<script>
+const frames={{frames}}
+const el=id=>document.getElementById(id)
+const svg=el('overlay')
+const buttons=()=>Array.from(el('marks').children)
+let active=-1
+function visible(on){
+ svg.style.visibility=on?'visible':'hidden'
+ el('show').textContent=on?'표시 끄기':'표시 켜기'
+ el('show').setAttribute('aria-pressed',String(on))
+}
+el('show').onclick=()=>visible(svg.style.visibility==='hidden')
+function focusPoint(i){
+ visible(true)
+ active=i
+ buttons().forEach((b,j)=>{
+  b.setAttribute('aria-pressed',String(j===i))
+  const group=svg.children[j]
+  group.setAttribute('class',i===-1?'':j===i?'active':'dim')
+  group.querySelector('.mark').style.display=i===j?'':'none'
+ })
+}
+function draw(){
+ const frame=frames[location.hash==='#field'?1:0]
+ const {width,height,marks,slug}=frame
+ const img=el('render')
+ img.src=slug+'.jpg'
+ img.alt=slug==='field'?'한봄고 운동장에서 본 현관과 차양의 게임 화면':'한봄고 본관과 동관을 내려다본 게임 화면'
+ img.style.aspectRatio=width+'/'+height
+ el('size').textContent=width+' × '+height+' px　·　기준점 '+marks.length+'개'
+ el('median').textContent=frame.median.toFixed(2)+' px'
+ el('max').textContent=frame.max.toFixed(2)+' px'
+ el('photo').href=frame.url
+ el('visit').href='/#'+slug
+ el('hint').textContent=slug==='field'?'원문 하단의 한봄고 사진과 비교하세요. 지주 밑동 두 곳은 사진보다 화면 위에 놓여 있습니다.':'경기일보 기사에 실린 학교 전경에 맞춘 구도입니다. 학교 뒤 상가와 골프장 위치는 기준점에 포함되지 않습니다.'
+ for(const tab of document.querySelectorAll('.tabs a'))tab.setAttribute('aria-current',String(tab.hash==='#'+slug))
+ el('marks').replaceChildren()
+ svg.setAttribute('viewBox','0 0 '+width+' '+height)
+ svg.innerHTML=marks.map(({u,v,r,s})=>`<g><line x1="${u}" y1="${v}" x2="${r}" y2="${s}" stroke="white" stroke-width="1.4"/><circle cx="${r}" cy="${s}" r="5.6" fill="none" stroke="#ffb246" stroke-width="2.8"/><circle cx="${u}" cy="${v}" r="3.8" stroke="#213126" fill="#d7ffa1"/><circle class="mark" cx="${u}" cy="${v}" r="12"/></g>`).join('')
+ marks.forEach(({label,error},i)=>{
+  const button=document.createElement('button')
+  for(const value of [label,error.toFixed(2)+' px']){
+   const text=document.createElement('span')
+   text.textContent=value
+   button.append(text)
+  }
+  button.onclick=()=>focusPoint(active===i?-1:i)
+  el('marks').append(button)
+ })
+ el('marks').scrollTop=0
+ focusPoint(-1)
+}
+window.addEventListener('hashchange',draw)
+draw()
+</script>
+</body>
+</html>

@@ -168,7 +168,9 @@ test('front beds and clipped crowns leave the classroom aisle, stairs and portic
     const vertices=m.geometry.attributes.position
     for(let i=0;i<m.count;i++){
       m.getMatrixAt(i,mat)
-      const [x,,z]=mat.elements.slice(12)
+      const [x,y,z]=mat.elements.slice(12)
+      assert.ok(Math.abs(y-.681)<1e-5,'root on the raised brick path')
+      assert.ok((x+55)*c-(z-68)*s<32.3,'root clear of the east steps')
       assert.ok(schoolPlantingBlocked(x,z))
       if(m!==crowns){
         const key=[x,z].join(',')
@@ -177,16 +179,20 @@ test('front beds and clipped crowns leave the classroom aisle, stairs and portic
       }
       for(let j=0;j<vertices.count;j++){
         point.fromBufferAttribute(vertices,j).applyMatrix4(mat)
-        const a=Math.abs((point.x+55)*c-(point.z-68)*s)
+        const lateral=(point.x+55)*c-(point.z-68)*s
+        if(m===beds)assert.ok(lateral<32.3,'no low planting on the steps')
+        const a=Math.abs(lateral)
         const b=(point.x+55)*s+(point.z-68)*c
         assert.ok(a>6.33&&a<33.2&&b>.4&&b<4.85,'front clearance at '+a+','+b)
-        if(b>3.15)assert.ok(point.y>1.74)
-        if(b<1.67&&point.y<1.88){
+        const clearance=point.y-y
+        if(b>3.15)assert.ok(clearance>1.73)
+        if(b<1.67&&clearance<1.82){
           assert.ok(Math.abs(a-12.75)>.54&&Math.abs(a-26.4)>.54,'condenser clearance')
         }
       }
     }
   }
+  assert.ok(!schoolPlantingBlocked(...world(32.3,1.2)))
   assert.ok(triangles<6300)
   assert.ok(beds.count>100)
   for(let a=-36;a<37;a+=.2)for(let b=.6;b<12;b+=.2){

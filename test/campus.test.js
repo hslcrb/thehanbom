@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
 import {campusLift,landmarkCollision,spots,school} from '../places.js'
+import field from '../front-camera.json' with {type:'json'}
 import calibration from '../school-camera.json' with {type:'json'}
 
 function position(a,b,h=0){
@@ -59,23 +60,65 @@ test('the covered aisle and east footpath stay open the length of the bays',()=>
  }
 })
 
-test('both side stairs reach the rostrum from the turf without crossing a wall',()=>{
+test('the field photo view agrees with the 12 image reference points',()=>{
+ const [,,[x,z,h,yaw,pitch],,vertical,aspect]=spots.find(([,slug])=>slug==='field')
+ const cam=new PerspectiveCamera(vertical,aspect,.16,24000)
+ cam.position.set(x,h,z)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ cam.updateMatrixWorld()
+ assert.equal(aspect,800/450)
+ const errors=field.points.map(([a,b,c,u,v])=>{
+  const q=position(a,b,c).project(cam)
+  return Math.hypot((q.x+1)*400-u,(1-q.y)*225-v)
+ }).sort((a,b)=>a-b)
+ assert.equal(errors.length,12)
+ assert.ok(Math.abs((errors[5]+errors[6])/2-6.83)<.02)
+ assert.ok(Math.abs(errors.at(-1)-42.27)<.02)
+})
+
+test('both south-facing flights reach the stage and leave the rear brick path open',()=>{
  for(const s of [-1,1]){
-  for(let b=17;b>9.18;b-=.1)assert.equal(blocked(8.24*s,b),false,b)
   let h=0
-  for(let a=8.24;a>=0;a-=.07){
-   const next=campusLift(a*s,9.18)
-   assert.equal(blocked(a*s,9.18),false,a)
+  for(let b=17;b>8.1;b-=.04){
+   const next=campusLift(5.3*s,b)
+   assert.equal(blocked(5.3*s,b),false,b)
    assert.ok(next>=h&&next-h<=.16)
    h=next
   }
   assert.equal(h,.8)
-  assert.ok(blocked(3.6*s,10.46),'planter')
-  assert.ok(blocked(4.55*s,5.7),'post')
+  for(let a=5.3;a>=0;a-=.06){
+   assert.equal(blocked(a*s,8.1),false)
+   assert.equal(campusLift(a*s,8.1),.8)
+  }
+  for(let a=7;a<31;a+=.15)assert.equal(blocked(a*s,5.13),false)
+  assert.ok(blocked(2.8*s,10.63),'planter')
+  assert.ok(blocked(3.75*s,5.7),'post')
   assert.ok(blocked(12.75*s,1.2),'outside unit')
+  assert.ok(blocked(6.5*s,9.3),'side wall')
+  assert.ok(blocked(4.08*s,10.37),'stair edge')
  }
+ assert.ok(blocked(-7.83,6.67),'flag pole')
  assert.ok(blocked(0,11.32),'front wall')
  assert.ok(blocked(24,19.52)&&blocked(24,48.48),'hoop bases')
  assert.equal(campusLift(-3.4,51.18),.14)
  assert.equal(campusLift(-3.4,46.5),0)
+})
+
+test('raised brick path links both stands with stairs at all four aisle ends',()=>{
+ for(let a=-37;a<32;a+=.06){
+  assert.equal(blocked(a,4.62),false,a)
+  const h=campusLift(a,4.62)
+  assert.ok(h>.67&&h<=.8)
+  assert.ok(Math.abs(campusLift(a+.14,4.62)-h)<.15)
+ }
+ for(const s of [-1,1]){
+  const end=s<0?37.5:32.3
+  for(let j=0;j<5;j++){
+   const drop=.575-j*.106
+   for(const [x,z] of [[7.86,7.948+j*.336],[end+.137+j*.274,4.01]]){
+    assert.equal(blocked(s*x,z),false,s*x)
+    assert.ok(Math.abs(campusLift(s*x,z)-drop)<1e-5)
+   }
+  }
+ }
 })

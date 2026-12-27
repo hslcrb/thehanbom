@@ -60,6 +60,7 @@ palette.update(basketball.colors)
 palette.update(portico.colors)
 finishes=east_wing.finishes(texture)
 finishes.update(basketball.finishes(texture))
+finishes.update(portico.finishes(texture))
 finishes.update(Rose=surface,Siding=surface)
 finishes.update(dict(Grass=turf,Red=surface,Panel=surface,White=surface,Dusty=surface))
 for name,c in palette.items():
@@ -85,7 +86,8 @@ def box(mat,x,y,z,w,d,h):
  for k in (0,h):
   for a,c in [(-1,1),(1,1),(1,-1),(-1,-1)]:V.append((x+a*w/2,-y+c*d/2,z+k))
  for f,u,v in [((3,2,1,0),w,d),((4,5,6,7),w,d),((0,1,5,4),w,h),((1,2,6,5),d,h),((2,3,7,6),w,h),((3,0,4,7),d,h)]:
-  F.append([i+j for j in reversed(f)]);M.append(list(palette).index(mat));UV.extend([(0,v/4),(u/4,v/4),(u/4,0),(0,0)])
+  F.append([i+j for j in reversed(f)]);M.append(list(palette).index(mat));scale={'Pavers':2,'Landing':1.4,'Slat':.96}.get(mat,4)
+  UV.extend([(0,v/scale),(u/scale,v/scale),(u/scale,0),(0,0)])
 def wing(x,y,n,d,f):
  w=n*4;h=f*3.64
  box('Panel',x,y-d/2,-.45,w,d,h+.45)
@@ -142,10 +144,17 @@ for k in range(5):
    box('Glass',q,.09,z+2.36,1.01,.035,.29)
    box('Frame',q-.512,.13,z+1,.052,.092,1.69)
   box('Frame',x,.13,z+2.34,4.17,.1,.056)
-  box('Siding',x,.215,z+.98,.36,.19,1.74)
+  # The pink spine continues up through the two bays flanking the clock.
+  jamb='Rose' if k==3 and abs(x)==2.5 else mat
+  box('Frame',x,.153,z+.98,.095,.112,1.74)
+  box('Frame',x+2.07,.16,z+.98,.052,.103,1.74)
+  if jamb!=mat:box(jamb,x-math.copysign(2.3,x),.321,z+.94,.396,.052,1.79)
+  box('Metal',x,.248,z+2.652,4.18,.158,.045)
+  box('Satin',x,.324,z+.953,4.3,.135,.032)
   if k and k<4 and top=='Red':box('Rose',x,.316,z-.91,4.99,.025,1.83)
 box('Panel',0,.1,18.1,80,.5,1.7)
-for x in range(-39,40,2):box('Metal',x,.36,18.2,.022,.022,1.6)
+for x in range(-40,41,2):box('Frame',x,.235,19.75,.039,.04,.53)
+for h in (19.96,20.26):box('Frame',0,.234,h,80,.05,.044)
 box('Dark',0,.42,.01,7,.25,3.1)
 for i in range(-2,3):
  box('Glass',i*1.26,.65,.12,1.2,.15,2.8)
@@ -236,32 +245,7 @@ def rod(mat,start,end,r,sides=8):
   F.append((left,right,right+1,left+1));M.append(list(palette).index(mat));UV.extend([(0,0)]*4)
 
 box('Road',-6,19,-.19,132,88,.2)
-box('Brick',0,4,.02,84,8,.04)
-for s in (-1,1):
- for i in range(12):
-  x=s*(7.5+i*2.65)
-  arc(['Teal','White','Mint','White'][i%4],x,9,2.99,4.5,2.65,.71,True)
-  box('Wood',x,7.7,0,.125,.125,3.47)
-  box('Metal',x,7.7,2.2,.15,.15,1.27)
-  for j in range(4):
-   if i:box('Wood',x,10.3-j*.65,0,2.65,.66,.24+j*.22)
- for y in (1.2,5.7,10.9):
-  rod('Stainless',(s*4.55,y,.18),(s*4.55,y,4.42),.12,16)
-  rod('Pole',(s*4.55,y,.85),(s*4.55,y,3.45),.137,16)
- x=s*4.55
- rod('Stainless',(x,10.9,3.99),(x,10.9,7.31),.075,12)
- for anchor,z in [(0,5.62),(s*7.6,2.93)]:
-  rod('Stainless',(x,10.9,7.26),(anchor,11,z),.037)
- rod('Stainless',(x,10.9,7.26),(x,5.7,4.54),.034)
-for i in range(-6,7):
- x=i*.72
- z=5.26-1.63*(x/5.5)**2
- def point(a):return x+math.cos(a)*.19,11.03,z+math.sin(a)*.19
- for j in range(14):rod('Stainless',point(j*math.tau/14),point((j+1)*math.tau/14),.022,5)
-arc('Stainless',0,11.03,3.46,11,.065,1.61)
-box('Stone',0,5.65,.04,11.94,11.3,.76)
-arc('Skylight',0,5.7,3.87,11,10.4,1.63)
-for y in (1,3,5,7,9,11):arc('Frame',0,y,3.95,11,.14,1.63)
+portico.shelter(box,rod,arc,V)
 # OSM 763497388. Build the hall on its own slightly rotated axes.
 hallStart=len(V)
 cx=-60.4
@@ -442,9 +426,6 @@ for i in range(11):
  rod('Metal',bend(i),bend(i+1),.025,6)
 rod('Metal',(34.64,66.62,5.26),(34.64,66.62,5.08),.02)
 rod('Ivory',(34.64,66.62,5.08),(34.64,66.62,4.84),.137,12)
-for x in range(-38,39,8):
- if abs(x)<8:continue
- for y in (7.7,10.2):box('Wood',x,y,0,.1,.1,3.1)
 for x in range(-36,37,12):
  if -11<x<5:continue
  for a in (-1,1):box('Metal',x+a,55,0,.1,.5,.48)

@@ -80,7 +80,7 @@ if Path(src).stem=='Hanbom':
     if 'South entrance' not in scene.objects:
         place('South entrance',bpy.data.cameras.new('South entrance'),(3.6,-26.7,1.73),(0,0,9.39)).data.lens=20.76
     if 'Basketball court' not in scene.objects:
-        place('Basketball court',bpy.data.cameras.new('Basketball court'),(34,-51,1.73),(24,-34,2.53)).data.lens=18.2
+        place('Basketball court',bpy.data.cameras.new('Basketball court'),(34.74,-51,1.73),(24.74,-34,2.53)).data.lens=18.2
     if 'East parking' not in scene.objects:
         place('East parking',bpy.data.cameras.new('East parking'),(46.21,-50.5,1.73),(42.43,-39.54,1.61)).data.lens=19
     # Broad ceiling fill for the covered parking camera. Keep the same sun
@@ -97,17 +97,18 @@ if Path(src).stem=='Hanbom':
             y=-20.5-j*12.7
             place(name,source,(45,y,3.05),(45,y,0))
     # Match the vertical FOV and pose in places.js, using Blender +Y for north.
-    ref_name='Aerial reference'
-    camera=scene.objects.get(ref_name)
-    if not camera:
-        camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)
-    settings=Path(__file__).resolve().parent.parent / 'school-camera.json'
-    x,z,h,yaw,pitch,vertical=json.loads(settings.read_text())['pose']
-    camera.location=(x,-z,h)
-    camera.rotation_euler=Vector((-sin(yaw),cos(yaw),tan(pitch))).to_track_quat('-Z','Y').to_euler()
-    camera.data.sensor_fit='VERTICAL'
-    camera.data.sensor_height=24
-    camera.data.lens=12/tan(radians(vertical/2))
+    for ref_name,path in [('Aerial reference','school-camera.json'),
+                          ('Field reference','front-camera.json')]:
+        camera=scene.objects.get(ref_name)
+        if not camera:
+            camera=place(ref_name,bpy.data.cameras.new(ref_name),eye,target)
+        settings=Path(__file__).resolve().parent.parent / path
+        x,z,h,yaw,pitch,vertical=json.loads(settings.read_text())['pose']
+        camera.location=(x,-z,h)
+        camera.rotation_euler=Vector((-sin(yaw),cos(yaw),tan(pitch))).to_track_quat('-Z','Y').to_euler()
+        camera.data.sensor_fit='VERTICAL'
+        camera.data.sensor_height=24
+        camera.data.lens=12/tan(radians(vertical/2))
 if Path(src).stem in ('Tapdong','Hwaseo','Bus88') and 'Forecourts' not in scene.objects:
     # The embedded city uses terrain. Supply a ground plane for F12 renders
     # in the standalone file, below the parking stripes.

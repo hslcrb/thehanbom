@@ -1,3 +1,5 @@
+import field from './front-camera.json' with {type:'json'}
+import {golfView} from './golf.js'
 import {rearView} from './rear.js'
 import {gwonseonView,gwonseonWalkView,healthCenterWalkView} from './gwonseon.js'
 import {tapdongBlocked} from './tapdong.js'
@@ -64,7 +66,11 @@ export const spots=[
  ['칠보산 동쪽 전경','chilbo',[-3345,-76,45,-1.054,-.067],null,32],
  ['권선로 상가','rear',rearView,null,58],
  ['본관 시계와 현관','clock',campusView(3.6,26.7,1.73,.137,.277),null,52],
- ['농구 코트 안쪽','court-floor',campusView(17.2,31.2,1.73,-.655,.073),null,57]
+ ['농구 코트 안쪽','court-floor',campusView(17.2,31.2,1.73,-.655,.073),null,57],
+ ['운동장에서 본 현관','field',campusView(...field.pose),null,field.pose[5],16/9],
+ ['관람석 벽돌길','brick-walk',campusView(-22.9,5.13,1.73,-1.545,.032),null,67],
+ ['단상 옆 계단','steps',campusView(-7.25,5.26,1.73,-2.075,-.107),null,70],
+ ['푸른지대 골프클럽','golf',golfView,[716,-664],58]
 ]
 
 export function replaced([h,x,z]){
@@ -106,20 +112,32 @@ export function campusLift(a,b){
  const x=Math.abs(a)
  if(b>=47.88&&b<=54.48&&Math.abs(a+3.4)<=5.89)return .14
  if(b<0||b>11.55)return 0
- if(x<6.43)return .8
- if(x<8.04&&b>7.96&&b<10.44)return Math.min((8.04-x)*.82,.68-.118*Math.floor((x-6.39)/.31))
- return 0
+ const end=a<0?37.5:32.3
+ if(x>6.5){
+  if(b>7.78&&x<9.12&&b<9.46)return .575-.106*Math.floor((b-7.78)/.336)
+  if(b>7.78||x>=end+1.37)return 0
+  return x<=end ? .681 : .575-.106*Math.floor((x-end)/.274)
+ }
+ if(x<4.08||b<=9.95)return .8
+ // Five treads lead up from the field on each side of the stage wall.
+ const index=Math.min(4,Math.floor((b-9.95)/.32))
+ return Math.min(.8-(index+1)*.124,(11.55-b)*1.1)
 }
 
-function frontBlocked(x,b){
+function frontBlocked(a,b){
  if(b<0||b>12)return false
- if(x<6.13&&b<4)return true
- if(x>5.78&&x<6.47&&b<=7.96)return true
- if(x<6.5&&b>10.4&&b<11.73)return true
- if(x>6.42&&x<7.79&&(b<8.11||b>10.27))return b>7&&b<10.71
- if(x>8.56&&x<39&&b>7&&b<11)return true
- if(Math.abs(x-4.55)<.37&&Math.abs(b-5.7)<.37)return true
- if(x>3.15&&x<4.67&&b>9.97&&b<=10.41)return true
+ const x=Math.abs(a)
+ if(x<6.68&&b<1.45)return true
+ if(x>6.29&&x<6.74&&b>7.06&&b<=11.6)return true
+ if(x<4.34&&b>10.92&&b<11.88)return true
+ if(x>3.86&&x<4.34&&b>9.87&&b<11.73)return true
+ if(x>8.89&&x<(a<0?37.62:32.45)&&b>7.21&&b<11.1)return true
+ if(x>6.45&&x<6.98&&b>6.98&&b<7.81)return true
+ if(b>7.53&&b<8.05&&x>(a<0?37.32:32.12)&&x<(a<0?38.92:33.7))return true
+ if(Math.abs(x-3.95)<.61&&b<2.06)return true
+ if(Math.abs(x-3.75)<.39&&(Math.abs(b-5.7)<.39||Math.abs(b-10.15)<.39))return true
+ if(Math.hypot(x-2.8,b-10.63)<.64)return true
+ if(a<0&&Math.abs(b-6.67)<.25&&Math.abs(x-7.83)<.23)return true
  return (Math.abs(x-12.75)<.73||Math.abs(x-26.4)<.73)&&Math.abs(b-1.2)<.69
 }
 
@@ -146,7 +164,7 @@ export function landmarkCollision(x,z){
  const lockers=hallX> -51.14&&hallX< -48.62&&b>15.1&&b<41.8
  const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
  return hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
- frontBlocked(Math.abs(a),b)||
+ frontBlocked(a,b)||
  annexBlocked(a,b)||
  (Math.abs(b-63.2)<.93&&Math.abs(Math.abs(a-43.5)-4.5)<.94)||
  (Math.abs(b-63.2)<.48&&a>=-55&&a<=61.5&&(a<40||a>47))||

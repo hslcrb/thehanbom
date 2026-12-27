@@ -2,6 +2,10 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ field:['운동장에서 본 중앙 현관',blog('ainnet','221686599821'),'글 하단의 한봄고 사진에서 시계와 외벽, 차양 등 12곳의 위치를 비교했습니다. 하단 기둥과 단상 높이에 오차가 남아 있습니다.'],
+ 'brick-walk':['관람석 뒤 벽돌길',blog('gang_gangstar','224164717126'),'엇갈리게 놓은 벽돌, 목재 관람석과 보호대를 입힌 지주, 창가의 나무를 비교했습니다. 블록과 수목의 위치는 추정했습니다.'],
+ steps:['관람석과 단상 옆 계단',blog('kimhj821','223022962173'),'운동장을 향한 계단과 둥근 화분, 금속 지붕의 뒷면을 참고했습니다. 운동장 표면은 다른 시기의 항공사진에 맞춰 잔디로 표현했습니다.'],
+ golf:['탑동 푸른지대 골프클럽',blog('money_travel','223201282699'),'공개 지도와 방문 사진을 참고해 녹색 그물과 철탑을 만들었습니다. 항공사진에서 보이는 위치와 높이는 차이가 있습니다.'],
  'court-floor':['한봄고 농구대와 코트',blog('9999toeic','223007224924'),'파란 타일 바닥과 적갈색 구역, 투명한 백보드와 이동식 받침을 반영했습니다. 촬영 시점별로 바닥과 농구대에 차이가 있어 일부 색과 치수는 추정했습니다.'],
  clock:['본관 시계와 차양',blog('ainnet','221686599821'),'해 모양 버튼으로 시각을 바꾸면 본관 시계도 움직입니다. 주홍색 기둥과 화분, 차양을 참고했습니다. 원문 하단의 한봄고 항목에서 볼 수 있습니다. 계단 높이와 화분 수는 추정했습니다.'],
  rear:['권선로 도담빌딩 정면',blog('zongmani2017','224446012135'),'예스빌딩과 루미너스빌딩, 도담빌딩을 주소와 건축면적에 맞춰 배치했습니다. 학교 항공사진과 비교하면 수평 위치에 차이가 있습니다.'],
@@ -56,6 +60,10 @@ export function referencePanel(spots,jump){
  for(const [name,slug] of spots)list.add(new Option(name,slug))
  function render(){
   const [name,url,detail]=photos[list.value]
+  const compare=document.querySelector('#compare')
+  const front=['field','clock','steps','brick-walk','front'].includes(list.value)
+  compare.parentElement.hidden=!front&&!['hanbom','aerial'].includes(list.value)
+  compare.href='/references/compare/#'+(front?'field':'aerial')
   source.href=url
   source.textContent=name+' ↗'
   document.querySelector('#observed').textContent=detail

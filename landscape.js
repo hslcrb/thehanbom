@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {school,local} from './places.js'
+import {school,local,campusLift} from './places.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 function rng(seed) {
@@ -369,7 +369,7 @@ export function landscape(scene,height,data,avoid=()=>false){
     function add(x,z,h,width=1,kind='tree'){
       if(avoid(x,z))return
       const front=kind==='trimmed'||kind==='border',roll=front?trim:rand
-      const base=front ? .06 : kind==='hedge' ? .057 : -.18
+      const base=front ? campusLift(...local(x,z)) : kind==='hedge' ? .057 : -.18
       trees.push({x,z,y:height(x,z)+base,h,width,kind,angle:roll()*Math.PI*2,tint:roll()})
     }
     for(const entry of streets.get(id)||[])add(...entry)
