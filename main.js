@@ -14,16 +14,19 @@ async function fetchAsset(file){
  return r
 }
 async function start(){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
- const context=renderer.getContext()
+ const context=canvas.getContext('webgl2',{antialias:innerWidth>720,powerPreference:'high-performance'})
+ if(!context)throw new Error('WebGL 2 unavailable')
+ const renderer=new T.WebGLRenderer({canvas,context})
  const debug=context.getExtension('WEBGL_debug_renderer_info')
- const low=innerWidth<720||!!(debug&&/swiftshader|llvmpipe/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)))
+ const software=!!(debug&&/swiftshader|llvmpipe/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)))
+ const low=innerWidth<=720||software||navigator.deviceMemory<=4
+ const prefix=low?'/compact/':'/'
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFSoftShadowMap
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.2,24000),p=cam.position
  cam.rotation.order='YXZ'
  function resize(){
-  renderer.setPixelRatio(Math.min(low?1.1:1.7,devicePixelRatio))
+  renderer.setPixelRatio(Math.min(software?.8:low?1.1:1.7,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight)
   cam.aspect=innerWidth/innerHeight
   cam.fov=cam.aspect<1?75:58
@@ -34,7 +37,7 @@ async function start(){
  const [buf,model,sky]=await Promise.all([
   fetchAsset('/heights.bin').then(r=>r.arrayBuffer()),
   loader.loadAsync('/campus.glb'),
-  texture.loadAsync('/sky.jpg')
+  texture.loadAsync(prefix+'sky.jpg')
  ])
  const height=elevation(flattenLakes(new Int16Array(buf)))
  const lakes=water(scene,height)
@@ -58,7 +61,7 @@ async function start(){
   sun.color.set(evening?0xffae73:0xffebd4);sun.intensity=evening?2.75:3.1
   direction.set(evening?-215:-108,evening?53:173,evening?45:150)
   if(evening&&!dusk){
-   dusk=texture.load('/dusk.jpg',()=>lighting(evening))
+   dusk=texture.load(prefix+'dusk.jpg',()=>lighting(evening))
    dusk.colorSpace=T.SRGBColorSpace;dusk.mapping=T.EquirectangularReflectionMapping
   }
   const current=evening&&dusk?.image?dusk:sky
@@ -72,7 +75,33 @@ async function start(){
   hemi.intensity=(evening?.62:.84)+(low?.47:0)
  }
  lighting(false)
+ // Load the detailed venues as they approach the camera. Flight between
+ // destinations reuses the same decoded scenes.
  const buildings=[]
+ const venues=[
+  {site:gate,file:'paldal'},
+  {site:stadium,file:'stadium'},
+  {site:palace,file:'palace'}
+ ]
+ const progress=$('#progress')
+ let loadingCity=true,cityError=false
+ function updateVenues(){
+  let pending=false,failed=cityError
+  for(const venue of venues){
+   const d=Math.hypot(p.x-venue.site.x,p.z-venue.site.z)
+   if(d>1600+alt)continue
+   if(!venue.state){
+    venue.state='loading'
+    loader.loadAsync('/'+venue.file+'.glb').then(model=>{
+     place(model,venue.site);venue.state='loaded'
+    }).catch(e=>{venue.state='error';console.error(e)})
+   }
+   pending ||= venue.state==='loading'
+   failed ||= venue.state==='error'
+  }
+  const status=failed?'일부 도시 자료를 불러오지 못했습니다. 새로고침해 주세요.':pending?'건축물 불러오는 중…':loadingCity?'도시 불러오는 중…':''
+  if(progress.textContent!==status){progress.textContent=status;progress.hidden=!status}
+ }
  function place(model,origin){
   const group=model.scene
   group.position.set(origin.x,height(origin.x,origin.z),origin.z)
@@ -87,12 +116,12 @@ async function start(){
  }
  place(model,school)
  const roads=streets()
- terrain(scene,height,roads.shader)
+ terrain(scene,height,roads.shader,prefix)
  const blocked=(x,z)=>landmarkCollision(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
-  const [paldal,bigBird,haenggung,usage,raw]=await Promise.all([loader.loadAsync('/paldal.glb'),loader.loadAsync('/stadium.glb'),loader.loadAsync('/palace.glb'),fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),fetchAsset('/suwon.json').then(r=>r.json())])
-  place(haenggung,palace);place(paldal,gate);place(bigBird,stadium)
+  const [usage,raw]=await Promise.all([fetchAsset('/usage.bin').then(r=>r.arrayBuffer()),fetchAsset('/suwon.json').then(r=>r.json())])
+
   const labels=new Uint8Array(usage)
   if(labels.length!==raw.length)throw new Error('OSM usage index is out of sync')
   const types=new Map()
@@ -103,7 +132,7 @@ async function start(){
   trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(walking&&blocked(p.x,p.z))land()
-  $('#progress').hidden=true
+  loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
@@ -229,13 +258,17 @@ async function start(){
   const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
   p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z):0)
   cam.rotation.set(pitch,yaw,0,'YXZ')
+  // Preserve depth precision on the high overview without clipping at ground level.
+  const near=alt>500?10:alt>80?1:.16
+  if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
   scene.fog.density=.00065/(1+alt/470)
   const tx=Math.round(p.x/4)*4,tz=Math.round(p.z/4)*4
   sun.target.position.set(tx,height(tx,tz),tz)
   sun.position.copy(sun.target.position).add(direction)
   if(alt<300)roads.update(p)
-  for(const group of buildings)group.visible=group.position.distanceTo(p)<3500+alt
-  trees(p);stream(p,Math.min(3800,1300+alt));lakes.update(p,clock.elapsedTime,evening)
+  updateVenues()
+  for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
+  trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
   compass(p,alt,yaw)
   renderer.render(scene,cam)
   requestAnimationFrame(render)
@@ -243,7 +276,7 @@ async function start(){
  render();$('#loading').remove()
  cityAssets().catch(err=>{
   console.error(err)
-  $('#progress').textContent='도시 자료를 불러오지 못했습니다. 새로고침해 주세요.'
+  cityError=true
  })
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='로딩 실패 · WebGL 2 및 네트워크를 확인하세요'})

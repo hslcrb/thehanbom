@@ -27,14 +27,14 @@ export function elevation(data){
  }
  return sample
 }
-export function terrain(scene,height,shader){
+export function terrain(scene,height,shader,prefix){
  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
   const x=i*10240,z=j*10240-5120
   const geom=new T.PlaneGeometry(10240,10240,256,256).rotateX(-Math.PI/2)
   const p=geom.attributes.position
   for(let k=0;k<p.count;k++)p.setY(k,height(x+p.getX(k),z+p.getZ(k)))
   geom.computeVertexNormals()
-  const map=new T.TextureLoader().load('/map'+i+j+'.webp')
+  const map=new T.TextureLoader().load(prefix+'map'+i+j+'.webp')
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   const ground=new T.Mesh(geom,new T.MeshLambertMaterial({map}))
   ground.material.onBeforeCompile=shader;ground.position.set(x,0,z);ground.receiveShadow=true;scene.add(ground)
