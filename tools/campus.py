@@ -3,7 +3,7 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import east_wing, basketball, portico, goalposts
+import east_wing, basketball, portico, goalposts, gatehouse
 from school_profile import elevation, bay, lift
 from mathutils import Vector
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -59,9 +59,11 @@ turf=field_image()
 palette.update(east_wing.colors)
 palette.update(basketball.colors)
 palette.update(portico.colors)
+palette.update(gatehouse.colors)
 finishes=east_wing.finishes(texture)
 finishes.update(basketball.finishes(texture))
 finishes.update(portico.finishes(texture))
+finishes.update(gatehouse.finishes(texture))
 finishes.update(Rose=surface,Siding=surface)
 finishes.update(dict(Grass=turf,Red=surface,Panel=surface,White=surface,Dusty=surface))
 for name,c in palette.items():
@@ -70,7 +72,7 @@ for name,c in palette.items():
  p.inputs['Base Color'].default_value=[(int(c[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1]
  p.inputs['Roughness'].default_value=.16 if name in ('Glass','Curtain') else .74
  m.diffuse_color=p.inputs['Base Color'].default_value
- if name in ('Glass','Stainless'):
+ if name in ('Glass','Stainless','GateSteel','Brass'):
   p.inputs['Metallic'].default_value=.44
  if name in finishes:
   n=m.node_tree.nodes.new('ShaderNodeTexImage');n.image=finishes[name]
@@ -87,7 +89,7 @@ def box(mat,x,y,z,w,d,h):
  for k in (0,h):
   for a,c in [(-1,1),(1,1),(1,-1),(-1,-1)]:V.append((x+a*w/2,-y+c*d/2,z+k))
  for f,u,v in [((3,2,1,0),w,d),((4,5,6,7),w,d),((0,1,5,4),w,h),((1,2,6,5),d,h),((2,3,7,6),w,h),((3,0,4,7),d,h)]:
-  F.append([i+j for j in reversed(f)]);M.append(list(palette).index(mat));scale={'Pavers':2,'Landing':1.4,'Slat':.96}.get(mat,4)
+  F.append([i+j for j in reversed(f)]);M.append(list(palette).index(mat));scale={'Pavers':2,'Landing':1.4,'Slat':.96,'PierGrey':.42,'PierPale':.42,'PierCap':.42}.get(mat,4)
   UV.extend([(0,v/scale),(u/scale,v/scale),(u/scale,0),(0,0)])
 def wing(x,y,n,d,f):
  w=n*4;h=f*3.64
@@ -410,34 +412,7 @@ box('Grass',-5.9,34,.028,82.8,43,.05)
 UV[-20:-16]=[(0,0),(1,0),(1,1),(0,1)]
 basketball.court(box,rod,circle,V,F,M,UV,palette)
 goalposts.build(rod)
-# Street edge and gate. The exact opening width is approximate.
-for x in (39,48):
- box('Metal',x,63.2,0,1.38,1.3,2.85)
- box('Stone',x,63.2,2.85,1.53,1.42,.16)
- box('Panel',x,63.87,.76,.95,.05,1.46)
- box('Green',x,63.91,1.02,.39,.04,.95)
- box('Frame',x,63.2,3,.082,.08,2.1)
-for x in range(-55,62):
- if 38<=x<=49:continue
- box('Metal',x,63.2,0,.055,.055,1.48)
- box('Stone',x,63.2,0,1.01,.22,.24)
- box('Frame',x,63.2,1.39,1.01,.054,.066)
- for j in range(1,5):box('Frame',x+j*.2,63.2,.17,.026,.025,1.22)
- if x>=50:
-  mat=('Green','Red','Ocher')[(x-50)%3]
-  box(mat,x+.5,63.26,.87+.22*math.cos(x*2),.29,.041,.29)
-  for k in range(len(V)-8,len(V)):
-   u,v,h=V[k];delta=u-x-.5;t=h-1.015-.22*math.cos(x*2)
-   V[k]=(x+.5+.707*(delta-t),v,1.015+.22*math.cos(x*2)+.707*(delta+t))
-# Low masonry piers and sliding barrier at the southern school edge.
-for x in [-51,-43,-35,-27,-19,-11,-3,5,13,21,29,37,50]:
- box('Brick',x,63.2,.02,.61,.54,1.52)
- box('Stone',x,63.2,1.54,.68,.64,.1)
-for x in (37.2,49.75):
- for step in range(9):
-  a=x+step*.154
-  rod('Stainless',(a,63.64,.11),(a+.33,63.64,1.4),.032)
-  rod('Stainless',(a,63.61,1.4),(a+.33,63.61,.11),.032)
+gatehouse.build(box,rod,V,F,M,UV,palette)
 # Dark curved shelter adjacent to the OSM 02085 bus stop, with a shallow seat.
 # The published site photo predates the red cladding on the east wing.
 arc('Metal',29.9,65.13,2.49,2.51,6.88,.23,True)
@@ -476,12 +451,6 @@ for x in range(-36,37,12):
  if -11<x<5:continue
  for a in (-1,1):box('Metal',x+a,55,0,.1,.5,.48)
  for a in range(4):box('Wood',x,55+a*.14,.48,2.5,.12,.08)
-# Steps and continuous rails against the north end of the balcony.
-for i in range(19):
- box('Stone',34.69,4.9+i*.295,0,1.71,.295,3.19-i*.166)
-for x in (33.88,35.49):
- for i in range(0,19,3):box('Metal',x,4.9+i*.295,3.12-i*.166,.052,.052,1.04)
- rod('Stainless',(x,4.9,4.16),(x,10.21,1.172),.04)
 mesh=b.data.meshes.new('Campus');mesh.from_pydata(V,[],F)
 for name in palette:mesh.materials.append(b.data.materials[name])
 if mesh.validate(verbose=True):

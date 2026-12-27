@@ -53,7 +53,7 @@ footer{border-top:1px solid #ffffff30;margin-top:26px;padding:20px 0 30px;color:
 <body>
 <nav><span>한봄　/　SUWON 3D</span><a href="/references/">사진 자료실로 돌아가기</a></nav>
 <main>
-<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a></div></div>
+<div class="row"><h1>사진과 모델의 위치 비교</h1><div class="tabs"><a href="#aerial">항공 시점</a><a href="#field">운동장 사선</a><a href="#assembly">운동장 정면</a><a href="#portal">교문 건너편</a></div></div>
 <article>
 <section>
 <figure><img id="render" alt=""><svg id="overlay" aria-hidden="true"></svg></figure>
@@ -68,7 +68,7 @@ footer{border-top:1px solid #ffffff30;margin-top:26px;padding:20px 0 30px;color:
 </article>
 </main>
 <footer>배경은 3D 게임 화면입니다. 목록에서 한 지점을 선택하면 원본 사진의 좌표와 모델 위치가 강조됩니다. 차이는 기준 사진 크기에서 잰 픽셀 거리입니다. 실측 오차나 도시 전체의 정확도를 의미하지 않습니다.<br>
-<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Copernicus Sentinel (2026) · ESA WorldCover (2021) · Overture · Qian Shi 외 · <a href="https://github.com/hslcrb/thehanbom/blob/main/docs/portico.md">사진 대조 과정</a></footer>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Copernicus Sentinel (2026) · ESA WorldCover (2021) · Overture · Qian Shi 외 · <a href="https://github.com/hslcrb/thehanbom/blob/main/docs/portico.md">본관 대조 과정</a> · <a href="https://github.com/hslcrb/thehanbom/blob/main/docs/gatehouse.md">교문 대조 과정</a></footer>
 <script>
 const frames={{frames}}
 const el=id=>document.getElementById(id)
@@ -96,14 +96,14 @@ function draw(){
  const {width,height,marks,slug}=frame
  const img=el('render')
  img.src=slug+'.jpg'
- img.alt=slug!=='aerial'?'한봄고 운동장에서 본 현관과 차양의 게임 화면':'한봄고 본관과 동관을 내려다본 게임 화면'
+ img.alt=slug==='portal'?'건너편에서 본 한봄고 교문과 편의점의 게임 화면':slug!=='aerial'?'한봄고 운동장에서 본 현관과 차양의 게임 화면':'한봄고 본관과 동관을 내려다본 게임 화면'
  img.style.aspectRatio=width+'/'+height
  el('size').textContent=width+' × '+height+' px　·　기준점 '+marks.length+'개'
  el('median').textContent=frame.median.toFixed(2)+' px'
  el('max').textContent=frame.max.toFixed(2)+' px'
  el('photo').href=frame.url
  el('visit').href='/#'+slug
- el('hint').textContent=slug==='field'?'원문 하단의 한봄고 사진 중 현관을 비스듬히 바라본 장면입니다. 차양 오른쪽 기둥 밑동에서 차이가 가장 큽니다.':slug==='assembly'?'원문 하단에서 본관 시계가 화면 왼쪽에 있는 정면 사진을 찾으세요. 모델에는 다른 해 사진에서 보이는 이동식 골대도 있습니다.':'경기일보 기사에 실린 학교 전경에 맞춘 구도입니다. 학교 뒤 상가와 골프장 위치는 기준점에 포함되지 않습니다.'
+ el('hint').textContent=slug==='portal'?'글 마지막에 교문 양쪽 돌기둥과 편의점이 보입니다. 시점을 맞출 때 쓰지 않은 편의점 왼쪽 아래 모서리는 사진과 20.57픽셀 차이가 납니다.':slug==='field'?'원문 하단의 한봄고 사진 중 현관을 비스듬히 바라본 장면입니다. 차양 오른쪽 기둥 밑동에서 차이가 가장 큽니다.':slug==='assembly'?'원문 하단에서 본관 시계가 화면 왼쪽에 있는 정면 사진을 찾으세요. 모델에는 다른 해 사진에서 보이는 이동식 골대도 있습니다.':'경기일보 기사에 실린 학교 전경에 맞춘 구도입니다. 학교 뒤 상가와 골프장 위치는 기준점에 포함되지 않습니다.'
  for(const tab of document.querySelectorAll('.tabs a'))tab.setAttribute('aria-current',String(tab.hash==='#'+slug))
  el('marks').replaceChildren()
  svg.setAttribute('viewBox','0 0 '+width+' '+height)

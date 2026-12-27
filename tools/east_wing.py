@@ -36,18 +36,58 @@ def annex(box,rod,V,F,M,UV,palette):
     # Approximate footprint 19 x 49.5. The covered lane is open up to the north core.
     box('Recess',45.5,8.45,0,18.93,10.9,3.18)
     box('Fluted',45.5,13.95,0,19,.17,3.16)
-    box('Fluted',37.4,5,3.45,4,10,3.71)
-    box('Fluted',45.5,27.75,3.22,19,49.5,4.03)
+    # Give the light-coloured walls genuine window reveals. Align the ribs
+    # over the heads and aprons by projecting from a common corner.
+    south=[(x,1.21 if i in (0,5) else 1.411)
+           for i,x in enumerate((38.31,41.97,44.06,46.15,48.24,51.9))]
+    west=[(y,1.31) for y in (36.64,39.18,41.81,44.91,48.17)]
+    box('Fluted',37.6,5,3.45,3.6,10,3.71)
+    box('Fluted',45.59,27.66,3.22,18.82,49.32,4.03)
+    def reveal(side,start,end,windows,sill):
+        def panel(a,b,z,h):
+            if side:
+                box('Fluted',36.09,(a+b)/2,z,.18,b-a,h)
+            else:
+                box('Fluted',(a+b)/2,52.41,z,b-a,.18,h)
+            for i,face in enumerate(F[-6:]):
+                if i!=(5 if side else 4):continue
+                for k,index in enumerate(face):
+                    x,y,t=V[index]
+                    UV[-24+i*4+k]=(y/4 if side else x/4,t/4)
+        panel(start,end,3.22,sill-3.22)
+        panel(start,end,sill+1.83,7.25-(sill+1.83))
+        left=start
+        for c,w in windows:
+            panel(left,c-w/2-.08,sill,1.83)
+            left=c+w/2+.08
+        panel(left,end,sill,1.83)
+    reveal(0,36,55,south,4.49)
+    reveal(-1,3,52.32,west,4.46)
     box('Metal',45.5,27.75,3.2,19.06,49.55,.08)
     box('Red',45.5,15,7.25,19,24,4.19)
     box('Red',45.5,39.75,7.25,19,25.5,3.11)
-    box('Stone',45.5,39.75,10.36,19,25.5,.1)
-    for x in (36.1,54.9):box('Red',x,39.75,10.46,.2,25.5,.89)
-    for y in (27.1,52.4):box('Red',45.5,y,10.46,19,.2,.89)
-    # Raised red stairhead and the narrow, recessed west window.
-    box('Red',37.81,30.6,9.74,4.22,4.72,2.62)
-    box('Glass',35.66,30.88,10.36,.13,2.09,1.61)
-    for i in range(5):box('Red',35.61,28.4+i*.15,9.75,.21,.096,2.64)
+    box('Stone',45.5,39.75,10.36,18.69,25.18,.1)
+    for x in (36.1,54.9):box('Red',x,39.75,10.36,.2,25.5,.99)
+    for y in (27.1,52.4):box('Red',45.5,y,10.36,18.6,.2,.99)
+    # In the school prospectus, the stairhead is well south of the gable.
+    # Keep the base footprint and eaves. Taper the return to the parapet.
+    box('Red',37.81,38.97,7.25,4.22,4.22,5.11)
+    box('Red',37.81,43.04,7.25,4.22,3.92,4.10)
+    for i in range(len(V)-4,len(V)):
+        x,y,z=V[i]
+        V[i]=(x,y,z+1.01*(45+y)/3.92)
+    box('Metal',37.81,38.97,12.36,4.32,4.28,.054)
+    box('Panel',37.81,38.97,12.414,4.19,4.15,.026)
+    for x in (35.69,39.93):
+        rod('Metal',(x,41.08,12.39),(x,45,11.38),.041,6)
+    for x in (36.1,54.9):
+        box('Dusty',x,39.75,11.35,.248,25.57,.046)
+        box('Frame',x+(1 if x<40 else -1)*.11,39.75,10.46,.035,25.22,.79)
+        for j in range(20):
+            box('Zinc',x+(1 if x<40 else -1)*.145,28+j*1.24,10.78,.039,.038,.54)
+    for y in (27.1,52.4):
+        box('Dusty',45.5,y,11.35,18.74,.261,.047)
+        box('Frame',45.5,y+(1 if y<30 else -1)*.11,10.46,18.52,.035,.79)
     for side in (-1,1):
         for idx in range(50):
             base=idx==0
@@ -60,59 +100,186 @@ def annex(box,rod,V,F,M,UV,palette):
     for end in (3,27):
         n=len(V)
         V.extend([(36,-end,11.44),(55,-end,11.44),(45.5,-end,13.1)])
-        F.append((n,n+1,n+2) if end==3 else (n+2,n+1,n))
+        F.append((n,n+1,n+2) if end==27 else (n+2,n+1,n))
         M.append(list(palette).index('Red'));UV.extend([(0,0),(4.75,0),(2.375,.41)])
-    for j in range(7):
-        y=31+j*2.9
-        box('Frame',45.5,y,10.46,1.6,1.76,1.22)
-        for k in range(5):box('Metal',44.68,y,10.58+k*.16,.05,1.48,.075)
-        for x in (44.96,46.04):box('Zinc',x,y,11.68,.74,.78,.06)
-    for j in range(96):
-        y=3.125+j*.25
-        box('Red',35.92,y,9.68,.2,.068,1.76)
-        if j<10 or j>85:box('Red',35.92,y,7.25,.18,.07,2.48)
-    for j in range(29):
-        box('Dusty',47.56+j*.248,52.55,7.28,.049,.098,3.92)
-    # Six isolated openings (1 + 4 + 1) photographed from the pavement.
-    for level,xs in enumerate([(38.31,41.97,44.06,46.15,48.24,51.9),(38.44,40.21,41.98)]):
-        for j,x in enumerate(xs):
-            z=4.49+level*3.3
-            w=1.21 if j in (0,5) or level else 1.57
-            box('Metal',x,52.545,z,w+.16,.144,1.83)
-            for a in (-1,1):
-                box('Curtain' if (j+a)%6==0 else 'Glass',x+a*w*.253,52.63,z+.072,w*.468,.058,1.67)
-            box('Metal',x,52.674,z+1.42,w+.05,.064,.079)
-            box('Frame',x,52.63,z-.055,w+.22,.31,.065)
-        for x in (39.46,50.76):
-            box('Dark',x,52.56,z+1.5,.192,.2,.15)
-            box('Ivory',x,52.67,z+1.53,.164,.06,.081)
-    # Recessed ribbon glazing towards the east driveway and the basketball court.
-    def ribbon(side,y,z,count,w):
-        x=45.5+9.5*side
-        box('Recess',x+side*.034,y,z,.12,w*count+.24,1.83)
+    # Four dark front grilles and a partially screened rear bank. Inset
+    # fan guards are modelled, without labels or pasted photographs.
+    for x,y0,count in ((48.4,30.72,4),(50.55,29.94,3)):
+        cy=y0+(count-1)*.5875
+        for a in (-.43,.43):
+            box('Metal',x+a,cy,10.46,.109,count*1.175,.19)
         for i in range(count):
-            cy=y+w*(i+.5-count/2)
-            box('Curtain' if (i+int(y))%7==0 else 'Glass',x+side*.105,cy,z+.1,.043,w-.083,1.63)
-            box('Frame',x+side*.144,cy+w/2,z+.06,.07,.061,1.71)
-        box('Metal',x+side*.15,y,z+1.39,.12,w*count+.08,.078)
-        box('Frame',x+side*.187,y,z-.055,.39,w*count+.32,.068)
-        box('Metal',x+side*.148,y,z+1.82,.31,w*count+.42,.138)
-    for y in (8,16.25,24.5):
-        ribbon(1,y,4.46,6,1.2)
-        ribbon(-1,y,4.46,7,1.13)
-    for y in (10.25,19.6):
-        ribbon(-1,y,7.78,6,1.31)
-        ribbon(1,y,7.78,6,1.31)
-    for y in (32.9,36.65,40.4,44.15,47.9):
-        for side in (-1,1):ribbon(side,y,4.46,2,.72)
+            y=y0+i*1.175
+            box('Frame',x,y,10.65,1,1.12,1.71)
+            box('Recess',x-.509,y,10.72,.04,1.026,1.417)
+            for k in range(8):
+                box('Granite',x-.536,y,10.81+k*.165,.025,1.01,.025)
+            box('Metal',x-.533,y,10.71,.029,.026,1.441)
+            n=len(V)
+            for j in range(12):
+                u=math.tau*j/12
+                V.append((x+.41*math.cos(u),-y+.41*math.sin(u),12.375))
+            F.append(tuple(range(n,n+12)))
+            M.append(list(palette).index('Recess'))
+            UV.extend([(0,0)]*12)
+            for k in (-2,-1,0,1,2):
+                box('Zinc',x+.14*k,y,12.375,.023,.84-.056*k*k,.02)
+    box('Frame',47.55,30.36,10.46,.54,.96,1.04)
+    box('Zinc',47.55,30.36,11.5,.636,1.06,.066)
+    box('Fluted',52,36.2,10.46,1.57,1.48,1.04)
+    box('Zinc',52,36.2,11.50,1.72,1.66,.096)
+    for x,y in ((49.65,36.36),(49.91,36.04)):
+        rod('Stainless',(x,32.1,10.59),(x,y,10.59),.093)
+        rod('Stainless',(x,y,10.59),(51.25,y,10.59),.093)
+    # Broad sheet-metal duct elbows in the open area behind the parapet.
+    def elbow(x,y):
+        start=len(V)
+        for i in range(7):
+            u=math.pi*i/12
+            for r,dy in ((.32,-.46),(.95,-.46),(.95,.46),(.32,.46)):
+                V.append((x-r*math.cos(u),-y+dy,10.71+r*math.sin(u)))
+        for i in range(6):
+            for j in range(4):
+                a=start+4*i+j
+                c=start+4*i+(j+1)%4
+                F.append((a+4,c+4,c,a))
+                M.append(list(palette).index('Stainless'))
+                UV.extend([(0,0)]*4)
+        box('Zinc',x-.635,y,10.46,.63,.92,.25)
+        box('Stainless',x+1.08,y,11.03,2.16,.92,.63)
+        for a in (0,1.1,2.16):
+            box('Zinc',x+a,y,11.008,.042,.96,.674)
+    for x,y in ((42.49,45.15),(47.41,47.26)):
+        elbow(x,y)
+        box('Stainless',x+2.46,y,10.46,.6,.92,1.2)
+        box('Zinc',x+2.26,y-2.68,10.46,.94,6.3,.684)
+        box('Stainless',x+2.26,y-2.68,11.144,.956,6.3,.053)
+        for j in range(6):
+            box('Granite',x+2.26,y-5.77+1.22*j,10.54,1,.045,.685)
+    box('Stainless',51.77,40.91,10.46,5.7,1.04,.751)
+    box('Zinc',54.05,46.14,10.46,1.14,9.45,.751)
+    # Projecting ribs break at the windows. The flat section has horizontal
+    # panel joints, interrupted at the glazed stairwell and its splayed return.
+    groups=((10.17,16.94),(18.96,25.57),(28.40,34.24))
+    for j in range(39):
+        y=3.24+j*.62
+        z=9.03 if any(a-.13<y<b+.13 for a,b in groups) else 7.25
+        box('Red',35.91,y,z,.206,.079,11.44-z)
+    for j in range(8):
+        y=37.03+j*.544
+        if 38.41<y<40.39:
+            box('Red',35.6,y,7.25,.219,.097,1.83)
+            box('Red',35.6,y,11.28,.219,.097,1.08)
+        else:
+            box('Red',35.6,y,7.25,.219,.097,5.11)
+    for y in (43.23,43.86,44.49):
+        box('Red',35.60,y,7.25,.23,.113,4.1)
+    for j in range(17):
+        box('Red',44.96+.609*j,52.594,7.25,.096,.214,4.096)
+    box('Pole',45.5,52.517,7.241,18.98,.084,.08)
+    box('Pole',35.937,27.75,7.241,.146,49.5,.08)
+    for i in range(1,6):
+        for a,b in ((27,36.86),(41.08,52.5)):
+            box('Pole',35.994,(a+b)/2,7.25+i*.681,.017,b-a,.017)
+        box('Pole',40.51,52.508,7.25+i*.681,9.02,.017,.017)
+    # Build the returns around each pane instead of stamping a single strip
+    # over every bay. A side of 0 denotes the wall facing the gate.
+    def opening(side,c,z,w,h,n,*,wall=None,vent=False,upper=False,door=False):
+        if wall is None:wall={-1:36,0:52.5,1:55}[side]
+        def trim(mat,offset,depth,dz,width,thick,height):
+            if side:box(mat,wall+side*depth,c+offset,z+dz,thick,width,height)
+            else:box(mat,c+offset,wall+depth,z+dz,width,thick,height)
+        trim('Recess',0,.033,0,w+.139,.099,h)
+        pitch=w/n
+        for i in range(n):
+            u=(i+.5-n/2)*pitch
+            trim('Curtain' if upper and n>3 and i==1 else 'Glass',
+                 u,.092,.066,pitch-.054,.028,h-.132)
+            if i:trim('Metal',u-pitch/2,.123,.057,.04,.056,h-.114)
+            if upper and n>3 and i%2==0:
+                trim('Metal',u,.125,h-.431,pitch,.046,.043)
+                trim('Metal',u,.124,.71,pitch,.045,.036)
+            if door:
+                trim('Stainless',u,.129,.32,pitch,.027,.072)
+                trim('Zinc',u-math.copysign(.34,u),.17,.84,.036,.082,.38)
+        if vent:trim('Metal',0,.133,h-.455,w,.055,.063)
+        for a in (-1,1):
+            trim('Pole' if upper else 'Fluted',a*(w+.112)/2,.096,0,.083,.195,h)
+        trim('Dusty' if upper else 'Frame',0,.083,-.061,w+.239,.248,.063)
+        trim('Pole' if upper else 'Metal',0,.134,h-.028,w+.189,.139,.051)
+    for a,b in groups:opening(-1,(a+b)/2,7.30,b-a,1.731,7,upper=True)
+    opening(-1,39.415,9.08,1.74,2.2,1,wall=35.7,upper=True)
+    for y in (10.25,19.6):opening(1,y,7.78,7.86,1.83,6,vent=True)
+    for y in (8,16.25,24.5):opening(1,y,4.46,7.2,1.83,6,vent=True)
+    for y in (32.9,36.65,40.4,44.15,47.9):opening(1,y,4.46,1.44,1.83,2,vent=True)
+    for y,w in west:opening(-1,y,4.46,w,1.83,2,wall=36.19,vent=True)
+    for y in (13.88,20.13,25.075):
+        opening(-1,y,3.55,5.72 if y<22 else 3.22,2.43,6 if y<22 else 4,vent=True)
+    opening(-1,27.83,3.36,1.81,2.595,2,vent=True,door=True)
+    for x,w in south:opening(0,x,4.49,w,1.83,2,wall=52.31,vent=True)
+    # The smaller upper pane and adjacent wider opening project below the
+    # colour break. Four small projecting fittings are visible above them.
+    opening(0,38.92,7.02,1.79,2.02,1,upper=True)
+    opening(0,42.72,7.02,3.65,2.02,3,upper=True)
+    for x,z in ((39.51,5.91),(50.63,5.91),(38.64,9.2),(39.41,9.2),(42.99,9.2),(44.21,9.2)):
+        box('Granite',x,52.585,z,.179,.211,.153)
+        box('Ivory',x,52.712,z+.024,.15,.054,.091)
+    for y,z in ((18,5.98),(31.63,9.2),(33.51,9.2),(44.74,5.95)):
+        box('Metal',35.939,y,z,.241,.166,.184)
+        box('Stainless',35.805,y,z+.048,.038,.152,.113)
+    # Drainage doglegs are visible in the ground view down the west walk.
+    # Ground contacts are also used by the parking collision model.
     for side in (-1,1):
-        for y in (4,13.4,29.2,45.96,51.8):
+        for y in (4,13.4 if side>0 else 10.44,29.2,45.96,51.8):
             x=45.5+9.69*side
-            rod('Zinc',(x,y,.15),(x,y,11.32),.069)
-            for h in (1.2,3.48,6.78,9.85):box('Metal',x,y,h,.16,.16,.041)
-    box('Stone',34.99,16.18,3.19,2.5,25.4,.2)
-    for j in range(26):box('Stainless',33.8,3.66+j,3.37,.046,.046,1.14)
-    for j in range(5):box('Stainless',33.8,16.18,3.51+j*.24,.046,25.4,.045)
+            end=11.32 if side>0 else 6.87
+            path=[(x,y,.15),(x,y,2.85),(x+.169*side,y,3.16),(x+.169*side,y,end)]
+            if side<0 and y in (29.2,45.96):
+                c=27.34 if y==29.2 else 43.86
+                path.extend([(x+.169*side,c,7.11),(x+.169*side,c,10.67)])
+                box('Red',x-.127,c,7.22,.186,.124,3.495)
+            elif side<0 and y==10.44:
+                path[2:]=[(x-.169,10.44,3.19),(x-.169,10.44,5.81),(x-.169,9.22,6.81),(x-.169,9.22,11.34)]
+            for a,b in zip(path,path[1:]):rod('Zinc',a,b,.059)
+            for h in (1.2,3.48,5.61):
+                box('Metal',x+(.169*side if h>3 else 0),y,h,.146,.146,.046)
+    # Stair rises south to the gallery. Stop the concrete slab at its top
+    # landing, leaving the sloping run open all the way to the first tread.
+    start=4.7525
+    end=start+19*.295
+    for i in range(19):
+        y=start+i*.295
+        z=.062+(i+1)*.172
+        box('Stone',34.69,y+.1475,0,1.71,.295,z-.024)
+        box('Granite',34.69,y+.14,z-.024,1.737,.31,.024)
+        box('Zinc',34.69,y+.031,z,1.625,.031,.006)
+    for x in (33.88,35.49):
+        rod('Stainless',(x,start,1.217),(x,end,4.354),.035)
+        rod('Zinc',(x,start,.392),(x,end,3.529),.022)
+        for k in range(39):
+            h=.15+k*.08255
+            w=.045 if k%6==0 else .024
+            box('Stainless',x,start+k*.1475,h,w,w,1.066)
+    middle=(end+28.88)/2
+    span=28.88-end
+    box('Stone',34.99,middle,3.13,2.5,span,.2)
+    box('Metal',34.99,middle,2.938,2.54,span,.192)
+    for j in range(11):
+        box('Metal',34.99,end+.058+(span-.116)*j/10,2.791,2.51,.112,.157)
+    for x1,y1,x2,y2,n in ((33.81,end,33.81,28.83,126),
+                          (33.81,28.83,35.92,28.83,14),
+                          (35.49,end,35.91,end,3)):
+        for z,r in ((4.354,.036),(3.431,.021)):
+            rod('Stainless',(x1,y1,z),(x2,y2,z),r)
+        for j in range(n+1):
+            w=.053 if j%14==0 or j==n else .022
+            box('Stainless',x1+(x2-x1)*j/n,y1+(y2-y1)*j/n,3.32,w,w,1.036)
+    # Short blue-grey boxed visor above the door at the southern end.
+    box('Metal',35.312,27.393,6.032,1.44,3.018,.785)
+    for j in range(3):
+        box('Granite',34.584,26.395+j,6.051,.045,.975,.739)
+    box('Frame',35.299,27.393,6.817,1.485,3.064,.049)
+    box('Stainless',34.75,26.11,3.33,.067,.067,2.72)
 
     # Photos IMG_0933/34/37: paired ranks of wheel stops, central strip of
     # dark tiles and a separate checked ceiling only above the footpath.
@@ -157,11 +324,18 @@ def annex(box,rod,V,F,M,UV,palette):
             for j in range(4):
                 a=n+4*i+j;b=n+4*i+(j+1)%4
                 F.append((a,b,b+4,a+4));M.append(list(palette).index('Stainless'));UV.extend([(0,0)]*4)
-    for x in (36.08,53.92):
-        box('Granite',x,33.25,.064,.16,38.49,.1)
-        for z in (.196,1.135):rod('Stainless',(x,14,z),(x,52.5,z),.033)
-        for j in range(23):box('Zinc',x,14+j*1.75,.14,.049,.047,1)
-        for j in range(88):
+    # Short screen at the south-west corner in the gate and aerial photos.
+    # Its inner edge is beyond the last bay stripe at b=51.9.
+    box('Fluted',38.2,52.41,.061,4.4,.18,3.15)
+    box('Fluted',36.09,50.66,.061,.18,3.32,3.15)
+    box('Pole',38.2,52.477,3.084,4.405,.099,.073)
+    box('Granite',38.2,52.425,.062,4.405,.173,.09)
+    for x,bays in ((36.08,20),(53.92,22)):
+        length=1.75*bays
+        box('Granite',x,14+length/2,.064,.16,length-.01,.1)
+        for z in (.196,1.135):rod('Stainless',(x,14,z),(x,14+length,z),.033)
+        for j in range(bays+1):box('Zinc',x,14+j*1.75,.14,.049,.047,1)
+        for j in range(4*bays):
             y=14.21875+.4375*j
             h=.66+(.076 if j%2 else -.076)
             hoop(x,y,h,.205)

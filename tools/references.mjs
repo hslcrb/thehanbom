@@ -1,10 +1,11 @@
-import {report} from './measure.mjs'
+import {report,markCount} from './measure.mjs'
 // Compile public source links, not third-party photos, from the production notes.
 import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
 import {photos} from '../photos.js'
 
 const sections=[
- ['한봄고등학교','aerial','aerial hanbom front north gym entrance school-stop','DEVLOG'],
+ ['한봄고등학교','aerial','aerial hanbom front north gym','DEVLOG'],
+ ['한봄고 교문과 진입로','entrance','entrance portal gate-sign','gatehouse'],
  ['본관 시계와 현관','field','field assembly clock','portico bays'],
  ['관람석과 단상 옆 계단','brick-walk','brick-walk steps','portico trees'],
  ['한봄고 농구장과 축구 골대','court-floor','court-floor court','court goalposts'],
@@ -82,7 +83,7 @@ const cards=sections.map(([title,image,slugs,files],i)=>{
   '<details><summary>원문 '+entries.size+'건</summary><ul>'+links+'</ul></details></div></article>'
 }).join('\n')
 if(viewpoints.size!==Object.keys(photos).length)throw Error('A viewpoint is missing a source')
-const html=readFileSync('tools/references.html','utf8').replaceAll('{{count}}',sources.size).replaceAll('{{groups}}',sections.length).replace('{{cards}}',cards)
+const html=readFileSync('tools/references.html','utf8').replaceAll('{{count}}',sources.size).replaceAll('{{groups}}',sections.length).replace('{{marks}}',markCount).replace('{{cards}}',cards)
 writeFileSync(dir+'/index.html',html)
 console.log('References:',sources.size,'unique source URLs for',viewpoints.size,'viewpoints')
 report(dir)

@@ -1,3 +1,4 @@
+import portal from '../gate-camera.json' with {type:'json'}
 import assembly from '../assembly-camera.json' with {type:'json'}
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -39,26 +40,55 @@ test('a walk fits between the relocated hall and the annex, and underneath the s
 })
 
 test('school stop roof stays off the driving lane and the entrance stays walkable',()=>{
- for(let b=55;b<80;b+=.1)assert.equal(blocked(43,b),false,'gate at '+b)
+ for(let b=55;b<80;b+=.1)assert.equal(blocked(55.5,b),false,'gate at '+b)
  assert.equal(blocked(27.7,64.8),true,'bench')
  assert.equal(blocked(29.9,65.55),true,'middle post')
  assert.equal(blocked(35.6,66.62),true,'lamp')
  assert.equal(blocked(33,63.2),true,'new fence')
- for(const a of [39,48])for(const b of [62.5,63.8])assert.equal(blocked(a,b),true,'gate pier')
+ for(const a of [51,60])for(const b of [62.5,63.8])assert.equal(blocked(a,b),true,'gate pier')
  for(let a=23;a<47;a+=.1)assert.equal(blocked(a,67.5),false)
 })
 
 test('the covered aisle and east footpath stay open the length of the bays',()=>{
- for(let b=14.38;b<63;b+=.09){
+ for(let b=14.38;b<62.6;b+=.09){
   assert.equal(blocked(45,b),false,'lane '+b)
-  assert.equal(blocked(54.87,b),b>62.72,'pavement and fence '+b)
+  assert.equal(blocked(54.87,b),false,'pavement '+b)
  }
  for(let a=45;a<55;a+=.1)assert.equal(blocked(a,58),false,"turn to gate at "+a)
  for(const p of [[42.26,51.9],[47.74,44.34],[53.53,36.78],[45,13],[36.08,25],[53.92,31],
-    [39.83,17.88],[50.17,22.92],[34,8],[60,63.2]])assert.equal(blocked(...p),true,p.join())
+    [39.83,17.88],[50.17,22.92],[34,8],[60,63.2],[38.67,52.4]])assert.equal(blocked(...p),true,p.join())
  for(const pt of [[39.83,22.92],[50.17,17.88],[54.87,53.8],[46.21,50.5],[33.9,24]]){
   assert.equal(blocked(...pt),false,pt.join())
  }
+})
+
+test('walk from the gate into the east path or turn towards the covered bays',()=>{
+ for(let b=70.96;b>52.4;b-=.1)assert.equal(blocked(54.87,b),false)
+ for(let a=45;a<57;a+=.1)assert.equal(blocked(a,58),false)
+ for(const a of [43,50,51.3,52.55,58.46,60.5,61.4])assert.equal(blocked(a,63.2),true)
+ for(const slug of ['gate-sign','entrance','portal']){
+  const [x,z]=spots.find(s=>s[1]===slug)[2]
+  assert.equal(landmarkCollision(x,z),false,slug)
+ }
+})
+
+test('the street camera projects both granite piers and four crossbars',()=>{
+ const [,,[x,z,h,yaw,pitch],,vertical,aspect]=spots.find(s=>s[1]==='portal')
+ assert.equal(aspect,800/580)
+ const cam=new PerspectiveCamera(vertical,aspect,.16,24000)
+ cam.position.set(x,h,z)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ cam.updateMatrixWorld()
+ const errors=portal.points.map(([a,b,c,u,v])=>{
+  const q=position(a,b,c).project(cam)
+  assert.ok(Math.abs(q.z)<1)
+  return Math.hypot((q.x+1)*400-u,(1-q.y)*290-v)
+ }).sort((a,b)=>a-b)
+ assert.equal(errors.length,14)
+ assert.ok(Math.abs((errors[6]+errors[7])/2-2.37)<.02)
+ assert.ok(Math.abs(errors.at(-1)-6.14)<.02)
+ const shop=position(62.4,57).project(cam)
+ assert.ok(Math.abs(Math.hypot((1+shop.x)*400-406,(1-shop.y)*290-489)-20.57)<.02)
 })
 
 for(const [view,photo,median,max] of [['field',field,3.73,7.31],['assembly',assembly,2.38,4.33]])

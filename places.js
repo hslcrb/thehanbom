@@ -1,5 +1,6 @@
 import {streetsideView} from './streetside.js'
 import profile from './school-profile.json' with {type:'json'}
+import portal from './gate-camera.json' with {type:'json'}
 import assembly from './assembly-camera.json' with {type:'json'}
 import field from './front-camera.json' with {type:'json'}
 import {golfView} from './golf.js'
@@ -39,7 +40,7 @@ export const spots=[
  ['본관 정면','front',campusView(0,63,12,0,-.06)],
  ['농구장','court',campusView(34.74,51,1.73,.53,.03)],
  ['체육관','gym',campusView(6,34,1.73,Math.PI/2,.075)],
- ['교문','entrance',campusView(44,69,1.73,0,.035)],
+ ['교문','entrance',campusView(55.5,70.96,1.73,0,.075),null,54],
  ['경기장 잔디 구장','pitch',[stadium.x,stadium.z,1.73,1.49,.09]],
  ['신대호수','sindae',[9150,-2600,56,-.2,-.26],[9190,-2850]],
  ['원천호수 산책로','boardwalk',[8153,-1818,1.73,.63,-.08]],
@@ -75,7 +76,9 @@ export const spots=[
  ['단상 옆 계단','steps',campusView(-7.25,5.26,1.73,-2.075,-.107),null,70],
  ['푸른지대 골프클럽','golf',golfView,[716,-664],58],
  ['운동장 중앙에서 본 본관','assembly',campusView(...assembly.pose),null,assembly.pose[5],16/9],
- ['권선구청고가차도','overpass',streetsideView,[302,36],57]
+ ['권선구청고가차도','overpass',streetsideView,[302,36],57],
+ ['교문 건너편','portal',campusView(...portal.pose),null,portal.pose[5],800/580],
+ ['교문 표찰','gate-sign',campusView(58.08,66.43,1.73,-.644,-.038),null,51]
 ]
 
 export function replaced([h,x,z]){
@@ -104,6 +107,7 @@ export const parked=[
 
 function annexBlocked(a,b){
  if(a<33.62||a>55.44||b<1||b>52.72)return false
+ if(a<40.63&&b>52.11&&a>35.77)return true
  if(b<14.26)return a>35.78||(a>33.68&&b>4.5&&b<10.62)
  if(Math.abs(a-36.08)<.23||Math.abs(a-53.92)<.23)return true
  const row=(b-14.1)/7.56
@@ -174,8 +178,8 @@ export function landmarkCollision(x,z){
  return westDoors||net||hall||annex||lockers||shade||(Math.abs(a)<47&&b<(Math.abs(a)>37.04?1.24:.6)&&b>-20)||
  frontBlocked(a,b)||
  annexBlocked(a,b)||
- (Math.abs(b-63.2)<.93&&Math.abs(Math.abs(a-43.5)-4.5)<.94)||
- (Math.abs(b-63.2)<.48&&a>=-55&&a<=61.5&&(a<40||a>47))||
+ (Math.abs(b-63.2)<.98&&Math.abs(Math.abs(a-55.5)-4.5)<.98)||
+ (Math.abs(b-63.2)<.56&&a>=-55&&a<=63.2&&(a<52.93||a>58.07))||
  (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
  (Math.abs(b-65.55)<.23&&Math.abs((a-29.9)/3.25-Math.round((a-29.9)/3.25))<.072&&Math.abs(a-29.9)<3.49)||
  (Math.hypot(a-35.6,b-66.62)<.24)||

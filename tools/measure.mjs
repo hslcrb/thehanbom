@@ -5,6 +5,7 @@ import {readFileSync,copyFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {photos} from '../photos.js'
 import assembly from '../assembly-camera.json' with {type:'json'}
 import front from '../front-camera.json' with {type:'json'}
+import gate from '../gate-camera.json' with {type:'json'}
 import school from '../school-camera.json' with {type:'json'}
 
 const frames=[
@@ -14,6 +15,13 @@ const frames=[
   ['본관 시계','윗단 왼쪽','윗단 오른쪽','가운데 단 왼쪽','가운데 단 오른쪽','아랫단 왼쪽','아랫단 오른쪽','왼쪽 지주 상단','오른쪽 지주 상단','왼쪽 지주 밑동','오른쪽 지주 밑동','차양 꼭대기']]
 ]
 frames.push(['assembly',800,450,assembly,frames[1][4]])
+frames.push(['portal',800,580,gate,[
+ '서쪽 법인 표찰','동쪽 학교 표찰',
+ '서쪽 기둥 왼쪽 위','서쪽 기둥 오른쪽 위','서쪽 기둥 왼쪽 아래','서쪽 기둥 오른쪽 아래',
+ '동쪽 기둥 왼쪽 위','동쪽 기둥 오른쪽 위','동쪽 기둥 왼쪽 아래','동쪽 기둥 오른쪽 아래',
+ '서쪽 위 가로대','동쪽 위 가로대','서쪽 아래 가로대','동쪽 아래 가로대'
+]])
+export const markCount=frames.reduce((total,frame)=>total+frame[3].points.length,0)
 export function measure([slug,width,height,{pose,points},labels]){
  const [x,z,h,yaw,pitch,vertical]=pose
  const cam=new PerspectiveCamera(vertical,width/height,.16,24000)
