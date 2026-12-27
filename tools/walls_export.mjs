@@ -1,6 +1,8 @@
 // Three.js → Blender source mesh data. Run automatically by ramparts_scene.py.
 // Positions are still in web order (east, elevation, south) in this stream.
 import {readFileSync} from 'node:fs'
+import {Scene} from 'three'
+import {commandPosts} from '../command-posts.js'
 import {elevation} from '../city.js'
 import {flattenLakes} from '../water.js'
 import {wallSections} from '../rampart-mesh.js'
@@ -35,6 +37,17 @@ const sections=wallSections(height).map(({x,z,post,build},i)=>{
  if(!name)throw Error('Unnamed guard post at '+x+', '+z)
  return {name,post:!!post,x,z,y:height(x,z),surfaces:build(detail).map(geometry)}
 })
+
+// The two command posts and the stepped crossbow platform use world-space
+// vertex colours. Canvas-only plaque lettering is omitted in Blender.
+const scene=new Scene()
+commandPosts(scene,height,!detail)({x:4144,z:-2950})
+scene.updateMatrixWorld()
+for(const mesh of scene.children){
+ const {x,y,z}=mesh.position
+ const g=mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
+ sections.push({name:mesh.name,post:true,x,y,z,surfaces:[null,null,null,geometry(g)]})
+}
 
 // A removable relief underlay sampled from the exact, lake-flattened play map.
 // It keeps the buried wall footings out of daylight without filling gate gaps.

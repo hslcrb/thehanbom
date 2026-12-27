@@ -2,6 +2,8 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ 'east-command':['동장대 연무대',blog('apexism','223369751727'),'열린 마루와 단층 처마, 앞쪽으로 나온 단을 참고했습니다. 기둥 간격과 장식은 근사했습니다.'],
+ 'west-command':['팔달산 정상 서장대',blog('walkinhealing','223314162896'),'상층과 하층의 너비, 서노대와의 상대적인 위치를 비교했습니다. 마루 높이와 처마 곡선은 추정했습니다.'],
  fortress:['수원화성과 팔달산 능선',blog('csbae426','223068797421'),'팔달산과 성곽을 상공에서 내려다봅니다. 원문은 산 위의 길을 걸어가며 기록했습니다. 남쪽의 끊어진 구간은 그대로 비웠습니다.'],
  janganmun:['장안문과 반원형 옹성',blog('egojinball','221722285064'),'옹성의 곡선과 차도가 성벽 아래로 들어가는 방향을 확인했습니다. 홍예와 누각의 높이는 추정치입니다.'],
  'jangan-court':['장안문 현판',blog('eclimb1213','224031554982'),'2025년 사진의 밝은 바탕과 어두운 글자를 참고했습니다. 글씨는 Noto Serif CJK로 바꿨습니다.'],

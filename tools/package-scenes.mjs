@@ -30,7 +30,7 @@ const bundles = {
     ...models(['Ramparts','Jangan','WestGate']),
     'tools/assemble_fortress.py','tools/fortress-flight.json','tools/flight.mjs','tools/ramparts_scene.py',
     'tools/walls_export.mjs','tools/ramparts.py','tools/masonry.py','tools/jangan.py','tools/west_gate.py',
-    'ramparts.json','rampart-path.js','rampart-mesh.js','wall-tour.js','jangan.js','west-gate.js',
+    'command-posts.js','docs/command-posts.md','ramparts.json','rampart-path.js','rampart-mesh.js','wall-tour.js','jangan.js','west-gate.js',
     ...docs(['ramparts','west-gate','jangan'])
   ],
   'fortress-east-blender': [

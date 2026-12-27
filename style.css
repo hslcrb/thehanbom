@@ -285,4 +285,6 @@
 #wall-tour div{display:flex;gap:5px;white-space:nowrap}
 #wall-tour select{background:#193738;color:#deffb6}
 #wall-tour input{display:block;width:100%;min-height:23px;margin:4px 0 0;cursor:pointer;accent-color:#deffb6}
-@media(max-width:480px){#wall-tour button,#wall-tour select{padding:9px 7px}#wall-tour:not([hidden]){bottom:94px}}
+@media(max-width:480px){#wall-tour button,#wall-tour select{padding:9px 7px}#wall-tour:not([hidden]){bottom:auto;top:85px}}
+@media(min-width:481px) and (max-width:700px){#wall-tour:not([hidden]){bottom:auto;top:85px}}
+@media(max-height:500px) and (max-width:700px){#wall-tour:not([hidden]){bottom:37px;top:auto;left:3%;transform:none}}

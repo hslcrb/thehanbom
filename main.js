@@ -9,6 +9,7 @@ import {hwaseoStop,hwaseoStopFootprint,hwaseoStopBlocked,hwaseoStopLift,hwaseoSt
 import {stadiumLights} from './night-stadium.js'
 import {stationLights} from './night-station.js'
 import {fortressVenues,fortressViews,fortressLift,fortressBlocked,fortressFootprint,fortressClear} from './fortress.js'
+import {commandPosts} from './command-posts.js'
 import {wallTour} from './wall-tour.js'
 import {ramparts} from './rampart-mesh.js'
 import {hwahongWater} from './hwahong.js'
@@ -229,6 +230,7 @@ async function start(){
   .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
   .catch(e=>console.warn('Regional terrain unavailable',e))
  const fields=farmland(scene,height,low)
+ const updatePosts=commandPosts(scene,height,low)
  const walls=ramparts(scene,height,low),falls=hwahongWater(scene,height,low)
  let feet=0
  const blocked=(x,z,level=0)=>fortressBlocked(x,z,level)||streetsideBlocked(x,z)||landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||golfBlocked(x,z)||fields.blocks(x,z)||hwaseoStopBlocked(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
@@ -622,7 +624,7 @@ async function start(){
   updateRail(p)
   updateWire(p.x,p.z,alt)
   updateVenues()
-  walls(p);falls(p,clock.elapsedTime,scene.userData.night)
+  updatePosts(p);walls(p);falls(p,clock.elapsedTime,scene.userData.night)
   for(const group of buildings)group.visible=group.position.distanceTo(p)<1500+alt
   fields(p);trees(p);stream(p,Math.min(low?2400:3900,(low?980:1650)+alt));lakes.update(p,clock.elapsedTime,evening)
   if(game.active&&!$('dialog[open]')){

@@ -40,6 +40,7 @@ const sections=[
  ['창룡문과 홍예의 청룡','changnyong','changnyong east-arch east-dragon','changnyong'],
  ['화서문과 서북공심돈','hwaseomun','hwaseomun gongshimdon west-arch','west-gate'],
  ['팔달산과 북쪽 성곽길','north-wall','north-wall east-wall ridge-wall fortress','ramparts'],
+ ['동장대와 서장대','east-command','east-command west-command','command-posts'],
  ['수원화성 봉돈','beacon','beacon','ramparts'],
  ['팔달문','paldalmun','paldalmun','paldal'],
  ['수원월드컵경기장','bigbird','bigbird pitch','stadium'],
