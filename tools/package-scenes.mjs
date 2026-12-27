@@ -1,4 +1,4 @@
-// Distribute the four editable scenes without loading them into a play session.
+// Distribute the editable scenes without loading them into a play session.
 // Only the named models, local screenshots, documentation and camera setup ship.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -6,9 +6,10 @@ import { zipSync } from 'three/addons/libs/fflate.module.js'
 
 const files = [
   'tools/Hanbom.blend', 'tools/Stadium.blend', 'tools/Palace.blend', 'tools/Paldalmun.blend',
+  'tools/Station.blend', 'tools/Vehicle.blend',
   'tools/render_scene.py', 'DEVLOG.md', 'README.md',
-  ...['football','palace','paldal','stadium','streets','trees','water'].map(n => 'docs/'+n+'.md'),
-  ...['hanbom','front','paldalmun','haenggung','bigbird','gwanggyo'].map(n => 'docs/views/'+n+'.jpg')
+  ...['station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water'].map(n => 'docs/'+n+'.md'),
+  ...['north','driving','station','hall','hanbom','front','paldalmun','haenggung','bigbird','gwanggyo'].map(n => 'docs/views/'+n+'.jpg')
 ]
 const entries = Object.fromEntries(files.map(path => ['hanbom-blender/'+path, readFileSync(path)]))
 // Blender sources are already compressed. Fix the ZIP timestamp so local
