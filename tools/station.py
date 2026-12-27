@@ -7,6 +7,7 @@ from mathutils import Vector
 import os
 import bpy
 import numpy as np
+from PIL import Image,ImageDraw,ImageFont
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
@@ -35,8 +36,8 @@ def mat(name,tint,rough=.68,emit=0,metal=0,pattern=None,scale=8):
         shader.inputs['Emission Strength'].default_value=emit
     if pattern is not None:
         tex=m.node_tree.nodes.new('ShaderNodeTexImage')
-        im=bpy.data.images.new(name,len(pattern),len(pattern),alpha=False)
-        pixels=np.ones((len(pattern),len(pattern),4),dtype=np.float32)
+        im=bpy.data.images.new(name,pattern.shape[1],len(pattern),alpha=False)
+        pixels=np.ones((*pattern.shape[:2],4),dtype=np.float32)
         pixels[:,:,:3]=np.clip(pattern/255,0,1)
         im.pixels.foreach_set(pixels.ravel())
         im.pack()
@@ -113,6 +114,37 @@ for di in (-1,0,1):
 aggregate*=np.clip(.48+(second-nearest)*.063,.48,1)*noise[::2,::2]
 aggregate+=.13*(np.roll(aggregate,1,axis=0)<aggregate-.24)
 mat('track','ffffff',.91,0,0,aggregate[:,:,None]*[110,98,89],2.27)
+# Re-typeset the three names and the yellow route bands. The two sides
+# are viewed in opposite directions, so never mirror the glyphs.
+def nameplate(key,reverse,light):
+    ink,base=('#163859','#c3c7cb') if light else ('#f3f4ea','#0d3986')
+    pic=Image.new('RGB',(768,256),base)
+    pen=ImageDraw.Draw(pic)
+    def label(x,y,txt,px,color=ink):
+        font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',px)
+        pen.text((x,y),txt,fill=color,anchor='mm',font=font)
+    for i,(k,e,code) in enumerate([('화서','Hwaseo','P154'),('수원','Suwon','P155'),('세류','Seryu','P156')]):
+        x=384+(i-1)*274*(-1 if reverse else 1)
+        cy=72 if i==1 else 105
+        cx=x-(88 if i==1 else 65)
+        r=33 if i==1 else 24
+        pen.ellipse((cx-r,cy-r,cx+r,cy+r),fill='#1755b2',outline='#f5f5f5',width=2)
+        label(cx,cy,code,21 if i==1 else 16,'white')
+        label(x+18,cy,k,67 if i==1 else 38)
+        label(x+18,141,e,30 if i==1 else 21)
+    band='#154789' if light else '#ffca2c'
+    pen.rectangle((0,183,767,194),fill=band)
+    if reverse: pen.polygon([(45,183),(0,183),(45,218),(68,218),(39,194)],fill=band)
+    else: pen.polygon([(722,183),(767,183),(722,218),(699,218),(728,194)],fill=band)
+    label(384,222,'1 호선    ·    Line 1',19)
+    mat(key,'ffffff',.47,.18 if light else .58,0,np.asarray(pic)[::-1],1)
+nameplate('eastPlate',False,False)
+nameplate('westPlate',True,False)
+nameplate('doorPlate',True,True)
+p,q=np.indices((128,128))
+stud=np.hypot(p%32-16,q%32-16)
+level=np.where(stud<10,1+.18*np.sin(p/5),np.where(stud<12,.61,.9))
+mat('tile','ffffff',.74,0,0,level[:,:,None]*[240,166,44],.285)
 ids=list(materials)
 
 
@@ -229,7 +261,7 @@ for i in range(45):
     d=-44.5+5*i
     box('platform',-d,5.025,.085,5,6.59,1.364)
     for v in (2.36,7.72):
-        box('gold',-d,v,1.45,5,.29,.012)
+        box('tile',-d,v,1.45,5,.29,.012)
         box('cream',-d,v+.22,1.45,5,.05,.011)
     if d>121:
         box('roof',-d,5.03,5.36,5,7.49,.32)
@@ -242,11 +274,15 @@ for i in range(45):
         if i%6==0:
             box('seat',-d-1.64,5.07,1.84,2.38,.73,.097)
             for a in (-.89,.89):box('ink',-d-1.64+a,5.07,1.45,.12,.5,.39)
-for d in (4.9,64.9,124.9,164.9):
-    box('sign',-d,3.73,3.96,3.61,.15,.81)
-    box('gold',-d,3.644,4.03,3.53,.012,.028)
-    for s in (-1,1):column('ink',-d+s*1.34,3.73,4.74,.55,.022)
-    text('수원   Suwon',-d,offset(d)+3.59,4.21,.51,'lit',pi-.0193)
+def plate(m,d,v,z,w,h,side):
+    a,b=-d-w*.5*side,-d+w*.5*side
+    quad(m,[(a,v,z),(b,v,z),(b,v,z+h),(a,v,z+h)],1,1)
+
+for d in (4.9,64.9,124.9,144.9,164.9):
+    box('sign',-d,4.32,3.86,3.32,.16,1.13)
+    plate('eastPlate',d,4.226,3.88,3.27,1.09,1)
+    plate('westPlate',d,4.414,3.88,3.27,1.09,-1)
+    for s in (-1,1):column('ink',-d+s*1.34,4.32,4.97,.33,.022)
 # Each waiting area has four pairs of doors per car, with a slimmer
 # fixed pane in the space between adjacent sets of leaves.
 centres=sorted(170-20*car+port for car in range(10) for port in (-6.75,-2.25,2.25,6.75))
@@ -262,8 +298,11 @@ for d in centres+[179.5]:
     if d<179:
         for s in (-1,1):
             box('ink',-d+s*.728,1.86,1.45,.075,.135,2.26)
-        box('blue',-d,1.86,3.78,1.45,.22,.23)
-        box('sky',-d,1.86,3.79,.16,.241,.14)
+        plate('doorPlate',d,1.978,3.732,1.36,.398,-1)
+        box('tile',-d,2.78,1.451,1.32,.54,.013)
+        for s in (-1,1):
+            box('red',-d+s*.8,2.78,1.451,.24,.54,.014)
+            box('steel',-d+s*.773,1.927,1.48,.095,.083,2.21)
     start=d+.704
 for k in range(40):
     box('trim',18-5*k,1.86,3.68,5,.197,.494)
@@ -278,6 +317,8 @@ for s,label in [(1,'SuwonSouth'),(-1,'SuwonNorth')]:
             box('black',u+edge,1.809,1.453,.04,.061,2.244)
         for z in (1.45,3.54):box('ink',u,1.809,z,.7,.061,.141)
         box('gold',u,1.809,2.38,.7,.061,.027)
+        box('red',u,1.81,2.14,.698,.06,.063)
+        box('blue',u,1.81,3.17,.68,.059,.126)
     follow(start[0])
     flush_screen(label,start)
 
