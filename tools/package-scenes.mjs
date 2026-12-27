@@ -12,9 +12,10 @@ const bundles = {
     ...models(['Hanbom','Palace','Paldalmun']),
     'tools/fit_sashes.py','sashes-camera.json','tools/school_cladding.py','tools/school_sashes.py','tools/school_threshold.py',
     ...docs(['school-cladding','school-sashes','school-threshold']),
-    'tools/render_scene.py', 'tools/evening.py', 'tools/fit_court.py', 'tiles-camera.json', 'fence-camera.json', 'tools/fit_southwest.py', 'southwest-camera.json', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_stage.py', 'tools/stage_profile.py', 'stage-camera.json', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
+    'tools/render_scene.py', 'tools/evening.py', 'tools/fit_court.py', 'tools/court_layout.py', 'tools/court_fence.py', 'tools/court_ratio.py',
+    'tools/basketball.py', 'tools/hoop_details.py', 'tools/february.py', 'february.json', 'docs/february.md', 'court-layout.json', 'apron-camera.json', 'tiles-camera.json', 'fence-camera.json', 'tools/fit_southwest.py', 'southwest-camera.json', 'tools/fit_aerial.py', 'tools/fit_front.py', 'tools/fit_stage.py', 'tools/stage_profile.py', 'stage-camera.json', 'tools/fit_gate.py', 'gate-camera.json', 'tools/bays.py', 'tools/school_profile.py',
     'assembly-camera.json', 'school-profile.json', 'front-camera.json', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['night','night-drive','night-station','night-windows','frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','east','corner','crossings','driving','football','palace','paldal','streets','trees','water'])
+    ...docs(['night','night-drive','night-station','night-windows','frontage','parked','shade','webtoon','bays','goalposts','gatehouse','portico','court','court-ratio','fence-fit','hoop-details','east','corner','crossings','driving','football','palace','paldal','streets','trees','water'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Stadium','Vehicle']),
@@ -45,8 +46,8 @@ const bundles = {
   ],
   'hoops-blender': [
     ...models(['Hoops']),'tools/hoops_scene.py','tools/verify_hoops.py','tools/hoops_motion.mjs',
-    'basketball-physics.js','basketball-ball.js','basketball.js','court-surface.js','package.json',
-    ...docs(['hoops','basketball','basketball-physics','basketball-ball','court','court-surface']),
+    'court-layout.json','basketball-physics.js','basketball-ball.js','basketball.js','court-surface.js','package.json',
+    ...docs(['hoops','basketball','basketball-physics','basketball-ball','court','court-ratio','fence-fit','hoop-details','court-surface']),
     ...['basketball','basketball-corner','basketball-east','basketball-rim'].map(n=>'docs/views/'+n+'.jpg')
   ],
   'starfield-blender': [
