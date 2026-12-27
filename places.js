@@ -1,3 +1,4 @@
+import {rearView} from './rear.js'
 import {gwonseonView,gwonseonWalkView,healthCenterWalkView} from './gwonseon.js'
 import {tapdongBlocked} from './tapdong.js'
 import {cityHallView,cityHallWalkView} from './cityhall.js'
@@ -31,7 +32,7 @@ export const spots=[
  ['광교호수공원','gwanggyo',[8300,-1750,55,.14,-.22],[8270,-2040]],
  ['수원 전경','suwon',[3600,2810,9300,0,-1.19]],
  ['본관 정면','front',campusView(0,63,12,0,-.06)],
- ['농구장','court',campusView(34,51,1.73,.53,.03)],
+ ['농구장','court',campusView(34.74,51,1.73,.53,.03)],
  ['체육관','gym',campusView(6,34,1.73,Math.PI/2,.075)],
  ['교문','entrance',campusView(44,69,1.73,0,.035)],
  ['경기장 잔디 구장','pitch',[stadium.x,stadium.z,1.73,1.49,.09]],
@@ -57,7 +58,13 @@ export const spots=[
  ['동관 보행로','east-walk',campusView(54.64,50.51,1.73,.412,.012),null,70],
  ['탑동시민농장','tapdong-farm',[795,-375,26.9,.52,-.35],null,55],
  ['한봄고 북동쪽 농지','school-fields',[110,-41,33,-.55,-.285],null,58],
- ['교문 동쪽 거리','corner',campusView(49,73,1.73,-.56,.153),null,56]
+ ['교문 동쪽 거리','corner',campusView(49,73,1.73,-.56,.153),null,56],
+ ['팔달산에서 본 광교산','paldal-view',[3556,-2282,30,-.29,-.046],null,31],
+ ['광교산 시루봉 상공','sirubong',[5716,-9428,48,2.824,-.147],null,42],
+ ['칠보산 동쪽 전경','chilbo',[-3345,-76,45,-1.054,-.067],null,32],
+ ['권선로 상가','rear',rearView,null,58],
+ ['본관 시계와 현관','clock',campusView(3.6,26.7,1.73,.137,.277),null,52],
+ ['농구 코트 안쪽','court-floor',campusView(17.2,31.2,1.73,-.655,.073),null,57]
 ]
 
 export function replaced([h,x,z]){
@@ -95,6 +102,27 @@ function annexBlocked(a,b){
  return Math.abs(Math.abs(a-45.5)-9.69)<.22&&[29.2,45.96,51.8].some(y=>Math.abs(y-b)<.23)
 }
 
+export function campusLift(a,b){
+ const x=Math.abs(a)
+ if(b>=47.88&&b<=54.48&&Math.abs(a+3.4)<=5.89)return .14
+ if(b<0||b>11.55)return 0
+ if(x<6.43)return .8
+ if(x<8.04&&b>7.96&&b<10.44)return Math.min((8.04-x)*.82,.68-.118*Math.floor((x-6.39)/.31))
+ return 0
+}
+
+function frontBlocked(x,b){
+ if(b<0||b>12)return false
+ if(x<6.13&&b<4)return true
+ if(x>5.78&&x<6.47&&b<=7.96)return true
+ if(x<6.5&&b>10.4&&b<11.73)return true
+ if(x>6.42&&x<7.79&&(b<8.11||b>10.27))return b>7&&b<10.71
+ if(x>8.56&&x<39&&b>7&&b<11)return true
+ if(Math.abs(x-4.55)<.37&&Math.abs(b-5.7)<.37)return true
+ if(x>3.15&&x<4.67&&b>9.97&&b<=10.41)return true
+ return (Math.abs(x-12.75)<.73||Math.abs(x-26.4)<.73)&&Math.abs(b-1.2)<.69
+}
+
 export function landmarkCollision(x,z){
  const dx=x-stadium.x,dz=z-stadium.z
  if(Math.abs(dx)<130&&Math.abs(dz)<130){
@@ -118,14 +146,15 @@ export function landmarkCollision(x,z){
  const lockers=hallX> -51.14&&hallX< -48.62&&b>15.1&&b<41.8
  const shade=Math.abs(Math.abs(a+3.4)-6.22)<1.21&&Math.abs(Math.abs(b-51.18)-3.45)<.39
  return hall||annex||lockers||shade||(Math.abs(a)<47&&b<.6&&b>-20)||
- (Math.abs(a)<6&&b<4&&b>0)||
+ frontBlocked(Math.abs(a),b)||
  annexBlocked(a,b)||
  (Math.abs(b-63.2)<.93&&Math.abs(Math.abs(a-43.5)-4.5)<.94)||
  (Math.abs(b-63.2)<.48&&a>=-55&&a<=61.5&&(a<40||a>47))||
  (b>63.93&&b<65.34&&a>26.51&&a<33.39)||
  (Math.abs(b-65.55)<.23&&Math.abs((a-29.9)/3.25-Math.round((a-29.9)/3.25))<.072&&Math.abs(a-29.9)<3.49)||
  (Math.hypot(a-35.6,b-66.62)<.24)||
- (Math.abs(a-33)<.33&&b>=18&&b<=50)||(Math.abs(a)<39&&Math.abs(a)>6&&b>7&&b<11)
+ (Math.abs(a-33)<.33&&b>=18&&b<=50)||
+ (Math.abs(a-24)<.85&&Math.abs(Math.abs(b-34)-14.48)<1.05)
 }
 
 export function step(x,z,dx,dz,blocked){

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
-import {landmarkCollision,spots,school} from '../places.js'
+import {campusLift,landmarkCollision,spots,school} from '../places.js'
 import calibration from '../school-camera.json' with {type:'json'}
 
 function position(a,b,h=0){
@@ -57,4 +57,25 @@ test('the covered aisle and east footpath stay open the length of the bays',()=>
  for(const pt of [[39.83,22.92],[50.17,17.88],[54.87,53.8],[46.21,50.5],[33.9,24]]){
   assert.equal(blocked(...pt),false,pt.join())
  }
+})
+
+test('both side stairs reach the rostrum from the turf without crossing a wall',()=>{
+ for(const s of [-1,1]){
+  for(let b=17;b>9.18;b-=.1)assert.equal(blocked(8.24*s,b),false,b)
+  let h=0
+  for(let a=8.24;a>=0;a-=.07){
+   const next=campusLift(a*s,9.18)
+   assert.equal(blocked(a*s,9.18),false,a)
+   assert.ok(next>=h&&next-h<=.16)
+   h=next
+  }
+  assert.equal(h,.8)
+  assert.ok(blocked(3.6*s,10.46),'planter')
+  assert.ok(blocked(4.55*s,5.7),'post')
+  assert.ok(blocked(12.75*s,1.2),'outside unit')
+ }
+ assert.ok(blocked(0,11.32),'front wall')
+ assert.ok(blocked(24,19.52)&&blocked(24,48.48),'hoop bases')
+ assert.equal(campusLift(-3.4,51.18),.14)
+ assert.equal(campusLift(-3.4,46.5),0)
 })

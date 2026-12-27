@@ -79,7 +79,11 @@ export function motoring(scene,loader,height,blocked,loadJSON){
    else history.replaceState(null,'','#drive')
    resetView()
    show(true)
-   status.hidden=true
+   const offset=Math.hypot(origin.x-x,origin.z-z)
+   if(!tour&&offset>300){
+    status.textContent='가장 가까운 주행 도로로 '+Math.round(offset).toLocaleString('ko')+'m 이동했습니다.'
+    setTimeout(()=>{if(token===id)status.hidden=true},3600)
+   }else status.hidden=true
   }catch(e){
    if(token!==id)return
    console.error(e)

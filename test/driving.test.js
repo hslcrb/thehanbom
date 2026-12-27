@@ -39,9 +39,16 @@ test('street metadata, one-way starts and road access from every named viewpoint
  for(const [i,dir,name] of meta){
   assert.ok(paths[i][0]<=-6&&[-1,0,1].includes(dir)&&typeof name==='string')
  }
- for(const [name,,[x,z,alt,yaw]] of spots){
+ for(const [name,slug,[x,z,alt,yaw]] of spots){
   const pose=net.spawn(x,z,yaw)
-  assert.ok(pose&&Math.hypot(pose.x-x,pose.z-z)<(alt>9000?800:300),name)
+  // The two peaks overlook protected forest. Keep the original 300 m
+  // limit in town. Do not let the car spawn on a mountain footpath.
+  const roadDistance=Math.hypot(pose.x-x,pose.z-z)
+  if(slug==='sirubong'||slug==='chilbo'){
+   assert.ok(roadDistance>300)
+   const [a,b]=slug==='chilbo'?[-3078,489]:[6421,-8244]
+   assert.ok(Math.hypot(pose.x-a,pose.z-b)<2,name)
+  }else assert.ok(roadDistance<(alt>9000?800:300),name)
   assert.ok(net.fits(pose.x,pose.z,pose.yaw))
  }
  const directed=roadNetwork([[-6,0,0,100,0],[-6,100,100,0,100]],[[0,1,''],[1,-1,'']],()=>false)

@@ -1,3 +1,5 @@
+import {schoolWindows} from './facade.js'
+import {rear,rearClear,rearBlocked} from './rear.js'
 import {ridges} from './ridges.js'
 import {corner,cornerBlocked} from './corner.js'
 import {parking} from './parking.js'
@@ -11,7 +13,7 @@ import {hwaseo,hwaseoFootprint,placeTowers} from './hwaseo.js'
 import {tapdongFootprint} from './tapdong.js'
 import {cityHall,cityHallFootprint,cityHallClear,cityHallBlocked} from './cityhall.js'
 import {referencePanel} from './photos.js'
-import {sunlightPanel} from './sunlight.js'
+import {sunlightPanel,schoolClock} from './sunlight.js'
 import {streetscape} from './crossings.js'
 import {station,stationFootprint,stationClear,stationBlocked,stationLift} from './station.js'
 import {motoring} from './motoring.js'
@@ -23,7 +25,7 @@ import {streets} from './streets.js'
 import {landscape,schoolPlantingBlocked} from './landscape.js'
 import {city,elevation,terrain} from './city.js'
 import {water,flattenLakes} from './water.js'
-import {school,gate,stadium,palace,palaceFootprint,palacePassage,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
+import {school,campusLift,gate,stadium,palace,palaceFootprint,palacePassage,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
 import {atlas} from './atlas.js'
 
 const $=s=>document.querySelector(s),canvas=$('#world'),clamp=T.MathUtils.clamp
@@ -84,7 +86,9 @@ async function start(){
  let moment
  const daySun=new T.Color(0xfff1dc),warmSun=new T.Color(0xff9a55)
  const dayHaze=new T.Color(0xaabed8),warmHaze=new T.Color(0xe7ada0)
+ const setDial=schoolClock(model.scene)
  function lighting(minute,position){
+  setDial(minute)
   moment=[minute,position]
   const {x,y,z,altitude}=position
   const glow=1-T.MathUtils.smoothstep(altitude,3,24)
@@ -148,6 +152,7 @@ async function start(){
    if(!o.isMesh)return
    o.castShadow=o.receiveShadow=true
    if(o.material.map)o.material.map.anisotropy=low?2:8
+   if(origin===school)schoolWindows(scene,o.material,low)
    if(o.material.name==='Grass'&&origin===school)roads.turf(o.material)
    if(o.material.name==='Glass'&&!low){o.material.metalness=.56;o.material.envMapIntensity=1.6}
   })
@@ -156,7 +161,7 @@ async function start(){
  const parcels=parcelAtlas()
  const roads=streets(parcels)
  place(model,school)
- buildings.push(corner(scene,height,low))
+ buildings.push(corner(scene,height,low),rear(scene,height,low))
  parking(model.scene)
  const updateRail=railway(scene,height,low)
  const signals=streetscape(scene,height,low)
@@ -165,7 +170,7 @@ async function start(){
   .then(([data,atlas])=>ridges(scene,height,new Int16Array(data),atlas))
   .catch(e=>console.warn('Regional terrain unavailable',e))
  const fields=farmland(scene,height,low)
- const blocked=(x,z)=>landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
+ const blocked=(x,z)=>landmarkCollision(x,z)||schoolPlantingBlocked(x,z)||cornerBlocked(x,z)||rearBlocked(x,z)||fields.blocks(x,z)||stationBlocked(x,z)||cityHallBlocked(x,z)||gwonseonBlocked(x,z)||lakes.contains(x,z)||(roads.blocked(x,z)&&!palacePassage(x,z))
  const cars=traffic(scene,height,low,blocked)
  let stream=()=>{},trees=()=>{}
  async function cityAssets(){
@@ -201,21 +206,21 @@ async function start(){
   Promise.all(['/driveways.json','/lanes.json'].map(file=>fetchAsset(file).then(r=>r.json())))
     .then(([meta,lanes])=>cars.index(raw,meta,lanes))
     .catch(e=>console.warn('Ambient traffic unavailable',e))
-  const skyline=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)&&!hwaseoFootprint(p)),types,levels)
-  const distant=city(scene,height,data.filter(hwaseoFootprint),types,levels)
+  const skyline=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)&&!hwaseoFootprint(p)),types,levels,true)
+  const distant=city(scene,height,data.filter(hwaseoFootprint),types,levels,true)
   stream=(pos,range)=>{
    skyline(pos,range)
    // Unload the batched proxies only once the local model is visible.
    distant(pos,range,!towers?.visible)
   }
-  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||cornerBlocked(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
+  trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||cornerBlocked(x,z)||rearClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||gwonseonClear(x,z)||railwayClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&!bus.active&&walking&&blocked(p.x,p.z))land()
   loadingCity=false
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,19,10,11,22,32,33,12,25,36,23,24,35]],['수원시',[8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 공원',[7,15,14,5,34]]]
+ const groups=[['한봄고등학교',[0,20,9,41,19,10,42,11,22,32,33,12,25,36,23,24,40,35]],['수원시',[8,3,2,16,1,17,18,31,4,21,28,29,30,26,27,6,13]],['호수와 산, 공원',[7,15,14,5,34,37,38,39]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
@@ -464,7 +469,7 @@ async function start(){
   }
   if(!bus.active&&!auto.active){
    const [lateral,forward]=local(p.x,p.z)
-   const stair=walking&&Math.abs(lateral)<6&&forward>=0&&forward<12?clamp((12-forward)*.22,0,.8):0
+   const stair=walking?campusLift(lateral,forward):0
    p.y=height(p.x,p.z)+alt+stair+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z):0)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }

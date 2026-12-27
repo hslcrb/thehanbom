@@ -3,9 +3,12 @@ import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs'
 import {photos} from '../photos.js'
 
 const sections=[
- ['한봄고등학교','aerial','aerial hanbom front north court gym entrance school-stop','DEVLOG'],
+ ['한봄고등학교','aerial','aerial hanbom front north gym entrance school-stop','DEVLOG'],
+ ['본관 시계와 현관','clock','clock','portico'],
+ ['한봄고 농구장','court-floor','court-floor court','court'],
  ['동관 주차장과 보행로','east-wing','east-wing east-walk','east'],
  ['교문 동쪽 상가','corner','corner','corner'],
+ ['권선로 상가','rear','rear','rear'],
  ['탑동시민농장과 학교 주변 농지','tapdong-farm','tapdong-farm school-fields','farmland'],
  ['88번 저상버스','bus','bus','bus'],
  ['권선구청과 보건소','gwonseon','gwonseon gwonseon-gate health-center','gwonseon'],
@@ -16,6 +19,7 @@ const sections=[
  ['화성행궁','haenggung','haenggung sinpungnu','palace'],
  ['팔달문','paldalmun','paldalmun','paldal'],
  ['수원월드컵경기장','bigbird','bigbird pitch','stadium'],
+ ['광교산과 칠보산','paldal-view','paldal-view sirubong chilbo','ridges skyline'],
  ['광교호수공원과 만석공원','gwanggyo','gwanggyo boardwalk sindae manseok','water'],
  ['화서역 파크푸르지오','hwaseo','hwaseo','hwaseo'],
  ['지동과 수원 주택가','jidong','jidong suwon','facade'],

@@ -10,14 +10,15 @@ const bundles = {
   'hanbom-blender': [
     ...models(['Hanbom','Stadium','Palace','Paldalmun','Station','Vehicle']),
     'tools/render_scene.py', 'tools/fit_aerial.py', 'school-camera.json', 'DEVLOG.md', 'README.md',
-    ...docs(['east','corner','station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water']),
+    ...docs(['portico','court','east','corner','station','vehicle','crossings','driving','football','palace','paldal','stadium','streets','trees','water']),
     ...views(['aerial','north','front','east-wing'])
   ],
   'suwon-blender': [
     ...models(['CityHall','Tapdong','Hwaseo','Gwonseon','Bus88']),
     'tools/render_scene.py',
-    ...docs(['cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade','traffic','farmland','corner']),
+    ...docs(['rear','ridges','skyline','cityhall','tapdong','hwaseo','infill','bus','gwonseon','tracks','parcels','facade','traffic','farmland','corner']),
     ...views(['entrance','east-walk','corner','school-fields','tapdong-farm']),
+    ...views(['paldal-view','rear','clock','court-floor','chilbo','sirubong','court']),
     ...views(['driving','station','hall','paldalmun','haenggung','bigbird','gwanggyo']),
     ...views(['cityhall','cityhall-gate','post-office','dodream','south','school-stop','hwaseo','jidong','bus','bus-cabin','gwonseon','gwonseon-gate','health-center','gyeongbu'])
   ]

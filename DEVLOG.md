@@ -244,3 +244,23 @@ Blender에서는 Hanbom.blend를 열고 오른쪽 위 아웃라이너에서 **Ae
 학교 앞 도로와 수원 시내의 차로에서 [주변 승용차](https://github.com/hslcrb/thehanbom/blob/main/docs/traffic.md)가 달린다. 일방통행 방향과 도로 폭을 확인하고 보행자와 88번 버스, 다른 차량과의 간격을 계산한다. 가까운 곳에 최대 31대, 저사양 모드에는 최대 17대를 표시한다. 직접 운전하거나 버스에 탑승하면 주변 승용차를 숨긴다. 신호 주기, 차량 수와 속도는 장면을 위한 설정이다.
 
 [사진 자료실](https://twin.thehanbom.rhee.life/references/)에서 19개 주제, 37개 시점과 원문 주소 157개를 검색할 수 있다. 사진은 원문에서 열고, 자료실의 대표 이미지는 해당 시점의 게임 화면으로 확인할 수 있다. 원문 링크 수에는 지도·기사·학교 자료도 포함된다.
+
+## 30 · 운동장에서 시계를 올려다보기
+
+[현관](https://twin.thehanbom.rhee.life/#clock)에서 해 모양 버튼을 누르고 시간을 바꾸면 시침과 분침, 그늘, 창문에 비치는 구름의 색이 바뀐다. 양쪽 계단을 이용해 운동장에서 단상 위로 걸어갈 수 있다. [시계와 골조를 참고한 사진](https://github.com/hslcrb/thehanbom/blob/main/docs/portico.md)에서 보이는 시계판을 따라 숫자와 눈금을 만들고, Blender에서는 시침과 분침을 독립된 물체로 두었다. 웹에서는 빛의 방향을 정하는 시각에 맞춰 돌린다.
+
+[농구 코트 안쪽](https://twin.thehanbom.rhee.life/#court-floor)에서 본관 쪽을 보면 파란 보호대를 댄 받침이 보인다. [2021년과 2023년 사진, 두 기사의 전경](https://github.com/hslcrb/thehanbom/blob/main/docs/court.md)을 비교해 파란 타일과 가장자리 선을 넣었다. [펜스 바깥](https://twin.thehanbom.rhee.life/#court)에서는 마름모 그물과 동관 사이에 배수 덮개가 이어진다. 이동식 농구대의 위치와 사진 촬영 후의 변화는 확인하기 어렵다.
+
+## 31 · 담장과 권선로 너머
+
+[운동장 남쪽](https://twin.thehanbom.rhee.life/#south)에서는 낮은 목재 바닥과 차양 너머로 지주대가 달린 나무가 보인다. [운동장과 가로수 사진](https://github.com/hslcrb/thehanbom/blob/main/docs/trees.md) 미리보기 234건을 검토해 담장 안쪽의 키 큰 나무와 낮게 다듬은 울타리, 흙길과 금속 배수로를 구분했다. 수목의 종류와 개별 위치는 추정했다.
+
+[권선로 상가](https://twin.thehanbom.rhee.life/#rear)는 학교 항공사진에서 동관 너머로 보이던 건물들이다. [주소와 건축면적](https://github.com/hslcrb/thehanbom/blob/main/docs/rear.md)을 바탕으로 배치한 세 동이 학교 항공 시점에서 사진보다 왼쪽으로 약 35~53픽셀 치우쳐 보인다. 한 장의 사진에 맞추면 실제 주소와 어긋날 수 있어 주소 기반 배치를 유지했다. 학교 건물 자체는 640×427 항공사진의 기준점 13개에서 오차 중앙값 4.87픽셀, 최대 16.27픽셀이다. 두 비교는 대상이 다르다.
+
+## 32 · 팔달산에서 광교산까지
+
+[팔달산 북동쪽 조망](https://twin.thehanbom.rhee.life/#paldal-view)에서 지도에 있는 건물 위로 [광교산](https://twin.thehanbom.rhee.life/#sirubong)이 올라온다. [칠보산](https://twin.thehanbom.rhee.life/#chilbo)에서는 여러 겹의 봉우리가 시내 너머로 이어진다. 사진 검색에서 중복을 뺀 미리보기 주소 415개 중 192개를 모아 봉우리가 겹치는 순서와 원근감을 비교했다. [산지 고도](https://github.com/hslcrb/thehanbom/blob/main/docs/ridges.md)를 보정한 뒤 광교산 시루봉에 가장 가까운 격자점은 553m에서 571m가 됐다. 지도 표고와는 11m 차이가 난다.
+
+20.48km 사방의 이동 영역 바깥에 160m 간격 배경 지형을 연결했다. [원경에 남기는 고층 건물](https://github.com/hslcrb/thehanbom/blob/main/docs/skyline.md)은 가까이 다가가면 같은 자리에서 창과 옥상이 보이는 모델로 바뀐다. 건물별 높이 정보가 빠진 곳은 추정했다.
+
+[사진 자료실](https://twin.thehanbom.rhee.life/references/)의 23개 주제에 43개 시점과 원문 주소 172개를 연결했다. 기사와 방문기, 학교와 차량 관련 자료 등을 한 주소에 한 번씩 세었다. 미리보기는 3D 화면이며 실제 사진은 각 원문에서 확인한다.
