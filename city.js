@@ -1,3 +1,4 @@
+import {facade} from './facade.js'
 import {gwonseonLocal,gwonseon} from './gwonseon.js'
 import {roofTint,roofDetail} from './roofs.js'
 import {cityHall} from './cityhall.js'
@@ -71,26 +72,8 @@ export function terrain(scene,height,shader,prefix){
   ground.material.onBeforeCompile=shader;ground.position.set(x,0,z);ground.receiveShadow=true;scene.add(ground)
  }
 }
-function facade(){
- const map=new T.TextureLoader().load('/facades.webp')
- map.wrapS=T.RepeatWrapping
- map.colorSpace=T.SRGBColorSpace
- map.anisotropy=4
- const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
- // Select the atlas band per wall in the same draw call. Explicit gradients
- // keep mip levels continuous as a repeated storey wraps to the next row.
- material.onBeforeCompile=s=>{
-  s.vertexShader='attribute float band; varying float usage;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nusage=band;')
-  s.fragmentShader='varying float usage;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-    vec2 uvWall=vec2(vMapUv.x,(7.-usage+.005+.99*fract(vMapUv.y))*.125);
-    vec2 uvGrad=vMapUv*vec2(1.,.125);
-    diffuseColor*=textureGrad(map,uvWall,dFdx(uvGrad),dFdy(uvGrad));
-  `)
- }
- return material
-}
 export function city(scene,height,data,types,levels=new Map()){
- const tiles=new Map(),mat=facade()
+ const tiles=new Map(),mat=facade(scene)
  for(const p of data){
   if(!(p[0]>0))continue
   const x=Math.floor(p[1]/400),z=Math.floor(p[2]/400),id=x+z*100

@@ -1,0 +1,147 @@
+import * as T from 'three'
+
+// Match the glass apertures in tools/facades.py. Keep the atlas for everything
+// outside them, including all the roofs, masonry, sill caps and external AC units.
+const openings=/* glsl */`
+varying float usage;
+varying vec3 toEye;
+flat varying float wallID;
+uniform sampler2D skyMap,duskMap;
+uniform vec3 haze;
+uniform float glow,spin;
+
+vec4 aperture(float band,float column){
+ if(band<.5)return column==2.?vec4(108,40,105,146):vec4(15,21,226,196);
+ if(band<1.5||band>5.5)return vec4(45,41,162,127);
+ if(band<2.5)return vec4(10,104,236,130);
+ if(band<3.5)return vec4(6,10,244,222);
+ if(band<4.5)return vec4(17,42,222,133);
+ return vec4(14,23,228,52);
+}
+vec3 roomNoise(vec3 key){
+ vec3 p=fract(key*vec3(.1031,.1030,.0973));
+ p+=dot(p,p.yzx+33.33);
+ return fract((p.xxy+p.yxx)*p.zyx);
+}
+float edgeDistance(vec2 p,vec2 size){
+ vec2 edge=min(p,size-p);
+ return min(edge.x,edge.y);
+}
+float lineMask(float d,float radius,float aa){
+ return clamp(.5+(radius-abs(d))/aa,0.,1.)*min(1.,2.*radius/aa);
+}
+// Sample the same rotated panoramas as the sky dome, blurred for ordinary
+// glazing. Below the skyline, approximate reflections of the surrounding blocks.
+vec3 reflectedSky(vec3 ray,float roughness){
+ #ifdef FACADE_SKY
+ float up=smoothstep(-.065,.11,ray.y);
+ vec3 grey=haze*vec3(.23,.28,.31);
+ if(up<.001)return grey;
+ vec2 uv=equirectUv(ray)+vec2(spin,0.);
+ float lod=2.+roughness*2.;
+ vec3 sky=textureLod(skyMap,uv,lod).rgb;
+ if(glow>0.)sky=mix(sky,textureLod(duskMap,uv+vec2(.054,0.),lod).rgb*.91,glow);
+ return mix(grey,mix(haze,sky,smoothstep(.013,.175,ray.y)),up);
+ #else
+ return mix(vec3(.07,.1,.13),vec3(.37,.53,.72),smoothstep(-.1,.2,ray.y));
+ #endif
+}
+`
+
+const glazing=/* glsl */`
+ vec2 uvWall=vec2(vMapUv.x,(7.-usage+.005+.99*fract(vMapUv.y))*.125);
+ vec2 uvGrad=vMapUv*vec2(1.,.125);
+ vec4 atlas=textureGrad(map,uvWall,dFdx(uvGrad),dFdy(uvGrad));
+ // One tile is four bays across by two floors. Compute gradients before any
+ // wrapping. Fade to the mipmapped atlas as a complete window becomes subpixel.
+ vec2 footprint=fwidth(vMapUv*vec2(1024.,512.));
+ float aa=max(.65,max(footprint.x,footprint.y));
+ if(usage<6.5&&aa<70.){
+  vec2 bay=floor(vMapUv*vec2(4.,2.));
+  float column=mod(bay.x,4.);
+  vec4 box=aperture(usage,column);
+  vec2 p=fract(vec2(vMapUv.x*4.,(1.-(.005+.99*fract(vMapUv.y)))*2.))*256.-box.xy;
+  float edge=edgeDistance(p,box.zw);
+  if(edge>0.){
+   bool balcony=usage<.5&&column!=2.;
+   bool shop=usage>1.5&&usage<3.5;
+   vec3 key=vec3(bay,wallID);
+   vec3 room=roomNoise(key);
+   vec3 eye=normalize(toEye);
+   // Intersect the eye ray with the recessed sash, then a deeper curtain.
+   // Atlas resolution is ~75-81 texels per metre on a typical wall.
+   vec2 slope=-eye.xy/max(.13,abs(eye.z));
+   vec2 sash=p+slope*(balcony?16.:shop?5.:8.);
+   float rim=edgeDistance(sash,box.zw);
+   float opening=smoothstep(-.5*aa,.5*aa,rim);
+   float count=balcony?mix(4.,5.,step(.36,room.x)):usage<.5?2.:
+     (usage<1.5||usage>5.5)?mix(2.,3.,step(.24,room.x)):usage<2.5?4.:5.;
+   float width=box.z/count;
+   float pane=floor(sash.x/width);
+   vec3 paneTint=roomNoise(key+vec3(11.,27.,pane+31.));
+   float divider=min(mod(sash.x,width),width-mod(sash.x,width));
+   float crossbar=sash.y-box.w*(balcony?.62:.33);
+   float frame=max(lineMask(divider,1.45,aa),lineMask(crossbar,1.8,aa));
+   frame=max(frame,lineMask(rim,2.,aa));
+   vec3 trim=shop?vec3(.09,.12,.14):mix(vec3(.21,.235,.24),vec3(.81,.81,.75),room.x);
+   // Fabric lies behind the glazing. Vary its pull and height per household,
+   // with finer changes in glass tint and blind position per pane.
+   vec2 fabric=sash+slope*(7.+room.z*15.);
+   float side=min(fabric.x,box.z-fabric.x);
+   float drawn=(room.y*room.y*.64-.04)*box.z;
+   float drop=(paneTint.x*.16+room.z*1.05-.29)*box.w;
+   float fabricEdge=shop||room.x>.6?drop-fabric.y:drawn-side;
+   float curtain=smoothstep(-aa,aa,fabricEdge);
+   float folds=shop?fabric.y*1.42:fabric.x*.53;
+   float weave=1.+.13*cos(folds)*(1.-smoothstep(1.,6.,aa));
+   vec3 linen=mix(vec3(.27,.34,.34),vec3(.8,.73,.59),room.z)*weave;
+   vec3 tint=mix(vec3(.53,.82,.82),vec3(.81,.91,1.),paneTint.y);
+   vec3 interior=mix(vec3(.018,.025,.031)*(1.+room.z*1.9),linen*.67,curtain);
+   float shade=.57+.43*smoothstep(0.,13.,min(sash.y,rim*2.));
+   vec3 glass=interior*tint*(.81+paneTint.x*.3)*shade;
+   vec3 jamb=trim*(.23+.34*smoothstep(0.,8.,edge));
+   vec3 finish=mix(jamb,mix(glass,trim*shade,frame),opening);
+
+   // Keep the balcony guard in the outer plane, in front of the recessed sash.
+   float rail=0.;
+   if(balcony){
+    float bars=lineMask(mod(p.x+1.,11.)-5.5,1.,aa);
+    rail=max(bars*smoothstep(135.-aa,135.+aa,p.y),lineMask(p.y-137.,2.6,aa));
+    finish=mix(finish,vec3(.35,.39,.40),rail);
+   }
+   float weight=(1.-smoothstep(29.,70.,aa))*smoothstep(0.,.42*aa,edge);
+   atlas.rgb=mix(atlas.rgb,finish,weight);
+   vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(vNormal)),viewMatrix);
+   float grazing=1.-abs(eye.z);
+   float reflectance=.22+.16*paneTint.z+.45*grazing*grazing;
+   totalEmissiveRadiance+=reflectedSky(reflected,paneTint.x)*tint*
+     (weight*opening*(1.-rail)*(1.-frame)*reflectance*shade);
+  }
+ }
+ diffuseColor*=atlas;
+`
+
+export function facade(scene){
+ const map=new T.TextureLoader().load('/facades.webp')
+ map.wrapS=T.RepeatWrapping
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=4
+ const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true})
+ // Share the dome's live day/dusk uniforms and GPU textures with every tile.
+ const dome=scene.children.find(o=>o.material?.uniforms?.skyMap&&o.material.uniforms.duskMap)
+ if(dome)material.defines={...material.defines,FACADE_SKY:1}
+ material.onBeforeCompile=s=>{
+  if(dome)Object.assign(s.uniforms,dome.material.uniforms)
+  s.vertexShader='attribute float band; varying float usage; varying vec3 toEye; flat varying float wallID;\n'+s.vertexShader.replace('#include <uv_vertex>',`
+    #include <uv_vertex>
+    usage=band;
+    vec3 toward=cameraPosition-position;
+    vec3 along=cross(normal,vec3(0.,1.,0.));
+    toEye=vec3(dot(toward,along),-toward.y,dot(toward,normal));
+    wallID=round(dot(position,normal)*8.)+round(normal.x*71.);
+  `)
+  s.fragmentShader=s.fragmentShader.replace('void main() {',openings+'\nvoid main() {')
+   .replace('#include <map_fragment>',glazing)
+ }
+ return material
+}
