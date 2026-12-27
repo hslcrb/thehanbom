@@ -36,7 +36,8 @@ export const spots=[
  ['신풍루','sinpungnu',[3960,-2427,1.73,1.51,.13]],
  ['수원역 광장','station-plaza',stationWalkView],
  ['수원역 대합실','station-hall',stationHallView],
- ['본관 북측','north',campusView(14,-102,16,Math.PI-.145,-.064)]
+ ['본관 북측','north',campusView(14,-102,16,Math.PI-.145,-.064)],
+ ['한봄고 항공 시점','aerial',campusView(-46.111,86.930,24.399,-.615966,-.155801)]
 ]
 
 export function replaced([h,x,z]){

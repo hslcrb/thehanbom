@@ -116,3 +116,12 @@
 #minute{width:100%;accent-color:#cef791;cursor:pointer;margin:12px 0}
 #daylight button{font-size:12px;padding:6px 12px}
 @media(max-width:750px),(max-height:550px){#daylight{top:60px}}
+
+#references{width:min(400px,92vw);background:#102423f2}
+#references h2{margin:0 0 18px}
+#source-place{width:100%;color:#d7ffa1}
+#source-link{color:#d7ffa1;text-underline-offset:4px}
+#references small{opacity:.82;font:400 12px system-ui;letter-spacing:0;word-break:keep-all}
+#observed{min-height:5em;word-break:keep-all}
+#view-source{margin-top:18px;width:100%;background:#d7ffa1;color:#142622}
+#travel{max-width:55vw}
