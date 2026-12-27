@@ -1,3 +1,4 @@
+import {hwaseo,hwaseoFootprint,placeTowers} from './hwaseo.js'
 import {tapdongFootprint} from './tapdong.js'
 import {cityHall,cityHallFootprint,cityHallClear,cityHallBlocked} from './cityhall.js'
 import {referencePanel} from './photos.js'
@@ -99,9 +100,11 @@ async function start(){
  // Load the detailed venues as they approach the camera. Flight between
  // destinations reuses the same decoded scenes.
  const buildings=[]
+ let towers
  const venues=[
   {site:school,file:'tapdong'},
   {site:station,file:'station'},
+  {site:hwaseo,file:'hwaseo'},
   {site:cityHall,file:'cityhall'},
   {site:gate,file:'paldal'},
   {site:stadium,file:'stadium'},
@@ -130,6 +133,7 @@ async function start(){
   const group=model.scene
   group.position.set(origin.x,height(origin.x,origin.z),origin.z)
   group.rotation.y=origin.angle
+  if(origin===hwaseo){placeTowers(group,height);towers=group}
   group.traverse(o=>{
    if(!o.isMesh)return
    o.castShadow=o.receiveShadow=true
@@ -165,7 +169,13 @@ async function start(){
   const data=raw.filter(item=>!replaced(item)&&!stationFootprint(item)&&!cityHallFootprint(item))
   roads.index(data)
   auto.index(raw)
-  stream=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)),types,levels)
+  const skyline=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)&&!hwaseoFootprint(p)),types,levels)
+  const distant=city(scene,height,data.filter(hwaseoFootprint),types,levels)
+  stream=(pos,range)=>{
+   skyline(pos,range)
+   // Unload the batched proxies only once the local model is visible.
+   distant(pos,range,!towers?.visible)
+  }
   trees=landscape(scene,height,data,(x,z)=>keepClear(x,z)||stationClear(x,z)||cityHallClear(x,z)||lakes.contains(x,z)||roads.blocked(x,z))
 
   if(!game.active&&walking&&blocked(p.x,p.z))land()
@@ -173,7 +183,7 @@ async function start(){
  }
  const select=$('#travel')
  select.add(new Option('장소 이동',-1))
- const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,6,13]],['호수와 공원',[7,15,14,5]]]
+ const groups=[['한봄고등학교',[0,20,9,19,10,11,22,12,25,23,24]],['수원시',[8,3,2,16,1,17,18,4,21,26,6,13]],['호수와 공원',[7,15,14,5]]]
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))

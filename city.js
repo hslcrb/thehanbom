@@ -127,7 +127,7 @@ export function city(scene,height,data,types,levels=new Map()){
   g.setIndex(idx);g.computeVertexNormals()
   const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m);return m
  }
- return (p,range)=>{
+ return (p,range,visible=true)=>{
   let budget=3
   const todo=[]
   for(const t of tiles.values()){
@@ -136,7 +136,7 @@ export function city(scene,height,data,types,levels=new Map()){
    // near tiles. Promote a tile in place so a tower never draws twice.
    const near=d<range+(t.detail==='full'?560:300)
    const distant=d<range+2600&&t.towers.length>0
-   const target=near?'full':distant?'towers':null
+   const target=!visible?null:near?'full':distant?'towers':null
    if(t.detail===target)continue
    if(target)todo.push([near?d:d+5000,t,target])
    else if(t.mesh)unload(t)

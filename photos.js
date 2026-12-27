@@ -2,6 +2,7 @@
 const blog=(author,post)=>'https://blog.naver.com/'+author+'/'+post
 const news=(publisher,story)=>'https://n.news.naver.com/mnews/article/'+publisher+'/'+story
 export const photos={
+ hwaseo:['화서역 파크푸르지오',blog('hs01e','224485479091'),'14개 동의 높이와 지상층 수는 지도 기록을 따랐습니다. 흰 수직 띠와 청록색 창을 사진에서 확인했습니다. 창의 너비와 옥탑 모양은 추정했습니다.'],
  hanbom:['학교 공식 전경','https://hanbom-h.goesw.kr/upload/hanbom-h/widg/img_241074aa-ad94-4e7e-ab13-2a4cce7d87a1cdcaf9150c3661542401.png',
   '본관의 붉은 계단 모양과 오른쪽 교명, 파란 농구장을 비교해 보세요. 운동장 지면과 별동의 색은 촬영 연도에 따라 다릅니다.'],
  aerial:['한봄고 항공사진',news('666','0000107977'),'본관과 동관 모서리 등 13개 지점을 기준으로 시선을 맞췄습니다. 체육관 본체는 지도의 윤곽에 맞췄습니다. 옆 건물의 폭과 동관의 깊이는 추정했습니다.'],
