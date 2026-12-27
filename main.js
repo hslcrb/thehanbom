@@ -1,3 +1,4 @@
+import {parcelAtlas} from './parcels.js'
 import {gwonseon,gwonseonBlocked,gwonseonFootprint,gwonseonClear} from './gwonseon.js'
 import {busService} from './bus.js'
 import {hwaseo,hwaseoFootprint,placeTowers} from './hwaseo.js'
@@ -146,7 +147,8 @@ async function start(){
   })
   scene.add(group);buildings.push(group)
  }
- const roads=streets()
+ const parcels=parcelAtlas()
+ const roads=streets(parcels)
  place(model,school)
  const signals=streetscape(scene,height,low)
  terrain(scene,height,roads.shader,prefix)
@@ -178,6 +180,8 @@ async function start(){
    data.push(path)
   }
   roads.index(data)
+  fetchAsset('/parcels.json').then(r=>r.json()).then(rows=>parcels.index(rows,data))
+   .catch(()=>console.warn('Using satellite surface classes without parcel outlines.'))
   auto.index(raw)
   bus.index(raw)
   const skyline=city(scene,height,data.filter(p=>!palaceFootprint(p)&&!tapdongFootprint(p)&&!hwaseoFootprint(p)),types,levels)
@@ -455,6 +459,7 @@ async function start(){
   sun.target.position.set(tx,height(tx,tz),tz)
   sun.position.copy(sun.target.position).add(direction)
   if(alt<300)roads.update(p)
+  if(alt<720)parcels.update(p,moment[1])
   if(!bus.active)bus.street(stepTime,elapsed,p,evening,walking,auto.active||auto.pending)
   signals(p,elapsed)
   updateVenues()

@@ -28,7 +28,8 @@ function surroundings(ctx,nearby,buildings,center){
  ctx.lineJoin='round';ctx.lineCap='round'
  for(const path of buildings){
   offsetLine(ctx,path,0)
-  ctx.strokeStyle='rgba(0,0,0,.19)';ctx.lineWidth=5;ctx.stroke()
+  ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=9;ctx.stroke()
+  ctx.strokeStyle='rgba(0,0,0,.27)';ctx.lineWidth=4.5;ctx.stroke()
   ctx.strokeStyle='rgba(0,0,0,.36)';ctx.lineWidth=1.6;ctx.stroke()
  }
  // Asphalt is the second pass. Both passes write identical bearings,
@@ -54,7 +55,7 @@ function surroundings(ctx,nearby,buildings,center){
 
 // A 256 metre square mask travels with the player. Surface colour is evaluated
 // from continuous metre coordinates, so moving the mask never moves textures.
-export function streets(){
+export function streets(parcels){
  const center=new T.Vector2(-99999,-99999)
  const c=document.createElement('canvas');c.width=c.height=2048
  const ctx=c.getContext('2d'),marks=new T.CanvasTexture(c)
@@ -85,8 +86,10 @@ export function streets(){
   for(const [key,value] of Object.entries({centerXZ:center,marks,district,asphalt,grass,concrete,soil,cover})){
    s.uniforms[key]={value}
   }
+  s.uniforms.parcels={value:parcels?.mask??district}
+  s.uniforms.parcelCenter={value:parcels?.center??new T.Vector2(-1e5,-1e5)}
   s.vertexShader='varying vec2 meter;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n meter=(modelMatrix*vec4(transformed,1.)).xz;')
-  s.fragmentShader='varying vec2 meter; uniform vec2 centerXZ; uniform sampler2D marks,district,asphalt,grass,concrete,soil,cover;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='varying vec2 meter; uniform vec2 centerXZ,parcelCenter; uniform sampler2D parcels,marks,district,asphalt,grass,concrete,soil,cover;\n'+s.fragmentShader.replace('#include <map_fragment>',`
   #include <map_fragment>
   float distanceXZ=length(vViewPosition);
   if(distanceXZ<1100.){
@@ -119,6 +122,18 @@ export function streets(){
    paving*=1.-closePads*.22*(1.-smoothstep(.08,.92,cut))*yard;
    vec3 land=mix(paving,sod,max(mask.r,green*.83));
    land=mix(land,leaf,mask.g);
+   vec2 site=meter-parcelCenter;
+   float visibility=1.-smoothstep(332.,436.,max(abs(site.x),abs(site.y)));
+   float projected=1.;
+   if(visibility>0.){
+    vec4 plot=texture2D(parcels,site*vec2(1.,-1.)/1024.+.5);
+    float amount=min(1.,dot(plot.rgb,vec3(1.)));
+    vec3 lot=tar*vec3(1.04,1.10,1.18)*(.82+.68*grit.r);
+    vec3 earth=leaf*vec3(1.48,1.16,.87);
+    vec3 coverMix=lot*plot.r+sod*plot.g+earth*plot.b;
+    land=land*(1.-amount*visibility)+coverMix*visibility;
+    projected=mix(1.,plot.a,visibility*smoothstep(106.,154.,length(meter-centerXZ)));
+   }
    // Paved forecourts immediately south of Hanbom. The asphalt is below
    // the GLB parking lines and the street mask is drawn on top of the lots.
    if(abs(meter.x+55.)<155.&&abs(meter.y-202.)<110.){
@@ -184,6 +199,7 @@ export function streets(){
      diffuseColor.rgb=mix(diffuseColor.rgb,finish,m.a*lowView*(1.-smoothstep(80.,126.,reach)));
     }
    }
+   diffuseColor.rgb*=mix(vec3(.92,.96,1.),vec3(1.),projected)*projected;
   }
   `)
  }
