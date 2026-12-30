@@ -122,3 +122,42 @@ test('four pulls flank the shorter centre stripe and the approach clears the sof
   for(let i=0;i<p.count;i++)if(p.getY(i)<threshold+2.1)assert.ok(p.getZ(i)<1.45-.20)
  })
 })
+
+test('the SVG shield, 1980 and Korean logotype retain the original sign footprint',()=>{
+ const sign=scene.getObjectByName('Sign')
+ const ink=sign.children.find(o=>o.material.name==='HanbomInk')
+ const edge=sign.children.find(o=>o.material.name==='HanbomEdge')
+ assert.equal(ink.material.color.getHex(),0xa62052)
+ assert.equal(edge.material.color.getHex(),0x7e163a)
+ assert.ok(scene.getObjectByName('North_lettering'))
+ const points=ink.geometry.attributes.position
+ for(const [shield,left,bottom,right,top,depth] of [
+    [true,25.05,19.88,26.29,21.48,.534],
+    [false,27.16412,20.13204,35.87588,21.36730,.527]
+ ]){
+  const xs=[],ys=[]
+  for(let i=0;i<points.count;i++){
+   if((points.getX(i)<27)!==shield)continue
+   xs.push(points.getX(i))
+   ys.push(points.getY(i))
+   near(points.getZ(i),depth)
+  }
+  near(Math.min(...xs),left)
+  near(Math.max(...xs),right)
+  near(Math.min(...ys),bottom)
+  near(Math.max(...ys),top)
+ }
+ // Aim from the yard at the four digits, then at the hollow centre of the zero.
+ for(const [x,h] of [[25.5597,20.203],[25.6239,20.218],[25.7022,20.219],[25.8013,20.218]]){
+  const hit=front(x,h)
+  assert.equal(hit.object.material.name,'HanbomInk')
+  near(hit.point.z,.534)
+ }
+ assert.equal(front(25.78,20.218).object.material.name,'HanbomIvory')
+ // One sample per syllable, then the counter in the final consonant of 등.
+ for(const [x,h] of [[27.31,20.41],[29.36,20.983],[30.79,20.57],
+                    [32.047,20.46],[34.226,20.385],[35.716,20.788]]){
+  assert.equal(front(x,h).object.material.name,'HanbomInk')
+ }
+ assert.notEqual(front(32.25,20.39).object.material.name,'HanbomInk')
+})
