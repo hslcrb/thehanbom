@@ -344,3 +344,42 @@ body:not(.at-window) #window-play{display:none}
  .at-window #class-controls:not([hidden]){flex-wrap:wrap;width:min(96vw,350px)}
  #window-seek{order:1;width:90%;margin:3px 0}
 }
+
+/* Keep the game controls and the account affordance in separate hit targets. */
+.tools [data-mesh-account] {
+  background: #fbfdf8;
+  color: #172e26;
+  border: 1px solid #fff9;
+  white-space: nowrap;
+}
+.tools [data-mesh-account][data-signed-in] { box-shadow: inset 0 0 0 3px #aadf77 }
+.tools [data-mesh-account] svg { flex: none; width: 18px; height: 18px; stroke: none }
+.tools [data-mesh-account]:focus-visible { outline: 3px solid #c4ff96; outline-offset: 2px }
+.tools [data-mesh-account]:hover { background: #edf6df }
+@media (max-width: 1300px) {
+  .tools [data-mesh-account] span { display: none }
+  .tools { gap: 4px }
+  .tools [data-mesh-account] { width: 44px; padding-inline: 0 }
+}
+@media (max-width: 1150px) {
+  header { display: flex; justify-content: space-between; gap: 8px }
+  .badge { display: none }
+  header #light span { display: none }
+}
+@media (max-width: 840px) {
+  .tools { gap: 3px }
+  header .tools button { min-width: 35px; width: 35px; height: 36px; padding: 0 }
+}
+@media (max-width: 565px) {
+  header nav {
+    min-width: 0;
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    white-space: nowrap;
+  }
+  header .tools { gap: 2px }
+  header .tools button { min-width: 32px; width: 32px }
+  header nav button { min-width: 38px; padding-inline: 7px; font-size: 12px }
+}

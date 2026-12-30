@@ -543,7 +543,7 @@ async function start(){
   history.replaceState(null,'',location.pathname+location.search)
  })
  window.onkeydown=e=>{
-  if(e.target.matches('select,input')||$('dialog[open]'))return
+  if(e.target.matches('select,input,[data-mesh-account],[data-mesh-open]')||$('dialog[open]'))return
   if(room.exterior&&e.code==='Space'){
    e.preventDefault()
    if(!e.repeat)glide.toggle()
@@ -774,6 +774,5 @@ async function start(){
   cityError=true;auto.index(null);bus.index(null)
  })
 }
-start().catch(e=>{console.error(e);$('#loading').textContent='로딩 실패 · WebGL 2 및 네트워크를 확인하세요'})
-
 mountPanel('school')
+start().catch(e=>{console.error(e);$('#loading').textContent='로딩 실패 · WebGL 2 및 네트워크를 확인하세요'})
