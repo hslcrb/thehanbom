@@ -44,7 +44,7 @@ async function mapping(t){
 function sameEndpoint(a,b){return a?.port===b.port&&a.address===b.address}
 async function until(predicate,ms){
  const deadline=performance.now()+ms
- while(!predicate()){
+ while(!await predicate()){
   assert.ok(performance.now()<deadline,'timed out waiting for the expected transport state')
   await wait(20)
  }
@@ -86,16 +86,22 @@ test('native ICE punches two simulated address/port filters, detects a UDP black
   else delete globalThis.RTCPeerConnection
  })
  await until(()=>peers.every(p=>p.open),14500)
- for(const pc of pcs){
-  const stats=await pc.getStats()
-  const selected=[...stats.values()].find(pair=>pair.type==='candidate-pair'&&pair.nominated&&pair.state==='succeeded')
-  assert.ok(selected)
-  for(const id of [selected.localCandidateId,selected.remoteCandidateId]){
-   const candidate=stats.get(id)
-   assert.equal(candidate.protocol,'udp')
-   assert.equal(candidate.candidateType,'srflx')
-  }
- }
+ // The first data ping can precede libwebrtc's next ICE stats snapshot.
+ // Require both peers' nominated pairs, without assuming a reporting order.
+ await until(async()=>{
+  const reports=await Promise.all(pcs.map(pc=>pc.getStats()))
+  return reports.length===2&&reports.every(stats=>{
+   const selected=[...stats.values()].find(pair=>pair.type==='candidate-pair'&&pair.nominated&&pair.state==='succeeded')
+   if(!selected)return false
+   for(const id of [selected.localCandidateId,selected.remoteCandidateId]){
+    const candidate=stats.get(id)
+    if(!candidate)return false
+    assert.equal(candidate.protocol,'udp')
+    assert.equal(candidate.candidateType,'srflx')
+   }
+   return true
+  })
+ },2000)
  assert.ok(nat.some(entry=>entry.blocked>0))
  assert.ok(nat.every(entry=>entry.forwarded>0))
  for(let seq=1;seq<=8;seq++){
