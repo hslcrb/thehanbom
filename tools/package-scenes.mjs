@@ -10,6 +10,7 @@ const published = (dir,pattern) => readdirSync(dir).filter(file=>pattern.test(fi
 const bundles = {
   'hanbom-blender': [
     ...models(['Hanbom','Palace','Paldalmun']),
+    'public/hanbomgo.svg','tools/hanbom_sign.py','tools/school_sign.py',
     'tools/fit_sashes.py','sashes-camera.json','tools/school_cladding.py','tools/school_sashes.py','tools/school_threshold.py',
     ...docs(['school-cladding','school-sashes','school-threshold']),
     'tools/render_scene.py', 'tools/evening.py', 'tools/fit_court.py', 'tools/court_layout.py', 'tools/court_fence.py', 'tools/court_ratio.py',

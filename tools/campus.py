@@ -3,7 +3,7 @@ import bpy as b,math,os,random
 import numpy as np
 import sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import school_cladding, school_sashes, school_threshold
+import school_cladding, school_sashes, school_threshold, school_sign
 import east_wing, basketball, portico, goalposts, gatehouse, field_shelter, webtoon, frontage, bus_shelter, cafe
 from school_profile import elevation, bay, lift
 from mathutils import Vector
@@ -238,39 +238,15 @@ for i in range(-2,3):
 def disk(mat,x,y,z,r,depth):
  b.ops.mesh.primitive_cylinder_add(vertices=48,radius=r,depth=depth,location=(x,-y,z),rotation=(math.pi/2,0,0))
  b.context.object.data.materials.append(b.data.materials[mat])
-# The shield is distinct from the round mark on the east stair. The 2026
-# sports photograph resolves its outline and a raised blossom. Approximate
-# the flower with a radial pattern, leaving the tiny lettering unmarked.
-def plaque():
- outline=[(0,.80),(-.21,.774),(-.39,.7),(-.62,.672),(-.62,-.04),(-.603,-.21),
-          (-.54,-.37),(-.43,-.53),(-.27,-.671),(-.076,-.772),(0,-.8)]
- outline.extend([(-x,z) for x,z in outline[-2:0:-1]])
- def vertex(p,d,k=1):
-  u,h=p
-  return (25.67+k*u,-d,18.88+k*h)
- def face(material,pts):
-  n=len(V)
-  V.extend(pts);F.append(tuple(range(n,n+len(pts))))
-  M.append(list(palette).index(material));UV.extend([(0,0)]*len(pts))
- # Projecting dark return, wine-coloured rim and recessed pale field.
- for p,q in zip(outline,outline[1:]+outline[:1]):
-  face('Metal',[vertex(p,.35),vertex(q,.35),vertex(q,.534),vertex(p,.534)])
-  face('Red',[vertex(p,.534),vertex(q,.534),vertex(q,.534,.874),vertex(p,.534,.874)])
-  face('Pole',[vertex(p,.534,.874),vertex(q,.534,.874),vertex(q,.49,.874),vertex(p,.49,.874)])
-  face('White',[vertex((0,0),.49),vertex(p,.49,.874),vertex(q,.49,.874)])
- for i in range(6):
-  a=math.pi*i/3
-  x=25.67+.255*math.sin(a);z=18.979+lift+.255*math.cos(a)
-  disk('Red',x,.539,z,.143,.098)
-  disk('White',x,.59,z,.06,.01)
- disk('Red',25.67,.566,18.979+lift,.158,.15)
- disk('Gold',25.67,.649,18.979+lift,.063,.026)
-plaque()
+# North elevation retains its original white lettering on a red parapet.
 sign_face=b.data.fonts.load('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
 font=b.data.curves.new('School name','FONT');font.body='한 봄 고 등 학 교';font.align_x='CENTER';font.size=3.78;font.extrude=.087
 font.font=sign_face
-obj=b.data.objects.new('Sign',font);b.context.collection.objects.link(obj);obj.location=(31.52,-.44,18.45+lift);obj.rotation_euler.x=math.pi/2
-obj.data.materials.append(b.data.materials['Red']);b.context.view_layer.objects.active=obj;obj.select_set(True);b.ops.object.convert(target='MESH')
+rear=b.data.objects.new('North lettering',font);b.context.collection.objects.link(rear)
+rear.data.materials.append(b.data.materials['White'])
+rear.scale=(.77,)*3;rear.location=(35.1,19.61,18.45+lift);rear.rotation_euler=(math.pi/2,0,math.pi)
+b.context.view_layer.objects.active=rear;rear.select_set(True);b.ops.object.convert(target='MESH')
+school_sign.build()
 # On the north elevation the name appears in light lettering on the red
 # parapet. The two glazed vertical strips sit in a dark, recessed wall.
 for side in (-1,1):
@@ -289,11 +265,6 @@ for side in (-1,1):
  box('White',side*3.74,-19.75,.08,.45,.51,19.32)
  for k in range(3):box('Frame',side*36,-19.7,20.18+.28*k,20.19,.039,.042)
  for k in range(11):box('Frame',side*36-10+k*2,-19.7,19.97,.049,.049,.79)
-rear=obj.copy()
-rear.data=obj.data.copy();rear.name='North lettering'
-rear.data.materials[0]=b.data.materials['White']
-rear.scale=(.77,)*3;rear.location=(35.1,19.61,18.45+lift);rear.rotation_euler.z=math.pi
-b.context.collection.objects.link(rear)
 # Side windows below the parapet wrap toward the red stair tower.
 for side in (-1,1):
  box('White',side*46.09,-12.3,0,.18,13.3,18.18)
