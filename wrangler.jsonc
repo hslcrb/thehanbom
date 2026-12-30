@@ -1,7 +1,67 @@
 {
   "name": "thehanbom-suwon",
   "compatibility_date": "2026-01-01",
-  "assets": {"directory": "./dist"},
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
   "workers_dev": true,
-  "routes": [{"pattern":"twin.thehanbom.rhee.life","custom_domain":true}]
+  "routes": [
+    {
+      "pattern": "twin.thehanbom.rhee.life",
+      "custom_domain": true
+    }
+  ],
+  "main": "worker/index.js",
+  "services": [
+    {
+      "binding": "PEER_ADIEU",
+      "service": "adieu2026",
+      "entrypoint": "MeshDirectory"
+    },
+    {
+      "binding": "PEER_CLOSET",
+      "service": "hanbom-gyobok",
+      "entrypoint": "MeshDirectory"
+    },
+    {
+      "binding": "PEER_COUNTDOWN",
+      "service": "years-counting",
+      "entrypoint": "MeshDirectory"
+    },
+    {
+      "binding": "PEER_SHORE",
+      "service": "memorial-1229",
+      "entrypoint": "MeshDirectory"
+    },
+    {
+      "binding": "MAIL",
+      "service": "adieu2026",
+      "entrypoint": "SchoolMail"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PRESENCE",
+        "class_name": "PresenceRoom"
+      },
+      {
+        "name": "FENCE_WALL",
+        "class_name": "FenceWall"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "PresenceRoom",
+        "FenceWall"
+      ]
+    }
+  ]
 }

@@ -3,3 +3,5 @@ dist/
 .wrangler/
 *.blend1
 __pycache__/
+.env*
+.dev.vars*

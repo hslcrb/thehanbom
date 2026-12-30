@@ -96,9 +96,9 @@ export function library({loader,renderer,low,jump,exit,turn,base}){
   if(!e.repeat)(e.code==='Escape'?exit():$('library-sit').click())
   return true
  }
- function render(cam,moment,sun){
+ function render(cam,moment,sun,visitors){
   if(!draw){renderer.clear();return}
-  draw(renderer,cam,p,eye,moment,sun)
+  draw(renderer,cam,p,eye,moment,sun,visitors,seat>=0)
  }
  return {enter,leave,move,update,render,key,get active(){return active},get pending(){return active&&!draw}}
 }

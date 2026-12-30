@@ -223,7 +223,7 @@ export function classroom({loader,campus,renderer,low,turn,toSchool,exitLobby,la
   world.update(dt,moment,sun,lights,closed)
   world.exterior(layer,cam,[moment[0],moment[1].winter].join('/'),lights)
  }
- return {enter,observe,leave,move,update,key,viewFromYard,render:cam=>world?.render(cam),manual,start,
+ return {enter,observe,leave,move,update,key,viewFromYard,render:(cam,visitors)=>world?.render(cam,visitors,seat>=0),manual,start,
   get exterior(){return exterior},
   get active(){return active},get pending(){return (active||exterior||approached&&!!request)&&!world}}
 }

@@ -2,6 +2,8 @@ import {Vector3,MathUtils} from 'three'
 import {servePractice,serveDefaults,aimFor} from '../serve.js'
 import {practiceSound} from './sound.js'
 import {hall} from './hall.js'
+import {presence} from '../presence.js'
+import {areas,walkSpeed} from '../presence-protocol.js'
 import stage from '../gym-camera.json'
 
 const $=s=>document.querySelector(s)
@@ -18,7 +20,8 @@ const poses={
 }
 
 async function start(){
- const {camera,render,resize,path}=await hall(canvas)
+ const {camera,render,resize,path,scene}=await hall(canvas)
+ const visitors=presence()
  const game=servePractice(),sound=practiceSound()
  const hit=$('#hit'),speed=$('#speed'),result=$('#result'),guide=$('#guide')
  const keys=new Set(),stick=$('#stick')
@@ -213,7 +216,7 @@ async function start(){
   const f=+keys.has('KeyW')-keys.has('KeyS')-dy,r=+keys.has('KeyD')-keys.has('KeyA')+dx
   if(!(f||r))return
   const angle=camera.rotation.y,c=Math.cos(angle),s=Math.sin(angle)
-  const stride=dt*(keys.has('ShiftLeft')?5.3:3)/Math.max(1,Math.hypot(f,r))
+  const stride=dt*(keys.has('ShiftLeft')?5.3:walkSpeed)/Math.max(1,Math.hypot(f,r))
   const pos=camera.position
   function free(x,z){
    if(Math.abs(x)>8.15||z< -13.82||z>15.16)return false
@@ -258,6 +261,7 @@ async function start(){
    }
    if(dirty)follow()
   }
+  if(visitors.frame(scene,camera,areas.gym,mode==='walk'))dirty=true
   if(dirty){
    render(game,mode==='serve');dirty=false
   }

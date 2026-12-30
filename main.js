@@ -1,3 +1,4 @@
+import { mountPanel } from './mesh/panel.js'
 import {starfield,starfieldViews,starfieldFootprint,starfieldLift,starfieldClear,starfieldBlocked} from './starfield.js'
 import {libraryViews} from './library-path.js'
 import {library,starfieldLights} from './library.js'
@@ -5,6 +6,7 @@ import {classroom} from './classroom.js'
 import {hallViews} from './passage.js'
 import {indoorViews} from './classroom-layout.js'
 import {basketballLink,courtGame} from './basketball.js'
+import {fence} from './fence.js'
 import {courtSurface} from './court-surface.js'
 import {sportsTurf} from './sports-turf.js'
 import {railService,trainView} from './train.js'
@@ -55,6 +57,8 @@ import {water,flattenLakes} from './water.js'
 import {windowView,besideWindow} from './window-view.js'
 import {frontageViews,school,campusLift,gate,stadium,palace,palaceFootprint,palacePassage,spots,local,landing,landmarkCollision,step,replaced,keepClear} from './places.js'
 import {atlas} from './atlas.js'
+import {presence} from './presence.js'
+import {areas,walkSpeed} from './presence-protocol.js'
 
 const $=s=>document.querySelector(s),canvas=$('#world'),clamp=T.MathUtils.clamp
 $('#volley').onclick=()=>location.assign('/gym/'+location.search)
@@ -304,7 +308,7 @@ async function start(){
  for(const [title,ids] of groups){
   const group=document.createElement('optgroup');group.label=title
   for(const i of ids)group.append(new Option(spots[i][0],i))
-  if(title==='한봄고등학교')group.prepend(new Option('본관에서 교실까지 자동 걷기',-3),new Option('창가를 따라 자동 조망',-4))
+  if(title==='한봄고등학교')group.prepend(new Option('소원 담장 · 리본과 자물쇠',-5),new Option('본관에서 교실까지 자동 걷기',-3),new Option('창가를 따라 자동 조망',-4))
   if(title==='수원화성')group.prepend(new Option('성곽 자동 조망',-2))
   select.append(group)
  }
@@ -474,7 +478,21 @@ async function start(){
   train.start(view)
  }
  $('#train').onclick=()=>{if(!train.active&&!train.pending)ride()}
+ const wishes=fence({campus:campusScene,canvas,camera:cam,arrive:a=>{
+  mode(true)
+  const focus=campusScene.localToWorld(new T.Vector3(a.x,a.y-.21,a.z))
+  p.set(a.x+1.94*Math.sin(a.angle),1.73,a.z+1.94*Math.cos(a.angle))
+  campusScene.localToWorld(p)
+  const safe=landing(p.x,p.z,footBlocked)
+  if(safe)[p.x,p.z]=safe
+  yaw=Math.atan2(p.x-focus.x,p.z-focus.z)
+  pitch=Math.atan2(focus.y-p.y,Math.hypot(p.x-focus.x,p.z-focus.z))
+  $('#place').textContent='한봄고 소원 담장'
+  select.value=-1
+  history.replaceState(null,'','#ribbons')
+ }})
  const initial=()=>{
+  if(location.hash==='#ribbons'){wishes.travel();return}
   if(location.hash==='#window-tour'){showWindows();return}
   if(location.hash==='#school-walk'){visit();return}
   if(location.hash==='#wall-tour'){flyWalls();return}
@@ -501,14 +519,20 @@ async function start(){
   else if(location.hash==='#football-stadium')play('stadium')
   else jump(Math.max(0,spots.findIndex(s=>s[1]===location.hash.slice(1))))
  }
+ const visitors=presence(([x,z,angle])=>{
+  jump(0)
+  p.set(x,0,z);yaw=angle
+  land()
+  $('#place').textContent='한봄고 운동장'
+ })
  initial();window.onhashchange=initial
- select.onchange=()=>{if(select.value==='-4')showWindows();else if(select.value==='-3')visit();else if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
+ select.onchange=()=>{if(select.value==='-5')wishes.travel();else if(select.value==='-4')showWindows();else if(select.value==='-3')visit();else if(select.value==='-2')flyWalls();else if(select.value>=0)jump(+select.value);select.blur()}
  $('#fly').onclick=()=>reading.active?jump(mallIds[0]):room.active?jump(0):mode(false)
  $('#walk').onclick=()=>{
   if(room.active){room.manual();return}
   if(hoops.active||train.active||bus.active||game.active||auto.active){mode(true);return}
   if(walking)return
-  if(Math.hypot(p.x+55,p.z-68)<150){p.set(-48,0,105);yaw=.16}
+  if(Math.hypot(p.x+55,p.z-68)<150){[p.x,p.z,yaw]=visitors.spot}
   land()
  }
  referencePanel(spots,jump)
@@ -557,6 +581,7 @@ async function start(){
    return
   }
   keys.add(e.code)
+  if(e.code==='KeyN'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)wishes.visit()
   if(e.code==='KeyH')jump(0)
   if(e.code==='KeyM')$('#map').click()
   if(e.code==='KeyP')$('#shot').click()
@@ -643,7 +668,7 @@ async function start(){
  let elapsed=0
  function render(){
   const dt=Math.min(.1,clock.getDelta())
-  const speed=dt*(walking?2.8:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?2.65:1)
+  const speed=dt*(walking?walkSpeed:Math.max(16,alt*.68))*(keys.has('ShiftLeft')?2.65:1)
   const paused=!!$('dialog[open]')
   if(paused)keys.clear()
   const stepTime=paused?0:dt*(train.active?train.pace:bus.pace)
@@ -679,11 +704,12 @@ async function start(){
   if(reading.active){
    alt=reading.update(p)
    cam.rotation.set(pitch,yaw,0,'YXZ')
+   wishes.update(false,elapsed)
    $('#class-go').hidden=true
    progress.hidden=!reading.pending
    if(reading.pending)progress.textContent='별마당도서관 불러오는 중…'
    compass(p,alt,yaw)
-   reading.render(cam,moment,sun)
+   reading.render(cam,moment,sun,visitors)
    requestAnimationFrame(render)
    return
   }
@@ -698,6 +724,7 @@ async function start(){
    p.y=height(p.x,p.z)+alt+stair+feet+(walking?lakes.deckHeight(p.x,p.z)+stationLift(p.x,p.z)+hwaseoStopLift(p.x,p.z)+starfieldLift(p.x,p.z):0)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }
+  if(!room.active)visitors.frame(scene,cam,areas.city,walking&&!hoops.active)
   // Preserve depth precision on the high overview without clipping at ground level.
   const near=(hoops.active||train.active&&alt<4)?.058:alt>500?10:alt>80?1:.16
   if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
@@ -718,6 +745,7 @@ async function start(){
   updateVenues()
   $('#class-go').hidden=room.active||room.exterior||game.active||hoops.active||tour.active||auto.active||train.active||bus.active||
    !nearMall()&&p.distanceTo(campusScene.position)>112
+  wishes.update(!$('#class-go').hidden&&!nearMall(),elapsed)
   if(!$('#class-go').hidden){
    const label=nearMall()?'도서관 입장':nearEntry()?'본관 입장':'교실로'
    if($('#class-go').textContent!==label)$('#class-go').textContent=label
@@ -737,7 +765,7 @@ async function start(){
   compass(bus.active?bus.vehicle:auto.active?auto.car:p,alt,auto.active?auto.car.yaw:yaw)
   room.viewFromYard(dt,cam,moment,sun)
   renderer.render(scene,cam)
-  if(room.active)room.render(cam)
+  if(room.active)room.render(cam,visitors)
   requestAnimationFrame(render)
  }
  render();$('#loading').remove()
@@ -747,3 +775,5 @@ async function start(){
  })
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='로딩 실패 · WebGL 2 및 네트워크를 확인하세요'})
+
+mountPanel('school')

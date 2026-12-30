@@ -1,5 +1,9 @@
 # 한봄고등학교에서 시작하는 수원 3D 탐방
 
+[함께 걷기와 실시간 아바타](docs/realtime.md) · [소원 담장의 리본과 자물쇠](docs/fence.md) · [담장 앞으로 이동](https://twin.thehanbom.rhee.life/#ribbons)
+
+걷기를 누르면 초속 4.2m로 움직인다. 지도 위의 인원 표시에서 운동장에 모일 수 있다. 소원 담장은 N, 통합 편지함은 상단 봉투로 연다. 직접 연결은 두 사람이 모두 선택한 경우에만 시도한다.
+
 [**웹에서 열기**](https://twin.thehanbom.rhee.life/) · [항공사진 시점](https://twin.thehanbom.rhee.life/#aerial) · [88번 버스 타기](https://twin.thehanbom.rhee.life/#bus) · [한봄고 한 바퀴](https://twin.thehanbom.rhee.life/#drive-tour) · [수원 전경](https://twin.thehanbom.rhee.life/#suwon) · [한봄고 축구 슛 연습](https://twin.thehanbom.rhee.life/#football-campus) · [빅버드 슛 연습](https://twin.thehanbom.rhee.life/#football-stadium) · [사진 자료실](https://twin.thehanbom.rhee.life/references/) · [제작기와 출처](DEVLOG.md)
 
 ## 한봄고 농구장에서 두 계절 비교하기

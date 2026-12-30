@@ -1,0 +1,36 @@
+#fence-go{background:#c8e8ff;color:#142723;margin-inline-start:4px}
+#class-go[hidden]+#fence-go{display:none}
+#fence-panel{width:min(400px,94vw);max-height:92dvh;padding:23px;background:#102826f5;box-shadow:0 12px 52px #051a2094;line-height:1.5;word-break:keep-all}
+#fence-panel form{float:none}
+#fence-panel h2{font-size:24px;letter-spacing:-.05em;line-height:1.25;margin:4px 0 17px}
+#fence-panel :is(button,select){padding:9px 13px;font-size:13px}
+#fence-panel :is(button,select):disabled{opacity:.5;cursor:default}
+#fence-panel p{font-size:13px;color:#cef0eb}
+#fence-panel a{display:inline-block;color:#d4ffa2;font-weight:700}
+#fence-close{float:right}
+#fence-location{color:#b7e6ff;font-size:13px}
+#fence-nav{display:flex;gap:6px;margin-bottom:18px}
+#fence-nav select{flex:1;min-width:0}
+#fence-panel #fence-note{padding:16px;font-size:19px;background:#fff1;color:white;user-select:text;overflow-wrap:anywhere;border-left:5px solid;border-radius:6px}
+#fence-write fieldset{border:0;margin:0;padding:0;display:flex;gap:20px}
+#fence-write legend{position:absolute;clip-path:inset(100%)}
+#fence-write fieldset label{display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+#fence-write input[type=radio]{accent-color:#cef791;width:18px;height:18px;margin:0}
+#fence-palette{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 18px}
+#fence-palette :is(input,button){width:30px;height:30px;min-width:0;border-radius:100%;border:2px solid #132d2c;padding:0;cursor:pointer}
+#fence-palette input{border-radius:6px;border:0}
+#fence-palette button[aria-pressed=true]{outline:2px solid white}
+#fence-write label[for=fence-message]{font-size:14px}
+#fence-message{display:block;width:100%;padding:13px;border:0;font:600 16px system-ui;user-select:text;border-radius:8px;margin-top:6px}
+#fence-message::placeholder{color:inherit;opacity:.74;font-weight:400}
+#fence-length{float:right;color:#cde5f5;font-size:13px}
+#fence-panel #fence-save{width:100%;font-size:15px;padding:12px}
+#fence-panel #fence-status{color:#fae799;margin-bottom:0}
+#fence-status:empty{display:none}
+#fence-retry{margin-top:10px}
+@media(min-width:1030px){#fence-panel{margin:auto 3vw auto auto}}
+@media(max-width:600px){
+ section:has(#class-go:not([hidden])) #travel{max-width:calc(94vw - 211px)}
+ #fence-go{margin-inline-start:2px}
+ #fence-panel{padding:19px}
+}

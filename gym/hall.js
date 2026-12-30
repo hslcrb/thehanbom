@@ -191,5 +191,5 @@ export async function hall(canvas){
   }
   renderer.render(scene,camera)
  }
- return {render,resize,camera,path}
+ return {render,resize,camera,path,scene}
 }

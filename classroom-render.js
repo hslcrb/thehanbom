@@ -1,3 +1,4 @@
+import {areas} from './presence-protocol.js'
 import {addPassage} from './passage-render.js'
 import * as T from 'three'
 import {desks,roomOrigin} from './classroom-layout.js'
@@ -250,7 +251,7 @@ export function roomRenderer(group,campus,renderer,low,field,passage,passageFiel
   }
   mats.RoomFabric.emissive.set(0xddd770).multiplyScalar(day*.36)
  }
- function render(cam){
+ function render(cam,visitors,sitting){
   camera.position.copy(cam.position).sub(origin).applyQuaternion(rotation)
   if(passage){
    // Move the small high-resolution shadow frustum with the visitor.
@@ -264,6 +265,7 @@ export function roomRenderer(group,campus,renderer,low,field,passage,passageFiel
   camera.fov=cam.fov;camera.aspect=cam.aspect;camera.updateProjectionMatrix()
   renderer.autoClear=false
   renderer.clearDepth()
+  visitors?.frame(inside,camera,areas.school,true,sitting)
   renderer.render(inside,camera)
   renderer.autoClear=true
  }

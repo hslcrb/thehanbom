@@ -11,5 +11,8 @@
     "test": "node --test"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "miniflare": "5.20261217.1"
+  }
 }

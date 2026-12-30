@@ -1,3 +1,4 @@
+import {areas} from './presence-protocol.js'
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {libraryAngle} from './library-path.js'
@@ -112,7 +113,7 @@ export function libraryRenderer(group,field,low){
  const noon=new T.Color(0xb7e6ff),night=new T.Color(0x161c37)
  const local=new T.Vector3(),axis=new T.Vector3(0,1,0)
  let last=-1
- return (renderer,cam,pos,eye,[minutes,solar],outdoorSun)=>{
+ return (renderer,cam,pos,eye,[minutes,solar],outdoorSun,visitors,sitting)=>{
   if(last!==solar){
    last=solar
    const day=T.MathUtils.smoothstep(solar.altitude,-7,18)
@@ -130,6 +131,7 @@ export function libraryRenderer(group,field,low){
   camera.position.set(pos.x,eye,-pos.y)
   camera.rotation.set(cam.rotation.x,cam.rotation.y-libraryAngle,0,'YXZ')
   camera.aspect=cam.aspect;camera.fov=cam.fov;camera.updateProjectionMatrix()
+  visitors?.frame(scene,camera,areas.library,true,sitting)
   renderer.render(scene,camera)
  }
 }
